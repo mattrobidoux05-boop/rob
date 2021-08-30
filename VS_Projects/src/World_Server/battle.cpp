@@ -30,6 +30,8 @@ void CCharacter::DoAttack( )
 
     //osptest begin
 	CCharacter* Enemy = GetCharTarget( );
+	if (Enemy == NULL)
+		return;
     if(IsSummon())
     {
         

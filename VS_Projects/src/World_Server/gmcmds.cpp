@@ -1691,9 +1691,9 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         if(Config.Command_Item > thisclient->Session->accesslevel)
 	       return true;
         UINT itemrefine, itemstats, itemls, itemsocket;
-        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemid =atoi(tmp);
-        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemtype =atoi(tmp);
-        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemamount =atoi(tmp);
+        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemid = atoi(tmp);
+        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemtype = atoi(tmp);
+        if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemamount = atoi(tmp);
 
         //LMA: new naRose's refine system (2010/05)
         if ((tmp = strtok(NULL, " "))==NULL)
@@ -5259,7 +5259,7 @@ bool CWorldServer::pakGMLevel( CPlayer* thisclient, int level, char* name )
 
     //if (otherclient->Stats->Level > 250)
     //    otherclient->Stats->Level = 250;
-    SendPM (thisclient, "Relogin To Get New Level");
+    SendPM (thisclient, "you have gained %i levels", level);
     otherclient->CharInfo->Exp = 0;
 
     if (level < 0)
@@ -6615,21 +6615,22 @@ bool CWorldServer::pakGMClass( CPlayer* thisclient, char* classid )
     if ( thisclient->CharInfo->Job == classid_new )
        changed = false;
 
-    if ( changed && donationbool )
+    if ( changed && (donationbool || GM) )
     {
-        int sp_points=0;
+        int sp_points = 0;
 
 		thisclient->CharInfo->Job = classid_new;
 		BEGINPACKET(pak, 0x0721);
 		ADDWORD(pak,4);
-		ADDWORD(pak, thisclient->CharInfo->Job);
-		ADDWORD(pak,0);
+		ADDDWORD(pak, thisclient->CharInfo->Job);
+		//ADDWORD(pak,0);
 		thisclient->client->SendPacket(&pak);
 		RESETPACKET(pak, 0x0730);
 		ADDWORD(pak, 5);
 		ADDWORD(pak, 0xa24d);
 		ADDWORD(pak, 0x40b3);
 		thisclient->client->SendPacket(&pak);
+		
 
         //LMA: deleting all previous class skills and getting skill points for people
         //fool enough to give this gm command to players :(
@@ -6647,11 +6648,17 @@ bool CWorldServer::pakGMClass( CPlayer* thisclient, char* classid )
 
         thisclient->saveskills();
         thisclient->ResetSkillOffset();
-        SendPM(thisclient, "You paid 10VP for class change! Please relog now!" );
-
-        if(sp_points>0)
+		if (!GM)
+		{
+			SendPM(thisclient, "You paid 10VP for class change! to %s", classid );
+		}
+		else
+		{
+			SendPM (thisclient, "Class changed to %s", classid);
+		}
+        if(sp_points > 0)
         {
-            thisclient->CharInfo->SkillPoints+=sp_points;
+            thisclient->CharInfo->SkillPoints += sp_points;
             BEGINPACKET( pak, 0x720 );
             ADDWORD( pak, 37 );
             ADDWORD( pak, sp_points );

@@ -817,7 +817,7 @@ QUESTREWD(009)
         Log(MSG_QUESTDEBUG, "QUESTREWD(009):: Execute Quest Trigger %s[%d] [%08x]", tempName, data->shNameLen, hash);
     int tempval = client->quest.RefNPC;
     int is_ok = client->ExecuteQuestTrigger(hash,true);
-    client->quest.RefNPC=tempval;
+    client->quest.RefNPC = tempval;
 
     return is_ok;
 }

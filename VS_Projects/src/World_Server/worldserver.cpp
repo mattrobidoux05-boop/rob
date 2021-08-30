@@ -1366,31 +1366,31 @@ bool Advertise()
 
 bool LoadAdverds()
 {
-    #ifndef ADS
-    #define ADS
-    ifstream in_ads;
-    in_ads.open("ads.dat");
-    #endif
+    //#ifndef ADS
+    //#define ADS
+    //ifstream in_ads;
+    //in_ads.open("ads.dat");
+    //#endif
 
-    int i = 0;
+    //int i = 0;
 
-    if(in_ads.fail())
-    {
-        GServer->Config.AdvertiseActive = 0;
-        Log(MSG_ERROR,"Cant open ads.dat! Ads deactivated for this session!");
-        return true;
-    }
+    //if(in_ads.fail())
+    //{
+    //    GServer->Config.AdvertiseActive = 0;
+    //    Log(MSG_ERROR,"Cant open ads.dat! Ads deactivated for this session!");
+    //    return true;
+    //}
 
-    while(!in_ads.eof())
-    {
-        getline(in_ads, GServer->Config.Adverd[i], '\n');
-        i++;
-    }
+    //while(!in_ads.eof())
+    //{
+    //    getline(in_ads, GServer->Config.Adverd[i], '\n');
+    //    i++;
+    //}
 
-    GServer->Config.numAds = i;
-    Log(MSG_INFO,"%i Ads loaded!",i);
+    //GServer->Config.numAds = i;
+    //Log(MSG_INFO,"%i Ads loaded!",i);
 
-    //in_ads.close();
+    ////in_ads.close();
 
     return true;
 }
