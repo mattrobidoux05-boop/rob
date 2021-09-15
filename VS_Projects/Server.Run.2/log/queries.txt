@@ -3311,3 +3311,68 @@ Thu May 20 08:55:15 2021 - - IN QExec:: UPDATE accounts SET online=false where i
 Thu May 20 08:55:15 2021 - - IN QExec:: UPDATE channels SET connected=1 where id=1 and type=2
 Thu May 20 08:56:14 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
 Thu May 20 08:57:06 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=2
+Tue Sep 14 08:51:13 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Tue Sep 14 08:51:13 2021 - - IN QExec:: DELETE FROM channels WHERE id=0 and type=0
+Tue Sep 14 08:51:13 2021 - - IN QExec:: INSERT INTO channels (id,type,name,host,port,lanip,lansubmask,connected,maxconnections,owner) VALUES (0,0,'LoginServer','5.96.131.5',29000,'localhost','localhost',0,-842150451,0)
+Wed Sep 15 13:04:09 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Wed Sep 15 13:04:22 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Wed Sep 15 13:04:22 2021 - - IN QExec:: DELETE FROM channels WHERE id=0 and type=0
+Wed Sep 15 13:04:22 2021 - - IN QExec:: INSERT INTO channels (id,type,name,host,port,lanip,lansubmask,connected,maxconnections,owner) VALUES (0,0,'LoginServer','5.96.131.5',29000,'localhost','localhost',0,-842150451,0)
+Wed Sep 15 13:04:27 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Wed Sep 15 13:04:27 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=1
+Wed Sep 15 13:04:27 2021 - - IN QExec:: INSERT INTO channels (id,type,name,host,port,lanip,lansubmask,connected,maxconnections,owner) VALUES (1,1,'Test001','5.96.131.5',29100,'localhost','localhost',0,-842150451,0)
+Wed Sep 15 13:04:27 2021 - - IN Qstore:: SELECT host,port,lanip FROM channels WHERE id=0 and type=0
+Wed Sep 15 13:04:27 2021 - - IN Qstore:: SELECT id,logo,back,name,cp,grade,slogan,news,rankingpoints,siglogo FROM list_clan
+Wed Sep 15 13:04:27 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:04:28 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:05:01 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Wed Sep 15 13:05:01 2021 - - IN Qstore:: SELECT exp_rate, drop_rate, zuly_rate, blue_chance, stat_chance, slot_chance,         refine_chance, rare_refine, kill_on_fail, player_damage, monster_damage, player_acc, monster_acc,         pvp_acc, skill_damage, maxlevel, drop_type, savetime, partygap, maxstat, cfmode, autosave, mapdelay,         visualdelay, worlddelay, fairymode, fairystay, fairywait, fairytestmode, osrosever, testgrid, jrose,         is_pegasus, monmax, massexport,uwnbplayers,uwside,pc_drop_zuly,drop_rev,advertise_active, advertise_time, item_drop_rate FROM list_config
+Wed Sep 15 13:05:01 2021 - - IN Qstore:: SELECT map_name,map_id FROM map_exp WHERE id = 2
+Wed Sep 15 13:05:01 2021 - - IN Qstore:: SELECT accesslevel,active,type,ZulieCost,ZulieLimit FROM lotto_config
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT id, stat_number FROM list_extra_stats
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT mapid,wpnum,mapx,mapy,wptype FROM list_waypoints
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT id,type,min_level,max_level,prob,mob,map,alt,ref,a_x,a_y,a_range FROM item_drops_and
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT id,itemtype,min,max,prob FROM list_skillbooks
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT id, srcx, srcy, srcmap, destx, desty, destmap FROM list_telegates ORDER BY id ASC
+Wed Sep 15 13:05:04 2021 - - IN Qstore:: SELECT id,x,y,map,radius,type FROM list_respawnzones
+Wed Sep 15 13:05:20 2021 - - IN Qstore:: SELECT spawnid,mapid,radius,spawn_x,spawn_y,tactic,bmob1,bmob2,bmob3,bmob4,bmob5,bcount1,bcount2,bcount3,bcount4,bcount5,tmob1,tmob2,tcount1,tcount2,spawn_interval FROM spawns
+Wed Sep 15 13:05:20 2021 - - IN Qstore:: SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,extra_param FROM list_npcs ORDER BY id
+Wed Sep 15 13:05:20 2021 - - IN Qstore:: SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,isactive FROM list_npcs_special where isactive='1' 
+Wed Sep 15 13:05:20 2021 - - IN Qstore:: SELECT type,dialogid,eventid,activekeyword FROM list_events WHERE Active='1' 
+Wed Sep 15 13:06:09 2021 - - IN QExec:: UPDATE accounts set online=false
+Wed Sep 15 13:06:09 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=2
+Wed Sep 15 13:06:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:06:09 2021 - - IN Qstore:: SELECT host,port,lanip FROM channels WHERE id=1 and type=1
+Wed Sep 15 13:06:09 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:06:09 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:06:09 2021 - - IN QExec:: UPDATE channels SET connected=1 where id=1 and type=2
+Wed Sep 15 13:07:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:08:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:09:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:10:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:11:09 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:11:12 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=2
+Wed Sep 15 13:11:40 2021 - - IN QExec:: SET SESSION interactive_timeout=2678400
+Wed Sep 15 13:11:40 2021 - - IN Qstore:: SELECT exp_rate, drop_rate, zuly_rate, blue_chance, stat_chance, slot_chance,         refine_chance, rare_refine, kill_on_fail, player_damage, monster_damage, player_acc, monster_acc,         pvp_acc, skill_damage, maxlevel, drop_type, savetime, partygap, maxstat, cfmode, autosave, mapdelay,         visualdelay, worlddelay, fairymode, fairystay, fairywait, fairytestmode, osrosever, testgrid, jrose,         is_pegasus, monmax, massexport,uwnbplayers,uwside,pc_drop_zuly,drop_rev,advertise_active, advertise_time, item_drop_rate FROM list_config
+Wed Sep 15 13:11:40 2021 - - IN Qstore:: SELECT map_name,map_id FROM map_exp WHERE id = 9
+Wed Sep 15 13:11:40 2021 - - IN Qstore:: SELECT accesslevel,active,type,ZulieCost,ZulieLimit FROM lotto_config
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT id, stat_number FROM list_extra_stats
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT mapid,wpnum,mapx,mapy,wptype FROM list_waypoints
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT id,type,min_level,max_level,prob,mob,map,alt,ref,a_x,a_y,a_range FROM item_drops_and
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT id,itemtype,min,max,prob FROM list_skillbooks
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT id, srcx, srcy, srcmap, destx, desty, destmap FROM list_telegates ORDER BY id ASC
+Wed Sep 15 13:11:41 2021 - - IN Qstore:: SELECT id,x,y,map,radius,type FROM list_respawnzones
+Wed Sep 15 13:11:49 2021 - - IN Qstore:: SELECT spawnid,mapid,radius,spawn_x,spawn_y,tactic,bmob1,bmob2,bmob3,bmob4,bmob5,bcount1,bcount2,bcount3,bcount4,bcount5,tmob1,tmob2,tcount1,tcount2,spawn_interval FROM spawns
+Wed Sep 15 13:11:49 2021 - - IN Qstore:: SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,extra_param FROM list_npcs ORDER BY id
+Wed Sep 15 13:11:50 2021 - - IN Qstore:: SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,isactive FROM list_npcs_special where isactive='1' 
+Wed Sep 15 13:11:50 2021 - - IN Qstore:: SELECT type,dialogid,eventid,activekeyword FROM list_events WHERE Active='1' 
+Wed Sep 15 13:12:02 2021 - - IN QExec:: UPDATE accounts set online=false
+Wed Sep 15 13:12:02 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:12:02 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=2
+Wed Sep 15 13:12:02 2021 - - IN QExec:: INSERT INTO channels (id,type,name,host,port,lanip,lansubmask,connected,maxconnections,owner) VALUES (1,2,'Test001','5.96.131.5',29200,'localhost','localhost',0,500,1)
+Wed Sep 15 13:12:02 2021 - - IN Qstore:: SELECT host,port,lanip FROM channels WHERE id=1 and type=1
+Wed Sep 15 13:12:02 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:12:02 2021 - - IN Qstore:: SELECT id, ip, startban, bantime FROM ban_list
+Wed Sep 15 13:12:02 2021 - - IN QExec:: UPDATE channels SET connected=1 where id=1 and type=2
+Wed Sep 15 13:13:02 2021 - - IN Qstore:: SELECT account_id, time_remaining, ban_type FROM warning_system
+Wed Sep 15 13:13:59 2021 - - IN QExec:: DELETE FROM channels WHERE id=1 and type=2

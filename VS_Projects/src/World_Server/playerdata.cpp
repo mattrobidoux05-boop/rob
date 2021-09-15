@@ -26,147 +26,145 @@
 bool CPlayer::loaddata( )
 {
 	MYSQL_ROW row;
-	MYSQL_RES *result = GServer->DB->QStore("SELECT level,face,hairStyle,sex,classid,zuly,str,dex,_int, con,cha,sen,curHp,curMp,id,statp,skillp,exp,stamina,quickbar,basic_skills, class_skills,class_skills_level,respawnid,clanid,clan_rank,townid,rewardpoints,unionid,unionfame,union01,union02,union03,union04,union05,bonusxp,timerxp,shoptype,timershop,isGM,unique_skills,mileage_skills,driving_skills,unique_skills_level,mileage_skills_level,bonusddrop,timerddrop,bonusstatdrop,timerstatdrop,bonusgraydrop,timergraydrop FROM characters WHERE char_name='%s'", CharInfo->charname);
-	if(result==NULL) return false;
-	if(mysql_num_rows(result)!=1)
+	MYSQL_RES *result = GServer->DB->QStore("SELECT level, face, hairStyle, sex, classid, zuly, str, dex, _int, con, cha, sen, curHp, curMp, id, statp, skillp, exp, stamina, quickbar, basic_skills, class_skills, class_skills_level, respawnid, clanid, clan_rank, townid, rewardpoints, unionid, unionfame, union01, union02, union03, union04, union05, bonusxp, timerxp, shoptype, timershop, isGM, unique_skills, mileage_skills, driving_skills, unique_skills_level, mileage_skills_level, bonusddrop, timerddrop, bonusstatdrop, timerstatdrop, bonusgraydrop, timergraydrop FROM characters WHERE char_name='%s'", CharInfo->charname);
+	if(result == NULL) return false;
+	if(mysql_num_rows(result) != 1)
 	{
         Log( MSG_WARNING, "Number of user with charname '%s' is %i", CharInfo->charname,mysql_num_rows(result));
         return false;
     }
 	row = mysql_fetch_row(result);
-    last_map=-1;	//LMA: maps
-    last_coords=-1;	//LMA: maps
-	Stats->Level = atoi(row[0]);
-	CharInfo->Face = atoi(row[1]);
-	CharInfo->Hair = atoi(row[2]);
-	CharInfo->Sex = atoi(row[3]);
-	CharInfo->Job = atoi(row[4]);
-	//CharInfo->Zulies = atol(row[5]);
-	CharInfo->Zulies = atoll(row[5]);
-	Attr->Str = atoi(row[6]);
-	Attr->Dex = atoi(row[7]);
-	Attr->Int = atoi(row[8]);
-	Attr->Con = atoi(row[9]);
-	Attr->Cha = atoi(row[10]);
-	Attr->Sen = atoi(row[11]);
-	Stats->HP = atoi(row[12]);
-	Stats->MP = atoi(row[13]);
-	CharInfo->charid = atoi(row[14]);
-	CharInfo->StatPoints = atoi(row[15]);
-	CharInfo->SkillPoints = atoi(row[16]);
-	CharInfo->Exp = atoi(row[17]);
-	CharInfo->stamina = atoi(row[18]);
-	CharInfo->MaxStamina = 5000;
-    Position->respawn = atoi(row[23]);
-    Clan->clanid = atoi(row[24]);
-    Clan->clanrank = atoi(row[25]);
-    Position->saved = atoi(row[26]);
-    CharInfo->rewardpoints=atoi(row[27]); //LMA: reward points.
+    last_map                = -1;	//LMA: maps
+    last_coords             = -1;	//LMA: maps
+	Stats->Level            = atoi(row[0]);
+	CharInfo->Face          = atoi(row[1]);
+	CharInfo->Hair          = atoi(row[2]);
+	CharInfo->Sex           = atoi(row[3]);
+	CharInfo->Job           = atoi(row[4]);
+	CharInfo->Zulies        = atoll(row[5]);
+	Attr->Str               = atoi(row[6]);
+	Attr->Dex               = atoi(row[7]);
+	Attr->Int               = atoi(row[8]);
+	Attr->Con               = atoi(row[9]);
+	Attr->Cha               = atoi(row[10]);
+	Attr->Sen               = atoi(row[11]);
+	Stats->HP               = atoi(row[12]);
+	Stats->MP               = atoi(row[13]);
+	CharInfo->charid        = atoi(row[14]);
+	CharInfo->StatPoints    = atoi(row[15]);
+	CharInfo->SkillPoints   = atoi(row[16]);
+	CharInfo->Exp           = atoi(row[17]);
+	CharInfo->stamina       = atoi(row[18]);
+	CharInfo->MaxStamina    = 5000;
+    Position->respawn       = atoi(row[23]);
+    Clan->clanid            = atoi(row[24]);
+    Clan->clanrank          = atoi(row[25]);
+    Position->saved         = atoi(row[26]);
+    CharInfo->rewardpoints  = atoi(row[27]); //LMA: reward points.
     //Union
-    CharInfo->unionid=atoi(row[28]);
-    CharInfo->unionfame=atoi(row[29]);
-    CharInfo->union01=atoi(row[30]);
-    CharInfo->union02=atoi(row[31]);
-    CharInfo->union03=atoi(row[32]);
-    CharInfo->union04=atoi(row[33]);
-    CharInfo->union05=atoi(row[34]);
+    CharInfo->unionid       = atoi(row[28]);
+    CharInfo->unionfame     = atoi(row[29]);
+    CharInfo->union01       = atoi(row[30]);
+    CharInfo->union02       = atoi(row[31]);
+    CharInfo->union03       = atoi(row[32]);
+    CharInfo->union04       = atoi(row[33]);
+    CharInfo->union05       = atoi(row[34]);
 
     //LMA: Pvp according to union:
     //LMA²: Will be set by QSDs now...
     pvp_id=-1;
 
     //LMA: mileage stuff
-    bonusxp=atoi(row[35]);
-    timerxp=atoi(row[36]);
+    bonusxp                 = atoi(row[35]);
+    timerxp                 = atoi(row[36]);
 
-    bonusddrop = atoi(row[45]);     // hmm.... Medals get saved when you log out??
-    timerddrop=atoi(row[46]);
-    bonusstatdrop=atoi(row[47]);
-    timerstatdrop=atoi(row[48]);
-    bonusgraydrop=atoi(row[49]);
-    timergraydrop=atoi(row[50]);
+    bonusddrop              = atoi(row[45]);     // hmm.... Medals get saved when you log out??
+    timerddrop              = atoi(row[46]);
+    bonusstatdrop           = atoi(row[47]);
+    timerstatdrop           = atoi(row[48]);
+    bonusgraydrop           = atoi(row[49]);
+    timergraydrop           = atoi(row[50]);
 
-    wait_validation=0;
-    wait_validation_ddrop = 0;      //Set to default 0 whatever bonusddrop loads in as. Again, utterly pointless variable
-    wait_validation_statdrop=0;
-    wait_validation_graydrop=0;
+    wait_validation         = 0;
+    wait_validation_ddrop   = 0;      //Set to default 0 whatever bonusddrop loads in as. Again, utterly pointless variable
+    wait_validation_statdrop = 0;
+    wait_validation_graydrop = 0;
 
-    last_fuel=0;
+    last_fuel               = 0;
 
     //LMA: shout hack.
-    next_shout=0;
-    spam_shout=false;
-    spam_chat=false;
-    spam_whisper=false;
-    next_chat=0;
-    next_whisper=0;
-    nb_chats=0;
-    nb_whispers=0;
-    nb_chat_union=0;
-    next_chat_union=0;
-    spam_chat_union=false;
-    nb_chat_trade=0;
-    next_chat_trade=0;
-    spam_chat_trade=false;
+    next_shout              = 0;
+    spam_shout              = false;
+    spam_chat               = false;
+    spam_whisper            = false;
+    next_chat               = 0;
+    next_whisper            = 0;
+    nb_chats                = 0;
+    nb_whispers             = 0;
+    nb_chat_union           = 0;
+    next_chat_union         = 0;
+    spam_chat_union         = false;
+    nb_chat_trade           = 0;
+    next_chat_trade         = 0;
+    spam_chat_trade         = false;
 
-    Shop->ShopType=atoi(row[37]);
-    Shop->mil_shop_time=atoi(row[38]);
+    Shop->ShopType          = atoi(row[37]);
+    Shop->mil_shop_time     = atoi(row[38]);
 
     //GM Additional Security by PurpleYouKo
-    //CharInfo->isGM=atoi(row[45]);   // GM Security
-    CharInfo->isGM=atoi(row[39]);   // GM Security
+    CharInfo->isGM          = atoi(row[39]);   // GM Security
 
     //resetting some values:
-    sp_hp=0;
-    sp_mp=0;
-    nb_hp=0;
-    nb_mp=0;
+    sp_hp                   = 0;
+    sp_mp                   = 0;
+    nb_hp                   = 0;
+    nb_mp                   = 0;
 
     //TEST
     time_t rawtime;
     struct tm * timeinfo;
 
-    if (Shop->mil_shop_time>0)
+    if (Shop->mil_shop_time > 0)
     {
-        rawtime=Shop->mil_shop_time;
+        rawtime = Shop->mil_shop_time;
         timeinfo = localtime ( &rawtime );
         Log(MSG_INFO,"%s:: Shop %i/%i/%i, %i:%i:%i",CharInfo->charname,timeinfo->tm_year+1900,timeinfo->tm_mon+1,timeinfo->tm_mday,timeinfo->tm_hour+1,timeinfo->tm_min+1,timeinfo->tm_sec+1);
     }
 
-    if(timerxp>0)
+    if(timerxp > 0)
     {
-        rawtime=timerxp;
+        rawtime = timerxp;
         timeinfo = localtime ( &rawtime );
         Log(MSG_INFO,"%s:: Bonus Xp %i/%i/%i, %i:%i:%i",CharInfo->charname,timeinfo->tm_year+1900,timeinfo->tm_mon+1,timeinfo->tm_mday,timeinfo->tm_hour+1,timeinfo->tm_min+1,timeinfo->tm_sec+1);
     }
 
-    if(timerddrop>0)
+    if(timerddrop > 0)
     {
-        rawtime=timerddrop;
+        rawtime = timerddrop;
         timeinfo = localtime ( &rawtime );
         Log(MSG_INFO,"%s:: Medal of Fortune %i/%i/%i, %i:%i:%i",CharInfo->charname,timeinfo->tm_year+1900,timeinfo->tm_mon+1,timeinfo->tm_mday,timeinfo->tm_hour+1,timeinfo->tm_min+1,timeinfo->tm_sec+1);
     }
 
-    if(timerstatdrop>0)
+    if(timerstatdrop > 0)
     {
-        rawtime=timerstatdrop;
+        rawtime = timerstatdrop;
         timeinfo = localtime ( &rawtime );
         Log(MSG_INFO,"%s:: Medal of Excellence %i/%i/%i, %i:%i:%i",CharInfo->charname,timeinfo->tm_year+1900,timeinfo->tm_mon+1,timeinfo->tm_mday,timeinfo->tm_hour+1,timeinfo->tm_min+1,timeinfo->tm_sec+1);
     }
 
-    if(timergraydrop>0)
+    if(timergraydrop > 0)
     {
-        rawtime=timergraydrop;
+        rawtime = timergraydrop;
         timeinfo = localtime ( &rawtime );
         Log(MSG_INFO,"%s:: Medal of Retrieval %i/%i/%i, %i:%i:%i",CharInfo->charname,timeinfo->tm_year+1900,timeinfo->tm_mon+1,timeinfo->tm_mday,timeinfo->tm_hour+1,timeinfo->tm_min+1,timeinfo->tm_sec+1);
     }
     //End of test
 
     time_t etime=time(NULL);
-    if(bonusxp<=0) bonusxp=1; //exp *
+    if(bonusxp <= 0) bonusxp = 1; //exp *
     if(bonusddrop <= 0) bonusddrop = 0; //value for number of extra drop chances
-    if(bonusstatdrop<=0) bonusstatdrop = 1;   // %
-    if(bonusgraydrop<0) bonusgraydrop = 0; //yes or no (1 or 0)?
+    if(bonusstatdrop <= 0) bonusstatdrop = 1;   // %
+    if(bonusgraydrop < 0) bonusgraydrop = 0; //yes or no (1 or 0)?
 
     if(bonusxp>1&&(etime>=timerxp)) {bonusxp=1; timerxp=0;}
     if(bonusddrop > 0 && (etime >= timerddrop)) {bonusddrop = 0; timerddrop = 0;} //timer elapsed
@@ -197,48 +195,48 @@ bool CPlayer::loaddata( )
 	p_skills = 0;
 	for(BYTE i=0;i<48;i++)
     {
-        char* tmp=strtok((i==0?row[19]:NULL), ",");
-        if (tmp!=NULL)
-            quickbar[i]=atoi(tmp);
+        char* tmp = strtok((i == 0? row[19] :NULL), ",");
+        if (tmp != NULL)
+            quickbar[i] = atoi(tmp);
         else
-            quickbar[i]=0;
+            quickbar[i] = 0;
     }
 
     //LMA: new way BEGIN
-    bool do_save=false;
+    bool do_save = false;
     int cur_cskills[5];
     int max_skills[5];
     int coff[MAX_CLASS_SKILL];
     int uoff[MAX_UNIQUE_SKILL];
     int moff[MAX_MILEAGE_SKILL];
-    const char* tab_names[]={"class","driving","basic","unique","mileage"};
+    const char* tab_names[] = {"class","driving","basic","unique","mileage"};
 
-    int good_family=0;
-    cur_cskills[0]=0;
-    cur_cskills[1]=60;
-    cur_cskills[2]=320;
-    cur_cskills[3]=90;
-    cur_cskills[4]=120;
+    int good_family = 0;
+    cur_cskills[0]  = 0;
+    cur_cskills[1]  = 60;
+    cur_cskills[2]  = 320;
+    cur_cskills[3]  = 90;
+    cur_cskills[4]  = 120;
 
-    max_skills[0]=60;
-    max_skills[1]=90;
-    max_skills[2]=362;
-    max_skills[3]=120;
-    max_skills[4]=320;
+    max_skills[0]  = 60;
+    max_skills[1]  = 90;
+    max_skills[2]  = 362;
+    max_skills[3]  = 120;
+    max_skills[4]  = 320;
 
     //Browsing supposed basic skills.
-    good_family=2;
+    good_family = 2;
 	for(UINT i=0;i<MAX_BASIC_SKILL;i++)
     {
         char* tmp=strtok((i==0?row[20]:NULL), ",");
-        if (tmp==NULL)
+        if (tmp == NULL)
             continue;
 
-        int temp=atoi(tmp);
-        if (temp==0)
+        int temp = atoi(tmp);
+        if (temp == 0)
             continue;
-        int indexfamily=GoodSkill(temp);
-        if (indexfamily==-1)
+        int indexfamily = GoodSkill(temp);
+        if (indexfamily == -1)
         {
             Log(MSG_WARNING,"Incorrect skill detected %i",temp);
             do_save=true;
@@ -544,7 +542,7 @@ bool CPlayer::loaddata( )
 
     //Log(MSG_INFO,"%s:: summon jauge %i",CharInfo->charname,summon_jauge);
 
-	result = GServer->DB->QStore("SELECT itemnum,itemtype,refine,durability,lifespan,slotnum,count,stats,socketed,appraised,gem,sp_value FROM items WHERE owner=%i", CharInfo->charid);
+	result = GServer->DB->QStore("SELECT itemnum, itemtype, refine, durability, lifespan, slotnum, count, stats, socketed, appraised, gem, sp_value FROM items WHERE owner = %i", CharInfo->charid);
     if(result==NULL) return false;
 	while(row = mysql_fetch_row(result))
     {
@@ -709,18 +707,18 @@ bool CPlayer::loaddata( )
 //LMA: Calculating item signature
 void CPlayer::CalculateSignature( int slot )
 {
-     long int res_head=-1;
-     long int res_data=-1;
+     long int res_head = -1;
+     long int res_data = -1;
      int res=1;
 
 
-     if(items[slot].itemnum==0)
+     if(items[slot].itemnum == 0)
      {
-        items[slot].sig_head=-1;
-        items[slot].sig_data=-1;
-        items[slot].sig_gem=-1;
-        items[slot].sp_value=-1;
-        items[slot].last_sp_value=-1;
+        items[slot].sig_head = -1;
+        items[slot].sig_data = -1;
+        items[slot].sig_gem = -1;
+        items[slot].sp_value = -1;
+        items[slot].last_sp_value = -1;
         return;
      }
 

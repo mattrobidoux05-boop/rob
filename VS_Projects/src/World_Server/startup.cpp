@@ -1372,8 +1372,8 @@ bool CWorldServer::LoadMonsterSpawn( )
 	while(row = mysql_fetch_row(result))
     {
         if (atoi(row[11]) == 0) continue; //skip this entry if bcount1 = 0
-        if ( count >10782)
-            continue;
+        //if ( count >10782)
+        //    continue;
         bool flag = true;
 		char* tmp;
 		CSpawnArea* thisspawn = new (nothrow) CSpawnArea;
@@ -1466,7 +1466,7 @@ bool CWorldServer::LoadMonsterSpawn( )
             //    Log( MSG_INFO, "checking spawn %i pushed up just fine", count );
         //}
 	}
-	Log( MSG_INFO, "finished all the spawn rows" );
+	Log( MSG_INFO, "Loaded %i entries from Spawns table", count );
 	DB->QFree( );
 	Log( MSG_LOAD, "SpawnZones Data loaded" );
 	return true;
