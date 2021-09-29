@@ -29,9 +29,9 @@ void CCharacter::DoAttack( )
      */
 
     //osptest begin
-	CCharacter* Enemy = GetCharTarget( );
-	if (Enemy == NULL)
-		return;
+	CCharacter* Enemy = GetCharTarget( );			
+	//if (Enemy == NULL)
+	//	return;						//well this is dumb. Any skill without an enemy will just be ignored while this is happening
     if(IsSummon())
     {
         
@@ -58,11 +58,14 @@ void CCharacter::DoAttack( )
         return;
     }
 	// Likewise if the Enemy is dead there is no point continuing to pound him
-	if (Enemy->IsDead ()) {
-		ClearBattle (Battle);
-		return;
+	if(Enemy != NULL)
+	{ 
+		if (Enemy->IsDead ()) 
+		{
+			ClearBattle (Battle);
+			return;
+		}
 	}
-
     if(IsMonster())  //PY Make sure TD monsters don't attack
     {
         CMonster* monster = GServer->GetMonsterByID(clientid, Position->Map);
@@ -73,7 +76,7 @@ void CCharacter::DoAttack( )
     CMap* map = GServer->MapList.Index[Position->Map];
     switch(Battle->atktype)
     {
-        case NORMAL_ATTACK://normal attack
+	case NORMAL_ATTACK://normal attack
         {
             CCharacter* Enemy = GetCharTarget( );
             if(Enemy == NULL)
@@ -274,18 +277,18 @@ void CCharacter::DoAttack( )
         {
             CCharacter* Enemy = NULL;
             CSkills* skill = GServer->GetSkillByID( Battle->skillid );
-            if(skill==NULL)
+            if(skill == NULL)
             {
                 ClearBattle( Battle );
                 return;
             }
-            if(Battle->atktype==AOE_TARGET)
+            if(Battle->atktype == AOE_TARGET)
             {
                 //LMA 2008/09/02: new version, the target is a zone, not a monster... so we stick with aoedestiny ;)
-                float distance=GServer->distance( Position->current, Position->aoedestiny );
+                float distance = GServer->distance( Position->current, Position->aoedestiny );
                 //Log(MSG_INFO,"distance %f / range: %i, current: %.2f,%.2f, aoe: %.2f,%.2f",distance,skill->range,Position->current.x,Position->current.y,Position->aoedestiny.x,Position->aoedestiny.y);
                 //osprose: canattacl
-                if(distance<=skill->range&&CanAttack( ))
+                if(distance <= skill->range && CanAttack( ))
                 {
                     if(GServer->ServerDebug)
                         Log(MSG_INFO,"[DoAttack] In AOE_TARGET time for AoeSkill");
@@ -1293,78 +1296,89 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 
     //osprose
     //LMA: pvp ?
-    UINT save_atktype=Battle->atktype;
+    UINT save_atktype = Battle->atktype;
 
     if(IsPlayer() || IsSummon())
     {
-        //monsters.
-        for(UINT i=0;i<map->MonsterList.size();i++)
-        {
-            CMonster* monster = map->MonsterList.at(i);
-            if(monster->clientid == clientid) continue;
-            if(monster->IsSummon( ) && (map->allowpvp == 0 || monster->owner == clientid)) continue;
-            if(monster->TD) continue; //TD monsters are immune to all AOE attacks
-            if(GServer->IsMonInCircle( goodtarget,monster->Position->current,(float)skill->aoeradius+1))
-            {
-                if(GServer->ServerDebug)
-                    Log(MSG_INFO,"AOE Attack (1) player attacks monster %i (clientID %u) radius %.2f",monster->montype,monster->clientid,(float)skill->aoeradius+1);
+        if(Enemy != NULL)
+		{ 
+			//monsters.
+			for(UINT i=0;i<map->MonsterList.size();i++)
+			{
+				CMonster* monster = map->MonsterList.at(i);
+				if(monster->clientid == clientid) continue;
+				if(monster->IsSummon( ) && (map->allowpvp == 0 || monster->owner == clientid)) continue;
+				if(monster->TD) continue; //TD monsters are immune to all AOE attacks
+				if(GServer->IsMonInCircle( goodtarget,monster->Position->current,(float)skill->aoeradius+1))
+				{
+					if(GServer->ServerDebug)
+						Log(MSG_INFO,"AOE Attack (1) player attacks monster %i (clientID %u) radius %.2f",monster->montype,monster->clientid,(float)skill->aoeradius+1);
 
-                //LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
-                Battle->skilltarget=monster->clientid;
-                Battle->skillid=skill->id;
-                Battle->atktype = save_atktype;
-                UseAtkSkill( (CCharacter*) monster, skill );
+					//LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
+					Battle->skilltarget=monster->clientid;
+					Battle->skillid=skill->id;
+					Battle->atktype = save_atktype;
+					UseAtkSkill( (CCharacter*) monster, skill );
+				 
+					if(!monster->TD) //PY no AI stuff for TD monsters
+						monster->DoAi(monster->thisnpc->AI, 3);
+					//END OF TEST.
 
-                //LMA: TEST is there a "buff/debuff" skill with it too?
-                /*
-                if (skill->status[0]!=0&&skill->buff[0]!=0&&monster->Stats->HP>0)
-                {
-                    UseBuffSkill( (CCharacter*)monster, skill );
-                    Log(MSG_INFO,"AOE Attack (1) player buffs monster %i",monster->montype);
-                }
-                */
+				}
 
-                //LMA: AIP time.
-                if(!monster->TD) //PY no AI stuff for TD monsters
-                    monster->DoAi(monster->thisnpc->AI, 3);
-                //END OF TEST.
+			}
 
-            }
+			//Pvp, group Vs group, here all.
+			if(map->allowpvp!=0&&IsPlayer())
+			{
+				CPlayer* plattacker=(CPlayer*) this;
+				for (UINT i=0;i<map->PlayerList.size();i++)
+				{
+					CPlayer* thisplayer=map->PlayerList.at(i);
+					if(thisplayer==NULL)
+					{
+						continue;
+					}
 
+					//not attacking allies.
+					if(thisplayer->pvp_id==plattacker->pvp_id)
+					{
+						continue;
+					}
+
+					if(GServer->IsMonInCircle( goodtarget,thisplayer->Position->current,(float)skill->aoeradius+1))
+					{
+						//LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
+						Battle->skilltarget=thisplayer->clientid;
+						Battle->skillid=skill->id;
+						Battle->atktype = save_atktype;
+						UseAtkSkill( (CCharacter*) thisplayer, skill );
+						if(GServer->ServerDebug)
+							Log(MSG_WARNING,"AOE Skill pvp player %s",thisplayer->CharInfo->charname);
+					}
+
+				}
+			}
         }
+		else
+		{				//PY about the only option not covered is when the Enemy is actually NULL such as when it is a self centered AOE Buff skill like Blessed Mind
+			if (Battle->atktype == AOE_TARGET && skill->target == 1)		///PY AOE effecting ONLY party members and self
+			{
+				CPlayer* thisPlayer = (CPlayer*)(this);
+				for (UINT i = 0; i < map->PlayerList.size (); i++)
+				{
+					CPlayer* player = map->PlayerList.at (i);
+					if (GServer->IsPlayerInCircle (thisPlayer, player, (float)skill->aoeradius + 1))
+					{
+						if (GServer->ServerDebug)
+							Log (MSG_INFO, "AOE BUFF party members around player %s radius %.2f", player->CharInfo->charname, (float)skill->aoeradius + 1);
+						UseBuffSkill ((CCharacter*)player, skill);
+					}
 
-        //Pvp, group Vs group, here all.
-        if(map->allowpvp!=0&&IsPlayer())
-        {
-            CPlayer* plattacker=(CPlayer*) this;
-            for (UINT i=0;i<map->PlayerList.size();i++)
-            {
-                CPlayer* thisplayer=map->PlayerList.at(i);
-                if(thisplayer==NULL)
-                {
-                    continue;
-                }
+				}
 
-                //not attacking allies.
-                if(thisplayer->pvp_id==plattacker->pvp_id)
-                {
-                    continue;
-                }
-
-                if(GServer->IsMonInCircle( goodtarget,thisplayer->Position->current,(float)skill->aoeradius+1))
-                {
-                    //LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
-                    Battle->skilltarget=thisplayer->clientid;
-                    Battle->skillid=skill->id;
-                    Battle->atktype = save_atktype;
-                    UseAtkSkill( (CCharacter*) thisplayer, skill );
-                    if(GServer->ServerDebug)
-                        Log(MSG_WARNING,"AOE Skill pvp player %s",thisplayer->CharInfo->charname);
-                }
-
-            }
-
-        }
+			}
+		}
 
     }
 

@@ -4166,21 +4166,38 @@ bool CWorldServer::pakSkillSelf( CPlayer* thisclient, CPacket* P )
     thisclient->cskills[num].cooldown_skill=etime+thisskill->cooldown;
     Log(MSG_WARNING,"Next pakSkillSelf skill %u available at %u (is %u)",skillid,thisclient->cskills[num].cooldown_skill,etime);
 
-	if( thisskill->aoe == 0 )
+	if (isSkillTargetFriendly (thisskill)) 
 	{
-        thisclient->StartAction( NULL, BUFF_SELF, skillid );
-    }
-    else
-    {
-        if(isSkillTargetFriendly( thisskill ))
-        {
-            thisclient->StartAction( NULL, BUFF_AOE, skillid );
-        }
-        else
-        {
-            thisclient->StartAction( NULL, SKILL_AOE, skillid );
-        }
-    }
+		if (thisskill->aoe == 0)
+		{ 
+			thisclient->StartAction (NULL, BUFF_AOE, skillid);
+		}
+		else
+		{
+			thisclient->StartAction (NULL, BUFF_SELF, skillid);
+		}
+	}
+	else
+	{
+		thisclient->StartAction (NULL, SKILL_AOE, skillid);
+	}
+
+	//if( thisskill->aoe == 0 )
+	//{
+ //       thisclient->StartAction( NULL, BUFF_SELF, skillid );
+ //   }
+ //   else
+ //   {
+ //       if(isSkillTargetFriendly( thisskill ))					//PY: Who really cares? This also is controlled by the skill->type if you just write the code properly
+ //       {
+ //           thisclient->StartAction( NULL, BUFF_AOE, skillid );
+ //       }
+ //       else
+ //       {
+ //           thisclient->StartAction( NULL, SKILL_AOE, skillid );
+ //       }
+ //   }
+	
     return true;
 }
 

@@ -118,7 +118,7 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
 
     switch(action)
     {
-        case NORMAL_ATTACK:
+		case NORMAL_ATTACK:
         {
             RESETPACKET( pak, 0x798 );
             ADDWORD    ( pak, clientid );
@@ -151,7 +151,7 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
             ADDFLOAT   ( pak, Position->aoedestiny.y*100 );
             Battle->target = Target->clientid;
 
-            if(action==SKILL_ATTACK) Battle->skilltarget = Target->clientid;
+            if(action == SKILL_ATTACK) Battle->skilltarget = Target->clientid;
             else Battle->bufftarget = Target->clientid;
 
             Battle->atktype = action;
@@ -234,7 +234,10 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
         case AOE_TARGET:
         {
             //LMA 2008/09/02: new version, the target is a zone, not a monster... so we stick with aoedestiny ;)
-            RESETPACKET( pak, 0x7b4 );
+            //PY these skills cast AOE around current position so...
+			Position->aoedestiny = Position->current;
+			Position->destiny  = Position->current;
+			RESETPACKET( pak, 0x7b4 );
             ADDWORD    ( pak, clientid );
             ADDWORD    ( pak, skillid );
             ADDFLOAT   ( pak, Position->aoedestiny.x*100 );
@@ -243,7 +246,6 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
             Battle->skillid = skillid;
             Battle->skilltarget = 0;
             Battle->target = 0;
-            Position->destiny  = Position->aoedestiny;
             Position->lastMoveTime = clock( );
             Log(MSG_INFO,"StartAction, AOE_TARGET, target (%.2f,%.2f)",Position->aoedestiny.x,Position->aoedestiny.y);
         }
@@ -278,9 +280,13 @@ bool CCharacter::IsOnBattle( )
         }
         break;
         case SKILL_ATTACK:
+		{
+			if (Battle->skilltarget != 0 && Battle->skillid != 0) return true;
+		}
+		break;
         case AOE_TARGET:
         {
-            if(Battle->skilltarget!=0 && Battle->skillid!=0) return true;
+            if(Battle->skillid != 0) return true;
         }
         break;
         case SKILL_BUFF:
@@ -309,7 +315,7 @@ bool CCharacter::IsOnBattle( )
         case BUFF_SELF:
         case BUFF_AOE:
         {
-            if(Battle->skillid!=0) return true;
+            if(Battle->skillid != 0) return true;
         }
         break;
         case STAY_STILL_ATTACK:

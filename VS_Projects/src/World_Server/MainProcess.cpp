@@ -229,8 +229,9 @@ PVOID MapProcess( PVOID TS )
                     if(player->UpdateValues( )) //Does nothing except for rides... equals to true if player isn't on the back seat
                         player->UpdatePosition(false);
                     if(player->IsOnBattle( ))
+					{ 
                         player->DoAttack( );
-
+					}
                     //LMA: not used anymore.
                     //player->CheckItems( );
 
