@@ -303,7 +303,7 @@ void CCharacter::DoAttack( )
             }
             else
             {
-                if(Enemy==NULL)
+                if(Enemy == NULL)
                 {
                     if(GServer->ServerDebug)
                         Log(MSG_INFO,"player %i: default AOE attack (%i/%i) %i for enemy NULL ", clientid,Battle->atktype,AOE_TARGET,skill->id);
@@ -1265,10 +1265,10 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 
     //LMA: handling case of AOE_SKILLS and AOE_TARGET (the target point is not the same).
     fPoint goodtarget;
-    goodtarget=Position->current;
-    if (Battle->atktype==AOE_TARGET)
+    goodtarget = Position->current;
+    if (Battle->atktype == AOE_TARGET)
     {
-       goodtarget=Position->aoedestiny;
+       goodtarget = Position->aoedestiny;
     }
 
     if(Battle->castTime==0)
@@ -1316,14 +1316,9 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 
 					//LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
 					Battle->skilltarget=monster->clientid;
-					Battle->skillid=skill->id;
+					Battle->skillid = skill->id;
 					Battle->atktype = save_atktype;
 					UseAtkSkill( (CCharacter*) monster, skill );
-				 
-					if(!monster->TD) //PY no AI stuff for TD monsters
-						monster->DoAi(monster->thisnpc->AI, 3);
-					//END OF TEST.
-
 				}
 
 			}
@@ -1350,7 +1345,7 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 					{
 						//LMA: we have to since AOE doesn't have a specific target and atkskil resets some values.
 						Battle->skilltarget=thisplayer->clientid;
-						Battle->skillid=skill->id;
+						Battle->skillid = skill->id;
 						Battle->atktype = save_atktype;
 						UseAtkSkill( (CCharacter*) thisplayer, skill );
 						if(GServer->ServerDebug)
@@ -1376,7 +1371,26 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 					}
 
 				}
+			}
+			if (Battle->atktype = SKILL_AOE)
+			{
+				for (UINT i = 0; i < map->MonsterList.size (); i++)
+				{
+					CMonster* monster = map->MonsterList.at (i);
+					if (monster->IsSummon () && (map->allowpvp == 0 || monster->owner == clientid)) continue;
+					if (monster->TD) continue; //TD monsters are immune to all AOE attacks
+					if (GServer->IsMonInCircle (goodtarget, monster->Position->current, (float)skill->aoeradius + 1))
+					{
+						if (GServer->ServerDebug)
+							Log (MSG_INFO, "AOE Attack (1) player attacks monster %i (clientID %u) radius %.2f", monster->montype, monster->clientid, (float)skill->aoeradius + 1);
 
+						Battle->skilltarget = monster->clientid;
+						Battle->skillid = skill->id;
+						Battle->atktype = save_atktype;
+						UseAtkSkill ((CCharacter*)monster, skill);
+					}
+
+				}
 			}
 		}
 

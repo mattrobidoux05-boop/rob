@@ -4067,11 +4067,11 @@ bool CWorldServer::pakGiveQuest( CPlayer* thisclient, CPacket* P )
 // Self skills
 bool CWorldServer::pakSkillSelf( CPlayer* thisclient, CPacket* P )
 {
-    if( thisclient->Shop->open || thisclient->Status->Stance==DRIVING ||
-        thisclient->Status->Mute!=0xff || !thisclient->Status->CanCastSkill)
+    if( thisclient->Shop->open || thisclient->Status->Stance == DRIVING ||
+        thisclient->Status->Mute != 0xff || !thisclient->Status->CanCastSkill)
         return true;
     WORD num = GETWORD((*P),0);
-    if(num>=MAX_ALL_SKILL)
+    if(num >= MAX_ALL_SKILL)
     {
         Log( MSG_HACK, "Invalid Skill id %i for %s ", num, thisclient->CharInfo->charname );
         return true;
@@ -4126,8 +4126,8 @@ bool CWorldServer::pakSkillSelf( CPlayer* thisclient, CPacket* P )
         thisclient->Stats->MP=thisclient->Stats->MaxMP;
     }
 
-    UINT needed_mp=(thisskill->mp - (thisskill->mp * thisclient->Stats->MPReduction / 100));
-    UINT needed_zulie=thisskill->costamount[0];
+    UINT needed_mp = (thisskill->mp - (thisskill->mp * thisclient->Stats->MPReduction / 100));
+    UINT needed_zulie = thisskill->costamount[0];
     if (thisskill->costtype[0] == 17)
     {
         if (thisclient->Stats->MP<needed_mp)
@@ -4144,8 +4144,8 @@ bool CWorldServer::pakSkillSelf( CPlayer* thisclient, CPacket* P )
         }
     }
 
-	UINT needed_mp2=(thisskill->costamount[1] - (thisskill->costamount[1] * thisclient->Stats->MPReduction / 100));
-	UINT needed_zulie2=thisskill->costamount[1];
+	UINT needed_mp2 = (thisskill->costamount[1] - (thisskill->costamount[1] * thisclient->Stats->MPReduction / 100));
+	UINT needed_zulie2 = thisskill->costamount[1];
     if (thisskill->costtype[1] == 17)
     {
         if (thisclient->Stats->MP<needed_mp2)
@@ -5527,9 +5527,9 @@ bool CWorldServer::pakSkillAOE( CPlayer* thisclient, CPacket* P)
     UINT num = GETWORD( (*P), 0 );
 
     //LMA: position of monster targeted (in fact it's a zone, monster is just a mean to an end).
-    thisclient->Position->aoedestiny.x=GETFLOAT((*P), 0x02 )/100;
-    thisclient->Position->aoedestiny.y=GETFLOAT((*P), 0x06 )/100;
-    thisclient->Position->aoedestiny.z=0;
+    thisclient->Position->aoedestiny.x = GETFLOAT((*P), 0x02 )/100;
+    thisclient->Position->aoedestiny.y = GETFLOAT((*P), 0x06 )/100;
+    thisclient->Position->aoedestiny.z = 0;
 
     //Log(MSG_INFO,"AOE Current %.2f,%.2f",thisclient->Position->current.x,thisclient->Position->current.y);
     //Log(MSG_INFO,"[pakSkillAOE] num=%i,x=%.2f, y=%.2f",num,thisclient->Position->aoedestiny.x,thisclient->Position->aoedestiny.y);
