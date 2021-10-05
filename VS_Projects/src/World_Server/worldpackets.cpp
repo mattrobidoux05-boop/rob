@@ -4168,13 +4168,20 @@ bool CWorldServer::pakSkillSelf( CPlayer* thisclient, CPacket* P )
 
 	if (isSkillTargetFriendly (thisskill)) 
 	{
-		if (thisskill->aoe == 0)
+		if (thisskill->aoe == 1)		// it is an AOE buff
 		{ 
 			thisclient->StartAction (NULL, BUFF_AOE, skillid);
 		}
 		else
 		{
-			thisclient->StartAction (NULL, BUFF_SELF, skillid);
+			if (thisskill->script == 1)			//It is a summon skill
+			{
+				thisclient->StartAction (NULL, SUMMON_BUFF, skillid);
+			}
+			else
+			{									//has to be a self buff
+				thisclient->StartAction (NULL, BUFF_SELF, skillid);
+			}
 		}
 	}
 	else

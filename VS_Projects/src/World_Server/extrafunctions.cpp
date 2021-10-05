@@ -2009,6 +2009,7 @@ bool CWorldServer::isSkillTargetFriendly( CSkills* thisskill )
         case 1://party member
         case 2://clan member
         case 3://ally
+		case 7://all characters
         case 8://all members
         case 9://Fainted
             return true;

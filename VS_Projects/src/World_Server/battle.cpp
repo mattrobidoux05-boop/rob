@@ -275,13 +275,15 @@ void CCharacter::DoAttack( )
         case SKILL_SELF:
         case AOE_TARGET:
         {
-            CCharacter* Enemy = NULL;
+			CCharacter* Enemy = NULL;
             CSkills* skill = GServer->GetSkillByID( Battle->skillid );
             if(skill == NULL)
             {
                 ClearBattle( Battle );
                 return;
             }
+			if (!IsTargetReached (Enemy, skill) || !CanAttack ()) 
+				return;
             if(Battle->atktype == AOE_TARGET)
             {
                 //LMA 2008/09/02: new version, the target is a zone, not a monster... so we stick with aoedestiny ;)
@@ -1374,6 +1376,7 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 			}
 			if (Battle->atktype = SKILL_AOE)
 			{
+				int TargetCount = 0;
 				for (UINT i = 0; i < map->MonsterList.size (); i++)
 				{
 					CMonster* monster = map->MonsterList.at (i);
@@ -1388,8 +1391,16 @@ bool CCharacter::AoeSkill( CSkills* skill, CCharacter* Enemy )
 						Battle->skillid = skill->id;
 						Battle->atktype = save_atktype;
 						UseAtkSkill ((CCharacter*)monster, skill);
+						TargetCount ++;
 					}
 
+				}
+				if (TargetCount == 0)			//PY: if we didn't actually hit any targets then we need to send the animation packet anyway. Otherwise it hangs up.
+				{ 
+					BEGINPACKET (pak, 0x7b9);
+					ADDWORD (pak, clientid);
+					ADDWORD (pak, Battle->skillid);
+					GServer->SendToVisible (&pak, this);
 				}
 			}
 		}

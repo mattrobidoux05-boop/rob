@@ -83,7 +83,7 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
     }
 
     //Drakia: If the target is NULL, we should only do something that doesn't require a target.
-    if (Target == NULL && (action != SKILL_AOE &&action != BUFF_SELF &&action != BUFF_AOE &&action != MONSTER_BUFF_SELF &&action != AOE_TARGET))
+    if (Target == NULL && (action != SKILL_AOE &&action != BUFF_SELF &&action != BUFF_AOE &&action != MONSTER_BUFF_SELF &&action != AOE_TARGET && action != SUMMON_BUFF))
     {
         Log(MSG_WARNING,"We tried to start attack %i without a target",action);
         return;
@@ -185,28 +185,22 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
         break;
         case SUMMON_BUFF:
         {
-            //LMA: Special case for Support summons
         	RESETPACKET( pak, 0x7b3 );
         	ADDWORD    ( pak, clientid );
-        	ADDWORD    ( pak, Target->clientid );
+        	ADDWORD    ( pak, clientid );
         	ADDWORD    ( pak, skillid );
             ADDBYTE (pak,0x2b);
             ADDBYTE (pak,0x01);
-            ADDFLOAT   ( pak, Target->Position->current.x*100 );
-            ADDFLOAT   ( pak, Target->Position->current.y*100 );
-            /*
             ADDFLOAT   ( pak, Position->current.x*100 );
             ADDFLOAT   ( pak, Position->current.y*100 );
-            */
             ADDBYTE    ( pak, 0x06);
             Battle->target = 0;
-            //Battle->skilltarget = Target->clientid;
-            Battle->bufftarget = Target->clientid;
+            Battle->bufftarget = clientid;
             Battle->atktype = action;
-            Position->destiny  = Target->Position->current;
+            //Position->destiny  = Target->Position->current;			//PY Unnecessary.this action is repeated in DoAttack
             Battle->skillid = skillid;
             Position->lastMoveTime = clock( );
-            GServer->SendToVisible( &pak, Target );
+            GServer->SendToVisible( &pak, this );
             return;
 
         }
@@ -379,7 +373,8 @@ bool CCharacter::CanAttack( ) // updated by Core
 // return true if target is reached
 bool CCharacter::IsTargetReached( CCharacter* Enemy, CSkills* skill )
 {
-    CMap* map = GServer->MapList.Index[Position->Map];
+	if (Enemy == NULL) return true;
+	CMap* map = GServer->MapList.Index[Position->Map];
     float distance = GServer->distance( Position->current, Enemy->Position->current );
 
     if(skill==NULL)
