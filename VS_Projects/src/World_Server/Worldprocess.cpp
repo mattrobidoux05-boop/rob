@@ -381,21 +381,6 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 				thisclient->onCheckForMonsterQuests_event (thisclient, thismon);
 			}
 			
-			//if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)
-			//{
-			//	for (int q = 0; q < 10; q++)
-			//	{
-			//		// Give Quest Item
-			//		if (thisclient->quest.quests[q].QuestID != 0)
-			//		{
-			//			Log (MSG_DEBUG, "Giving quest reward item for quest %i", thisclient->quest.quests[q].QuestID);
-			//			BEGINPACKET (pak, 0x731)
-			//				ADDWORD (pak, thismon->montype);
-			//			thisclient->client->SendPacket (&pak);
-			//			break;
-			//		}
-			//	}
-			//}
 			//assign my own exp for monsters that I personally damaged
 			unsigned int exp = (unsigned int)floor (thismon->thisnpc->exp * MyPercent);
 			//unsigned int exp = (unsigned int)ceil((double)((thismon->thisnpc->exp * thisplayer->damage) / (thismon->thisnpc->hp*thismon->thisnpc->level)));
@@ -482,16 +467,20 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 			}
 		}
 		thisparty->Exp += thisparty->Pending_Exp;
-		thisparty->Pending_Exp = 0;
+		unsigned long long tempExp = thisparty->Exp;								// Set up a temporary local variable
 		if (thisparty->Exp > GetMaxPartyExp (thisparty->PartyLevel))				//level up the party
 		{
 			thisparty->PartyLevel++;
 			thisparty->Exp -= GetMaxPartyExp (thisparty->PartyLevel - 1);
+			tempExp = thisparty->Exp;												// update tempExp if we leveled up
+			tempExp += 0x80000000;													// Add the levelup flag
 		}
 		BEGINPACKET (pak, 0x7d4);
-		ADDBYTE (pak, thisparty->PartyLevel);
-		ADDDWORD (pak, thisparty->Exp);
+		ADDBYTE (pak, (byte)thisparty->PartyLevel);
+		ADDDWORD (pak, tempExp);													// Send the temporary Exp value before destroying it
 		thisparty->SendToMembers (&pak);
+
+		thisparty->Pending_Exp = 0;		//reset pending exp to 0 for this party
 	}
 	return true;
 }
