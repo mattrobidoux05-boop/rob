@@ -37,9 +37,10 @@ class CParty
         void SendToVisible( CPacket* pak, CPlayer* thisclient );
         bool AddPlayer( CPlayer* player );
         bool RemovePlayer( CPlayer* player );
+		bool counted; //flag to help assign party exp
 
+		unsigned long long Pending_Exp;  //temporary value to hold exp during calculations
         UINT PartyLevel;
-        //UINT Exp;
         unsigned long long Exp;
         UINT Option;
         UINT LastItem;

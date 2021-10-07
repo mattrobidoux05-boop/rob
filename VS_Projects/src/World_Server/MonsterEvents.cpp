@@ -60,9 +60,9 @@ bool CMonster::OnDie( )
     //CF mode 1
     //20070621-211100
     //Deleted the 20091114
-    UINT special_exp=0;
-    UINT special_lvl=0;
-    GServer->GiveExp( this , special_lvl, special_exp );
+    //UINT special_exp=0;
+    //UINT special_lvl=0;
+	GServer->GiveExp (this);		/// PY: no longer needs these values.     , special_lvl, special_exp );
     //LMA End
 
 

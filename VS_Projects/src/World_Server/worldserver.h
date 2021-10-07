@@ -125,8 +125,12 @@ class CWorldServer : public CServerSocket
       	//LMA BEGIN
       	//20070621-211100
       	//FOR CF
-      	bool GiveExp( CMonster* thismon, UINT special_lvl, UINT special_exp);
+      	//bool GiveExp( CMonster* thismon, UINT special_lvl, UINT special_exp);  //PY Nope
       	//LMA END
+
+		//PY version of GiveExp that actually works
+		bool GiveExp (CMonster* thismon);
+		
 
         //LMA BEGIN
         //20070623-232300
