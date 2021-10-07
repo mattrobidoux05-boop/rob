@@ -35,6 +35,9 @@
 
 #include "character.h"
 
+/// Forward Declarations
+class CMonster;				// Forward declare
+
 //LMA: test for quest hack (stackable).
 #ifdef QHACK
 struct CquestCheck
@@ -225,6 +228,8 @@ class CPlayer: public CCharacter
     vector<unsigned int>            VisibleMonsters;   // Visible monsters
 
     vector<CNPC*>			    VisibleNPCs;	   // Visible npcs
+
+	void onCheckForMonsterQuests_event (CPlayer* player, CMonster* Monster);					// Called if the character had first hit and monster was killed.
 
     // Functions
     bool CheckPlayerLevelUP( );

@@ -376,21 +376,26 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 					thisclient->Position->destiny = thisclient->Position->current;
 				//Log(MSG_DEBUG,"(GiveExp) Destiny set to current position X: %f Y: %f.",thisclient->Position->current.x,thisclient->Position->current.y);
 			}
-			if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)
+			if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)				///PY new method of giving rewards. Adapted from 137 source
 			{
-				for (int q = 0; q < 10; q++)
-				{
-					// Give Quest Item
-					if (thisclient->quest.quests[q].QuestID != 0)
-					{
-						Log (MSG_DEBUG, "Giving quest reward item for quest %i", thisclient->quest.quests[q].QuestID);
-						BEGINPACKET (pak, 0x731)
-							ADDWORD (pak, thismon->montype);
-						thisclient->client->SendPacket (&pak);
-						break;
-					}
-				}
+				thisclient->onCheckForMonsterQuests_event (thisclient, thismon);
 			}
+			
+			//if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)
+			//{
+			//	for (int q = 0; q < 10; q++)
+			//	{
+			//		// Give Quest Item
+			//		if (thisclient->quest.quests[q].QuestID != 0)
+			//		{
+			//			Log (MSG_DEBUG, "Giving quest reward item for quest %i", thisclient->quest.quests[q].QuestID);
+			//			BEGINPACKET (pak, 0x731)
+			//				ADDWORD (pak, thismon->montype);
+			//			thisclient->client->SendPacket (&pak);
+			//			break;
+			//		}
+			//	}
+			//}
 			//assign my own exp for monsters that I personally damaged
 			unsigned int exp = (unsigned int)floor (thismon->thisnpc->exp * MyPercent);
 			//unsigned int exp = (unsigned int)ceil((double)((thismon->thisnpc->exp * thisplayer->damage) / (thismon->thisnpc->hp*thismon->thisnpc->level)));

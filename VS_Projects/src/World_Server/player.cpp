@@ -735,3 +735,28 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
     //StartAction(NULL, 0, 0, true);
 	return true;
 }
+
+void CPlayer::onCheckForMonsterQuests_event (CPlayer* player, CMonster* Monster) 
+{
+	// We had First hit, and the monster was killed.
+	for (int q = 0; q < 10; q++)
+	{
+		// Give Quest Item
+		if (player->quest.quests[q].QuestID != 0)
+		{
+			//Log(MSG_DEBUG,"Giving quest reward item for quest %i Killed monster type %i",thisclient->quest.quests[q].QuestID,thismon->montype);
+
+			//PY: thismon->thisnpc->die_quest contains the hash needed to complete the trigger
+			int success = player->ExecuteQuestTrigger (Monster->thisnpc->die_quest);
+			if (success == QUEST_SUCCESS)
+			{
+				BEGINPACKET (pak, 0x730);
+				ADDBYTE (pak, (byte)success);
+				ADDBYTE (pak, 0);
+				ADDDWORD (pak, Monster->thisnpc->die_quest);
+				player->client->SendPacket (&pak);
+			}
+			break;
+		}
+	}
+}
