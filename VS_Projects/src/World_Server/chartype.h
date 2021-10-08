@@ -255,7 +255,7 @@ struct INFO
     UINT Hair;
     //UINT Exp;
     unsigned long long Exp;
-	unsigned long long Pending_Exp;  //temporary storage space for exp during calculations
+	unsigned long long Pending_Exp	= 0;  //temporary storage space for exp during calculations
     UINT Job;
     //long int Zulies;
     //long int Storage_Zulies;

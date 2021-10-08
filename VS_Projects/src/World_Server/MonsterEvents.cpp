@@ -63,7 +63,7 @@ bool CMonster::OnDie( )
     //UINT special_exp=0;
     //UINT special_lvl=0;
 	GServer->GiveExp (this);		/// PY: no longer needs these values.     , special_lvl, special_exp );
-    //LMA End
+    
 
 
     return true;
