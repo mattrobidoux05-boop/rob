@@ -262,12 +262,7 @@ QUESTREWD(001)
     else
     {
         UINT nb_items = curQuest->AddItem(&tmpItem, data->btOp);
-        //LMA: Special for Union War.
-        if (tmpItem.itemnum == 496)
-        {
-            client->uw_kills=nb_items;
-        }
-
+		Log (MSG_DEBUG, "[Quest Actions] reward given");
     }
 
 

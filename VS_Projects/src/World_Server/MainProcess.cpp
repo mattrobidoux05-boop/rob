@@ -477,8 +477,8 @@ PVOID MapProcess( PVOID TS )
                                 }
 
                             }
-
                             monster->OnDie( );
+							map->DeleteMonster (monster, true, j);
                         }
 
                         continue;

@@ -1091,7 +1091,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
                         ThisTempDrop.alternate[k]=thisdrop->alt[k];
                     }
 
-                    Log(MSG_INFO,"GetPYDropAnd:: drop added to possible drop list, item %i::%i, prob: %u, prio: (%i/%i)",ThisTempDrop.type,ThisTempDrop.item,ThisTempDrop.prob, prio_lvl,prio_monster);
+                    //Log(MSG_INFO,"GetPYDropAnd:: drop added to possible drop list, item %i::%i, prob: %u, prio: (%i/%i)",ThisTempDrop.type,ThisTempDrop.item,ThisTempDrop.prob, prio_lvl,prio_monster);
                     MyMonsterDrops.push_back(ThisTempDrop);
                 }
 
@@ -1154,7 +1154,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
                         ThisTempDrop.alternate[k]=thisdrop->alt[k];
                     }
 
-                    Log(MSG_INFO,"GetPYDropAnd:: drop added (1) to possible drop list, item %i::%i, prob: %u, prio: (%i/%i)",ThisTempDrop.type,ThisTempDrop.item,ThisTempDrop.prob, prio_lvl,prio_monster);
+                    //Log(MSG_INFO,"GetPYDropAnd:: drop added (1) to possible drop list, item %i::%i, prob: %u, prio: (%i/%i)",ThisTempDrop.type,ThisTempDrop.item,ThisTempDrop.prob, prio_lvl,prio_monster);
                     MyMonsterDrops.push_back(ThisTempDrop);
                 }
 
@@ -1165,7 +1165,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     }
 
     n=MyMonsterDrops.size();
-    Log(MSG_INFO,"GetPYDropAnd:: %i possible drops",n);
+    //Log(MSG_INFO,"GetPYDropAnd:: %i possible drops",n);
 
     //LMA: no drops...
     if(n == 0)
@@ -1340,11 +1340,11 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
                 if(bluenum>=p)
                 {
                     bluenum=0;
-                    Log(MSG_WARNING,"GetPYDropAnd:: overflow trapped in blue");
+                    //Log(MSG_WARNING,"GetPYDropAnd:: overflow trapped in blue");
                 }
 
                 newdrop->item.itemnum = MyMonsterDrops.at(n).alternate[bluenum];
-                Log(MSG_INFO,"GetPYDropAnd:: Alt drop offset %i, %i::%i",bluenum,newdrop->item.itemtype,newdrop->item.itemnum);
+                //Log(MSG_INFO,"GetPYDropAnd:: Alt drop offset %i, %i::%i",bluenum,newdrop->item.itemtype,newdrop->item.itemnum);
                 pstats = 1; //make sure we get stats for this item
             }
 
@@ -1359,7 +1359,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
             //LMA: Extra stats (medal for example).
             if (thisclient->bonusstatdrop!=1)
             {
-                Log(MSG_INFO,"GetPYDropAnd:: Better stats (medal) should come in this drop");
+                //Log(MSG_INFO,"GetPYDropAnd:: Better stats (medal) should come in this drop");
                 newdrop->item.stats = GetExtraStats( 100 );
             }
             else

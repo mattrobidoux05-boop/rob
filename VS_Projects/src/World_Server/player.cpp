@@ -743,20 +743,21 @@ void CPlayer::onCheckForMonsterQuests_event (CPlayer* player, CMonster* Monster)
 	{
 		// Give Quest Item
 		if (player->quest.quests[q].QuestID != 0)
-		{
+		{	//PY we just need to NOT send this through QSD handling.
+			//If we send a 731 packet then the client will respond and send the code through the QSD handling automatically.
 			//Log(MSG_DEBUG,"Giving quest reward item for quest %i Killed monster type %i",thisclient->quest.quests[q].QuestID,thismon->montype);
-
-			//PY: thismon->thisnpc->die_quest contains the hash needed to complete the trigger
-			int success = player->ExecuteQuestTrigger (Monster->thisnpc->die_quest);
-			if (success == QUEST_SUCCESS)
-			{
-				BEGINPACKET (pak, 0x730);
-				ADDBYTE (pak, (byte)success);
-				ADDBYTE (pak, 0);
-				ADDDWORD (pak, Monster->thisnpc->die_quest);
-				player->client->SendPacket (&pak);
-			}
-			break;
+			//int success = player->ExecuteQuestTrigger (Monster->thisnpc->die_quest);	//PY NOPE not any more. Just send the packet
+			
+			//BEGINPACKET (pak, 0x730);
+			//ADDBYTE (pak, (byte)success);
+			//ADDBYTE (pak, 0);
+			//ADDDWORD (pak, Monster->thisnpc->die_quest);
+			//player->client->SendPacket (&pak);
+			BEGINPACKET (pak, 0x731);
+			ADDWORD (pak, Monster->montype);
+			player->client->SendPacket (&pak);
+			Log (MSG_DEBUG, "[WS] Sent 731 packet for quest reward");
+			
 		}
 	}
 }

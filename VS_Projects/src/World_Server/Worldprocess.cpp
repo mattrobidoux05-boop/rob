@@ -378,6 +378,7 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 			}
 			if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)				///PY new method of giving rewards. Adapted from 137 source
 			{
+				Log (MSG_DEBUG, "[worldProcesses] onCheckForMonsterQuests_event called for quest reward");
 				thisclient->onCheckForMonsterQuests_event (thisclient, thismon);
 			}
 			
