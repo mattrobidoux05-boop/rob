@@ -1779,7 +1779,7 @@ bool CWorldServer::LoadPYDropsData( )
 //LMA: Drops using the AND system.
 bool CWorldServer::LoadPYDropsDataAnd( )
 {
-   	Log( MSG_LOAD, "PYDropsAnd Data             " );
+   	Log( MSG_INFO, "Loading PYDropsAnd Data " );
     MDropList.clear();
     MYSQL_ROW row;
     MYSQL_RES *result = DB->QStore("SELECT id,type,min_level,max_level,prob,mob,map,alt,ref,a_x,a_y,a_range FROM item_drops_and");
@@ -1919,7 +1919,7 @@ bool CWorldServer::LoadPYDropsDataAnd( )
     }
 
     DB->QFree( );
-    Log( MSG_LOAD, "PYDropsAnd Data loaded" );
+    Log( MSG_INFO, "PYDropsAnd Data loaded" );
 
 
     return true;
@@ -3504,6 +3504,39 @@ bool CWorldServer::LoadBreakChestBlueList()
 
 
     return true;
+}
+
+bool CWorldServer::LoadGoList ()
+{
+	Log (MSG_INFO, "Loading Go List data");
+	MYSQL_ROW row;
+	MYSQL_RES *result = DB->QStore ("SELECT id, lvlmin, access_level, map_id, locx, locy, isactive FROM list_golist");
+	if (result == NULL)
+	{
+		DB->QFree ();
+		return false;
+	}
+	if (mysql_num_rows (result) == 0)
+	{
+		DB->QFree ();
+		return false;
+	}
+	while (row = mysql_fetch_row (result))
+	{
+		GoCommand *tempdata = new (nothrow) GoCommand;
+		if (tempdata != NULL)
+		{ 
+			tempdata->Go_id			= atoi (row[0]);
+			tempdata->Lvl_min		= atoi (row[1]);
+			tempdata->Access_lvl	= atoi (row[2]);
+			tempdata->Mapid			= atoi (row[3]);
+			tempdata->x_Pos			= (float)atoi (row[4]);
+			tempdata->y_Pos			= (float)atoi (row[5]);
+			tempdata->Isactive		 = (bool)atoi (row[6]);
+			GoList.push_back (tempdata);
+		}
+	}
+	DB->QFree ();
 }
 
 // From osprose

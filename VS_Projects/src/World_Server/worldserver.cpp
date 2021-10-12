@@ -385,6 +385,7 @@ bool CWorldServer::OnServerReady( )
     LoadSkillData( );
     //PY load waypoints for TD game
     LoadWayPoints( );
+	LoadGoList ( );
 
     //LMA: Forcing Union Wars.
     UWForceFrom=0;  //deactivated.

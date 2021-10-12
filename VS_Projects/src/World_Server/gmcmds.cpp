@@ -1238,154 +1238,175 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         Log( MSG_GMACTION, " %s : /gmskills %s", thisclient->CharInfo->charname, name);
         return pakGMGMSkills(thisclient, name);
     }
-    if (strcmp(command, "go")==0) // AtCommandGo
-    {
-        if(Config.Command_go > thisclient->Session->accesslevel)
-	       return true;
+	if (strcmp (command, "go") == 0) // AtCommandGo
+	{
+		if (Config.Command_go > thisclient->Session->accesslevel)
+			return true;
 		int loc = 0;
-		if ((tmp = strtok(NULL, " ")) == NULL) 
-			tmp = 0; 
-		else	
-			loc = atoi(tmp);
-        int x = 0;
-        int y = 0;
-        int map = 0;
-        if(loc == 1) // Adventure Plains
-        {
-            map = 22;
-            x = 5800; //old map
-            y = 5200; // old map
-            //x = 5098; // new map
-            //y = 5322; // new map
-        }
-        else if(loc == 2) // Canyon City of Zant
-        {
-            map = 1;
-            x = 5240;
-            y = 5192;
-        }
-        else if (loc == 3) // Junon Polis
-        {
-            map = 2;
-            x = 5513;
-            y = 5368;
-        }
-        else if (loc == 4) // Magic City of Eucar - Luna
-        {
-            if (thisclient->Stats->Level<50){
-				SendPM(thisclient, "You need to be a least Level 50 to visit Eucar!");
-				return true;
-            }
-			map = 51;
-			x = 5357;
-			y = 5013;
-        }
-        else if (loc == 5) // Xita Refuge - Eldeon
-        {
-             if (thisclient->Stats->Level<120)
-            {
-				SendPM(thisclient, "You need to be a least Level 120 to visit Eldeon!");
-				return true;
-            }
-            map = 61;
-            x = 5434;
-            y = 4569;
-        }
-        else if (loc == 6) // Training Grounds
-        {
-            map = 6;
-            x = 5199;
-            y = 5280;
-        }
-        else if (loc == 7) // Lions Plains
-        {
-            if(thisclient->Session->accesslevel > 299)
-            {
-                map = 8;
-                x = 5160;
-                y = 5080;
-            } else {
-                SendPM(thisclient,"You need to be GM to access this map");
-                return true;
-            }
-        }
-        else if (loc == 8) // Luna Clan Field
-        {
-             //if (thisclient->Stats->Level<120)
-             if (thisclient->Stats->Level<120 && thisclient->Stats->Level>160)
-             // Luna Clan Field actually restricted to from 120 - 160 only, will above work?
-             {
-             SendPM(thisclient, "You need to be between Level 120 and 160 to visit Luna Clan Field!");
-             return true;
-             }
-            map = 59;
-            x = 5095;
-            y = 5128;
+		if ((tmp = strtok (NULL, " ")) == NULL)
+			tmp = 0;
+		else
+			loc = atoi (tmp);
+		fPoint Coord;
+		for (UINT i = 0; i < GoList.size (); i++)
+		{
+			GoCommand *thisCommand = GoList.at (i);
+			if (thisCommand->Go_id == loc)
+			{
+				if (thisCommand->Isactive == 1 && thisclient->Session->accesslevel >= thisCommand->Access_lvl)
+				{
+					SendPM (thisclient, "teleport to map: %i", thisCommand->Mapid);
+					Coord.x = thisCommand->x_Pos;
+					Coord.y = thisCommand->y_Pos;
+					MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, Coord, false);
+					return true;
+				}
+				else
+				{
+					SendPM (thisclient, "Sorry! You do not have necessary permission to go to that map");
+				}
+			}
 		}
-        else if (loc == 9) // Desert of the Dead
-        {
-            map = 29;
-            x = 5093;
-            y = 5144;
-        }
-        //Added By Thriel
-        else if (loc == 10) // Goblin Caves
-        {
-            map = 31;
-            x = 5516;
-            y = 5437;
-        }
-        else if (loc == 11) // Sikuku Underground Prison
-        {
-             if (thisclient->Stats->Level<160) // by Terr0risT
-             {
-                 SendPM(thisclient, "You need to be a least Level 160 to visit Sikuku Underground Prison!");
-                 return true;
-             }
-             else
-             {
-                map = 65;
-                x = 5485;
-                y = 5285;
-             }
-        }
-        //Added By Thriel
-        else if (loc == 12) // Gorge Of Silence
-        {
-            map = 28;
-            x = 5205;
-            y = 4911;
-        }
-        //Added By Thriel
-        else if (loc == 13) // Forgotten Temple
-        {
-             if (thisclient->Stats->Level<120)
-             {
-                 SendPM(thisclient, "You need to be a least Level 120 to visit Forgotten Temple!");
-                 return true;
-             }
-             else
-             {
-                map = 56;
-                x = 5035;
-                y = 5200;
-             }
-        }
-        //Added By Thriel
-        else if (loc == 14) // Oblivion Temple
-        {
-             if (thisclient->Stats->Level<140)
-             {
-                 SendPM(thisclient, "You need to be a least Level 140 to visit Oblivion Temple!");
-                 return true;
-             }
-             else
-             {
-                map = 41;
-                x = 5062;
-                y = 5201;
-             }
-        }
+		return true;
+	}
+
+
+  //      if(loc == 1) // Adventure Plains
+  //      {
+  //          map = 22;
+  //          x = 5800; //old map
+  //          y = 5200; // old map
+  //          //x = 5098; // new map
+  //          //y = 5322; // new map
+  //      }
+  //      else if(loc == 2) // Canyon City of Zant
+  //      {
+  //          map = 1;
+  //          x = 5240;
+  //          y = 5192;
+  //      }
+  //      else if (loc == 3) // Junon Polis
+  //      {
+  //          map = 2;
+  //          x = 5513;
+  //          y = 5368;
+  //      }
+  //      else if (loc == 4) // Magic City of Eucar - Luna
+  //      {
+  //          if (thisclient->Stats->Level<50){
+		//		SendPM(thisclient, "You need to be a least Level 50 to visit Eucar!");
+		//		return true;
+  //          }
+		//	map = 51;
+		//	x = 5357;
+		//	y = 5013;
+  //      }
+  //      else if (loc == 5) // Xita Refuge - Eldeon
+  //      {
+  //           if (thisclient->Stats->Level<120)
+  //          {
+		//		SendPM(thisclient, "You need to be a least Level 120 to visit Eldeon!");
+		//		return true;
+  //          }
+  //          map = 61;
+  //          x = 5434;
+  //          y = 4569;
+  //      }
+  //      else if (loc == 6) // Training Grounds
+  //      {
+  //          map = 6;
+  //          x = 5199;
+  //          y = 5280;
+  //      }
+  //      else if (loc == 7) // Lions Plains
+  //      {
+  //          if(thisclient->Session->accesslevel > 299)
+  //          {
+  //              map = 8;
+  //              x = 5160;
+  //              y = 5080;
+  //          } else {
+  //              SendPM(thisclient,"You need to be GM to access this map");
+  //              return true;
+  //          }
+  //      }
+  //      else if (loc == 8) // Luna Clan Field
+  //      {
+  //           //if (thisclient->Stats->Level<120)
+  //           if (thisclient->Stats->Level<120 && thisclient->Stats->Level>160)
+  //           // Luna Clan Field actually restricted to from 120 - 160 only, will above work?
+  //           {
+  //           SendPM(thisclient, "You need to be between Level 120 and 160 to visit Luna Clan Field!");
+  //           return true;
+  //           }
+  //          map = 59;
+  //          x = 5095;
+  //          y = 5128;
+		//}
+  //      else if (loc == 9) // Desert of the Dead
+  //      {
+  //          map = 29;
+  //          x = 5093;
+  //          y = 5144;
+  //      }
+  //      //Added By Thriel
+  //      else if (loc == 10) // Goblin Caves
+  //      {
+  //          map = 31;
+  //          x = 5516;
+  //          y = 5437;
+  //      }
+  //      else if (loc == 11) // Sikuku Underground Prison
+  //      {
+  //           if (thisclient->Stats->Level<160) // by Terr0risT
+  //           {
+  //               SendPM(thisclient, "You need to be a least Level 160 to visit Sikuku Underground Prison!");
+  //               return true;
+  //           }
+  //           else
+  //           {
+  //              map = 65;
+  //              x = 5485;
+  //              y = 5285;
+  //           }
+  //      }
+  //      //Added By Thriel
+  //      else if (loc == 12) // Gorge Of Silence
+  //      {
+  //          map = 28;
+  //          x = 5205;
+  //          y = 4911;
+  //      }
+  //      //Added By Thriel
+  //      else if (loc == 13) // Forgotten Temple
+  //      {
+  //           if (thisclient->Stats->Level<120)
+  //           {
+  //               SendPM(thisclient, "You need to be a least Level 120 to visit Forgotten Temple!");
+  //               return true;
+  //           }
+  //           else
+  //           {
+  //              map = 56;
+  //              x = 5035;
+  //              y = 5200;
+  //           }
+  //      }
+  //      //Added By Thriel
+  //      else if (loc == 14) // Oblivion Temple
+  //      {
+  //           if (thisclient->Stats->Level<140)
+  //           {
+  //               SendPM(thisclient, "You need to be a least Level 140 to visit Oblivion Temple!");
+  //               return true;
+  //           }
+  //           else
+  //           {
+  //              map = 41;
+  //              x = 5062;
+  //              y = 5201;
+  //           }
+  //      }
 /*        else if (loc == 10) // Pyramid Tombs
         {
             map = 41;
@@ -1394,52 +1415,52 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         }
 */
         //Orlo Added By Thriel
-        else if (loc == 15) // Orlo. Dessert city of Muris
-        {
-             if (thisclient->Stats->Level<160)
-             {
-                 SendPM(thisclient, "You need to be a least Level 160 to visit Oro!");
-                 return true;
-             }
-             else
-             {
-                map = 71;
-                x = 5168;
-                y = 5227;
-             }
-        }
+        //else if (loc == 15) // Orlo. Dessert city of Muris
+        //{
+        //     if (thisclient->Stats->Level<160)
+        //     {
+        //         SendPM(thisclient, "You need to be a least Level 160 to visit Oro!");
+        //         return true;
+        //     }
+        //     else
+        //     {
+        //        map = 71;
+        //        x = 5168;
+        //        y = 5227;
+        //     }
+        //}
 
-         //Sikuku Ruins Added By Thriel
-        else if (loc == 16) // Sikuku Ruins
-        {
-             if (thisclient->Stats->Level<150)
-             {
-                 SendPM(thisclient, "You need to be a least Level 150 to visit Sikuku Ruins!");
-                 return true;
-             }
-             else
-             {
-                map = 66;
-                x = 5997;
-                y = 5255;
-             }
-        }
+        // //Sikuku Ruins Added By Thriel
+        //else if (loc == 16) // Sikuku Ruins
+        //{
+        //     if (thisclient->Stats->Level<150)
+        //     {
+        //         SendPM(thisclient, "You need to be a least Level 150 to visit Sikuku Ruins!");
+        //         return true;
+        //     }
+        //     else
+        //     {
+        //        map = 66;
+        //        x = 5997;
+        //        y = 5255;
+        //     }
+        //}
 
-        //Cave of Ulverick Entrance Added By Thriel
-        else if (loc == 17) // Cave of Ulverick
-        {
-             if (thisclient->Stats->Level<150)
-             {
-                 SendPM(thisclient, "You need to be a least Level 150 and leader of party to enter Cave of Ulverick!");
-                 return true;
-             }
-             else
-             {
-                map = 29;
-                x = 5843;
-                y = 5105;
-             }
-        }
+        ////Cave of Ulverick Entrance Added By Thriel
+        //else if (loc == 17) // Cave of Ulverick
+        //{
+        //     if (thisclient->Stats->Level<150)
+        //     {
+        //         SendPM(thisclient, "You need to be a least Level 150 and leader of party to enter Cave of Ulverick!");
+        //         return true;
+        //     }
+        //     else
+        //     {
+        //        map = 29;
+        //        x = 5843;
+        //        y = 5105;
+        //     }
+        //}
 
 
 /*        else if (loc == 13) // Union Wars - Attack
@@ -1472,53 +1493,53 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
              }
         }
 */
-        else
-        {
-            SendPM(thisclient, "Please input a number after the go command, below is a list of places and their appropriate number");
-            SendPM(thisclient, "1 = Adventurers Plains");
-            SendPM(thisclient, "2 = The City of Zant");
-            SendPM(thisclient, "3 = Junon Polis");
-            SendPM(thisclient, "4 = Magic City of Eucar");
-            SendPM(thisclient, "5 = Xita Refuge");
-            SendPM(thisclient, "6 = Training grounds");
-            SendPM(thisclient, "7 = Lions Plains");
-            SendPM(thisclient, "8 = Luna Clan Field");
-            SendPM(thisclient, "9 = Desert of the Dead");
-            SendPM(thisclient, "10 = Goblin Caves");
-//            SendPM(thisclient, "10 = Pyramid Tombs - ElVerloon");
-            SendPM(thisclient, "11 = Sikuku Underground Prison");
-            SendPM(thisclient, "12 = Gorge of Silence");
-            SendPM(thisclient, "13 = Forgotten Temple");
-            SendPM(thisclient, "14 = Oblivion Temple");
-            //Orlo Added By Thriel
-            SendPM(thisclient, "15 = Orlo");
-            SendPM(thisclient, "16 = Sikuku Ruins"); // Sikuku ruins added by thriel
-            SendPM(thisclient, "17 = Cave of Ulverick entrance"); // Sikuku ruins added by thriel
-
-//            SendPM(thisclient, "13 = Union Wars-Atk");
-//            SendPM(thisclient, "14 = Union Wars-Def");
-            SendPM(thisclient, "Example; /go 3");
-			return true;
-        }
-        if ( thisclient->Stats->HP < (thisclient->Stats->MaxHP / 2) || thisclient->Stats->HP < 1 || thisclient->Session->inGame == false )
-        {
-             SendPM(thisclient, "You need at least 50% HP in order to warp");
-             return true;
-        }
-
-        if( (x != 0) && (y != 0) && (map != 0) )
-        {
-            fPoint coord;
-            coord.x = x;
-            coord.y = y;
-            SendPM(thisclient, "teleport to map: %i",map);
-            MapList.Index[map]->TeleportPlayer( thisclient, coord, false );
-
-            if(thisclient->Session->accesslevel > 100)//Prevents go gm log from showing when normal players use it
-            Log( MSG_GMACTION, " %s : /go %i" , thisclient->CharInfo->charname, loc);
-        }
-        return true;
-    }
+//        else
+//        {
+//            SendPM(thisclient, "Please input a number after the go command, below is a list of places and their appropriate number");
+//            SendPM(thisclient, "1 = Adventurers Plains");
+//            SendPM(thisclient, "2 = The City of Zant");
+//            SendPM(thisclient, "3 = Junon Polis");
+//            SendPM(thisclient, "4 = Magic City of Eucar");
+//            SendPM(thisclient, "5 = Xita Refuge");
+//            SendPM(thisclient, "6 = Training grounds");
+//            SendPM(thisclient, "7 = Lions Plains");
+//            SendPM(thisclient, "8 = Luna Clan Field");
+//            SendPM(thisclient, "9 = Desert of the Dead");
+//            SendPM(thisclient, "10 = Goblin Caves");
+////            SendPM(thisclient, "10 = Pyramid Tombs - ElVerloon");
+//            SendPM(thisclient, "11 = Sikuku Underground Prison");
+//            SendPM(thisclient, "12 = Gorge of Silence");
+//            SendPM(thisclient, "13 = Forgotten Temple");
+//            SendPM(thisclient, "14 = Oblivion Temple");
+//            //Orlo Added By Thriel
+//            SendPM(thisclient, "15 = Orlo");
+//            SendPM(thisclient, "16 = Sikuku Ruins"); // Sikuku ruins added by thriel
+//            SendPM(thisclient, "17 = Cave of Ulverick entrance"); // Sikuku ruins added by thriel
+//
+////            SendPM(thisclient, "13 = Union Wars-Atk");
+////            SendPM(thisclient, "14 = Union Wars-Def");
+//            SendPM(thisclient, "Example; /go 3");
+//			return true;
+//        }
+//        if ( thisclient->Stats->HP < (thisclient->Stats->MaxHP / 2) || thisclient->Stats->HP < 1 || thisclient->Session->inGame == false )
+//        {
+//             SendPM(thisclient, "You need at least 50% HP in order to warp");
+//             return true;
+//        }
+//
+//        if( (x != 0) && (y != 0) && (map != 0) )
+//        {
+//            fPoint coord;
+//            coord.x = x;
+//            coord.y = y;
+//            SendPM(thisclient, "teleport to map: %i",map);
+//            MapList.Index[map]->TeleportPlayer( thisclient, coord, false );
+//
+//            if(thisclient->Session->accesslevel > 100)//Prevents go gm log from showing when normal players use it
+//            Log( MSG_GMACTION, " %s : /go %i" , thisclient->CharInfo->charname, loc);
+//        }
+//        return true;
+ //   }
     if (strcmp(command, "goto")==0)
     {
         if(Config.Command_Goto > thisclient->Session->accesslevel)

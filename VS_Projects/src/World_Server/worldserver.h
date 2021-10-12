@@ -560,6 +560,7 @@ class CWorldServer : public CServerSocket
         bool LoadNPCsEvents( ); //LMA: loading events.
         bool LoadWayPoints( );  //PY Waypoints for TD game
         bool CleanConnectedList( );
+		bool LoadGoList ();		//PY loads the go list data
 
         CQuest* GetQuestByID( unsigned long int id );
         CQuest* GetQuestByQuestID( unsigned long int questid );
@@ -743,6 +744,19 @@ class CWorldServer : public CServerSocket
 
 		bool ServerDebug;               //universal debug mode boolean. Activate/deactivate with GM command /serverdebug
 		bool questdebug;                //universal Quest Debugging mode. Activate with GM command /dquest
+
+		//Go List stuff
+		struct GoCommand
+		{
+			UINT Go_id			= 0;
+			UINT Mapid			= 0;
+			float x_Pos			= 0;
+			float y_Pos			= 0;
+			UINT Lvl_min		= 0;
+			UINT Access_lvl		= 0;
+			bool Isactive		= false;
+		};
+		vector <GoCommand*>		GoList;
 
 };
 extern class CWorldServer* GServer;
