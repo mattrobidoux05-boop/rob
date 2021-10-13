@@ -750,12 +750,14 @@ class CWorldServer : public CServerSocket
 		{
 			UINT Go_id			= 0;
 			UINT Mapid			= 0;
+			fPoint Coord;
 			float x_Pos			= 0;
 			float y_Pos			= 0;
 			UINT Lvl_min		= 0;
 			UINT Access_lvl		= 0;
 			bool Isactive		= false;
 		};
+
 		vector <GoCommand*>		GoList;
 
 };

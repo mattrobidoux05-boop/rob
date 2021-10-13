@@ -3530,9 +3530,9 @@ bool CWorldServer::LoadGoList ()
 			tempdata->Lvl_min		= atoi (row[1]);
 			tempdata->Access_lvl	= atoi (row[2]);
 			tempdata->Mapid			= atoi (row[3]);
-			tempdata->x_Pos			= (float)atoi (row[4]);
-			tempdata->y_Pos			= (float)atoi (row[5]);
-			tempdata->Isactive		 = (bool)atoi (row[6]);
+			tempdata->Coord.x		= (float)atoi (row[4]);
+			tempdata->Coord.y		= (float)atoi (row[5]);
+			tempdata->Isactive		= (bool)atoi (row[6]);
 			GoList.push_back (tempdata);
 		}
 	}

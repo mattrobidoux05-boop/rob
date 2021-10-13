@@ -1255,15 +1255,22 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 			{
 				if (thisCommand->Isactive == 1 && thisclient->Session->accesslevel >= thisCommand->Access_lvl)
 				{
-					SendPM (thisclient, "teleport to map: %i", thisCommand->Mapid);
-					Coord.x = thisCommand->x_Pos;
-					Coord.y = thisCommand->y_Pos;
-					MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, Coord, false);
-					return true;
+					if (thisclient->Stats->Level >= thisCommand->Lvl_min)
+					{
+						SendPM (thisclient, "teleport to map: %i", thisCommand->Mapid);
+						MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, thisCommand->Coord, false);
+						return true;
+					}
+					else
+					{
+						SendPM (thisclient, "teleport to map: %i denied. Level too low", thisCommand->Mapid);
+						return true;
+					}
 				}
 				else
 				{
 					SendPM (thisclient, "Sorry! You do not have necessary permission to go to that map");
+					return true;
 				}
 			}
 		}
