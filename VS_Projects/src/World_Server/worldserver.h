@@ -745,14 +745,12 @@ class CWorldServer : public CServerSocket
 		bool ServerDebug;               //universal debug mode boolean. Activate/deactivate with GM command /serverdebug
 		bool questdebug;                //universal Quest Debugging mode. Activate with GM command /dquest
 
-		//Go List stuff
+		//Go List stuff. Moved to the database
 		struct GoCommand
 		{
 			UINT Go_id			= 0;
 			UINT Mapid			= 0;
 			fPoint Coord;
-			float x_Pos			= 0;
-			float y_Pos			= 0;
 			UINT Lvl_min		= 0;
 			UINT Access_lvl		= 0;
 			bool Isactive		= false;
