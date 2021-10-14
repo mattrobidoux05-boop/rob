@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `spawns` (
   PRIMARY KEY (`spawnid`)
 ) ENGINE=MyISAM AUTO_INCREMENT=10788 DEFAULT CHARSET=latin1 COLLATE=latin1_general_ci;
 
--- Dumping data for table roseza.spawns: 12,152 rows
+-- Dumping data for table roseza.spawns: 10,787 rows
 /*!40000 ALTER TABLE `spawns` DISABLE KEYS */;
 INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(1, 'Shady jungle', 62, 44, 1, 5, 200, 63, 49, 5118.85, 4677.17, 0, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1),
