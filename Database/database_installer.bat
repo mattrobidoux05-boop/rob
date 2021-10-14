@@ -5,6 +5,8 @@ REM ## You can change here your own DB params ##
 REM ############################################
 REM MYSQL BIN PATH
 set mysqlBinPath=C:\Program Files\MySQL\MySQL Server 5.0\bin
+*** WinAmp
+REM set mysqlBinPath=C:\wamp64\bin\mysql\mysql5.7.31\bin
 
 set user=root
 set pass=1@34qwer
@@ -68,6 +70,22 @@ echo creating list_config table
 %mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <list_config.sql
 echo creating mail_list table
 %mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <mail_list.sql
+echo creating Go_List table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <list_golist.sql
+echo creating map_exp table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <map_exp.sql
+echo creating Go_List table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <lotto_config.sql
+echo creating list_waypointt table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <list_waypoints.sql
+echo creating spawns table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <spawns.sql
+echo creating warning_system table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <warning_system.sql
+echo creating SetDefaultItems table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <SetDefaultItems.sql
+echo creating ItemDefaults table
+%mysqlPath% -h %host% -u %user% --password=%pass% -D %db% <itemdefaults.sql
 
 :upgrade
 echo Installing new database content.
