@@ -1,29 +1,36 @@
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
--- Server version:               10.1.16-MariaDB - mariadb.org binary distribution
--- Server OS:                    Win32
--- HeidiSQL Version:             10.1.0.5464
+-- Server version:               10.4.21-MariaDB - mariadb.org binary distribution
+-- Server OS:                    Win64
+-- HeidiSQL Version:             11.3.0.6347
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+
+-- Dumping database structure for roseza
+CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+USE `roseza`;
 
 -- Dumping structure for table roseza.list_respawnzones
-DROP TABLE IF EXISTS `list_respawnzones`;
 CREATE TABLE IF NOT EXISTS `list_respawnzones` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `map` int(11) NOT NULL,
   `x` float NOT NULL,
   `y` float NOT NULL,
-  `radius` float NOT NULL DEFAULT '10',
-  `type` int(11) NOT NULL DEFAULT '2',
+  `radius` float NOT NULL DEFAULT 10,
+  `type` int(11) NOT NULL DEFAULT 2,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=508 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=552 DEFAULT CHARSET=latin1;
 
--- Dumping data for table roseza.list_respawnzones: 229 rows
+-- Dumping data for table roseza.list_respawnzones: 231 rows
 /*!40000 ALTER TABLE `list_respawnzones` DISABLE KEYS */;
 INSERT INTO `list_respawnzones` (`id`, `map`, `x`, `y`, `radius`, `type`) VALUES
 	(2, 1, 5240.72, 5189.85, 10, 0),
@@ -254,9 +261,13 @@ INSERT INTO `list_respawnzones` (`id`, `map`, `x`, `y`, `radius`, `type`) VALUES
 	(504, 119, 5092.46, 5085.83, 10, 1),
 	(505, 119, 5101.48, 5085.19, 10, 0),
 	(506, 120, 5092.46, 5085.83, 10, 1),
-	(507, 120, 5101.48, 5085.19, 10, 0);
+	(507, 120, 5101.48, 5085.19, 10, 0),
+	(550, 71, 5199.99, 5236, 10, 1),
+	(551, 82, 5092, 5330, 10, 1);
 /*!40000 ALTER TABLE `list_respawnzones` ENABLE KEYS */;
 
+/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS) */;
+/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
