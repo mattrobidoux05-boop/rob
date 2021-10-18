@@ -16,8 +16,9 @@
 
 
 -- Dumping database structure for roseza
-CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-USE `roseza`;
+/*CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+/*USE `roseza`;*/
+
 
 -- Dumping structure for table roseza.spawns
 CREATE TABLE IF NOT EXISTS `spawns` (
@@ -51,6 +52,8 @@ CREATE TABLE IF NOT EXISTS `spawns` (
 ) ENGINE=MyISAM AUTO_INCREMENT=12221 DEFAULT CHARSET=latin1 COLLATE=latin1_general_ci;
 
 -- Dumping data for table roseza.spawns: 12,220 rows
+DELETE FROM `spawns`;
+
 /*!40000 ALTER TABLE `spawns` DISABLE KEYS */;
 INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(1, 'Shady jungle', 62, 44, 1, 5, 200, 63, 49, 5118.85, 4677.17, 0, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1),
