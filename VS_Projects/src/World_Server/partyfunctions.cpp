@@ -32,6 +32,7 @@ CParty::CParty( )
     LastZulies = 0;
     Capacity = 5;
     Members.clear();
+	counted = false;
     //PartyExp = new CPartyExp;
 }
 
@@ -128,22 +129,23 @@ void CParty::SendToVisible( CPacket* pak, CPlayer* thisclient )
     }
 }
 
-bool CParty::AddPlayer( CPlayer* player )
+bool CParty::AddPlayer( CPlayer* player )				/// Player joins a party
 {
     player->Party->party = this;
-    Members.push_back( player );
+	player->Party->party->PartyId = this->PartyId;		// need to give him the correct partyID. May not be needed but I'm not sure if it will be inherited
+    Members.push_back( player );						// add to the party members vector
     return true;
 }
 
-bool CParty::RemovePlayer( CPlayer* player )
+bool CParty::RemovePlayer( CPlayer* player )			/// Player leaves a party or is kicked out
 {
     for(UINT i=0;i<Members.size( );i++)
     {
         if(Members.at(i)==player)
         {
-            Members.erase( Members.begin( )+i );
+            Members.erase( Members.begin( )+i );		// remove from members vector
             player->Party->IsMaster = true;
-            player->Party->party = NULL;
+            player->Party->party = NULL;				// set party to NULL
             return true;
         }
     }

@@ -1407,8 +1407,6 @@ bool CWorldServer::LoadMonsterSpawn( )
         thisspawn->ResetSpawn = false;
 
 		//check that all the monsters in the spawn are valid
-		//if(count > 10780)
-        //    Log( MSG_INFO, "checking spawn %i", count );
 		for(int i=1;i==5;i++)
         {
             if(thisspawn->bmob[i] == 0) continue; //skip the check if no monster defined
@@ -1420,8 +1418,6 @@ bool CWorldServer::LoadMonsterSpawn( )
                 flag = false;
             }
         }
-        //if(count > 10780)
-        //    Log( MSG_INFO, "checking spawn %i checked bmobs", count );
         for(int i=1;i==2;i++)
         {
             if(thisspawn->tmob[i] == 0) continue; //skip the check if no monster defined
@@ -1434,7 +1430,6 @@ bool CWorldServer::LoadMonsterSpawn( )
             }
         }
         //if(count > 10780)
-        //    Log( MSG_INFO, "checking spawn %i checked tmobs", count );
 
 		thisspawn->amon = 0;
 
@@ -1455,16 +1450,7 @@ bool CWorldServer::LoadMonsterSpawn( )
            continue;
         }
         count++;
-        //if(count > 10780)
-        //    Log( MSG_INFO, "checking spawn %i ready to push to mapslist", count );
-        //if( count < 10785 )
-        //{
-            //if(count > 10780)
-            //    Log( MSG_INFO, "checking spawn %i ready to push to mapslist", count );
-            MapList.Index[thisspawn->map]->MonsterSpawnList.push_back( thisspawn );
-            //if(count > 10780)
-            //    Log( MSG_INFO, "checking spawn %i pushed up just fine", count );
-        //}
+        MapList.Index[thisspawn->map]->MonsterSpawnList.push_back( thisspawn );
 	}
 	Log( MSG_INFO, "Loaded %i entries from Spawns table", count );
 	DB->QFree( );

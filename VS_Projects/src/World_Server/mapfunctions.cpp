@@ -318,320 +318,103 @@ void CMap::CleanDrops( )
 // Respawn a Monster
 void CMap::RespawnMonster( )
 {
-    //PY new test version. Comment out to use older lmame version
+	//PY new IFO spawn code version. 
     for(UINT j=0;j<MonsterSpawnList.size();j++)
     {
-      CSpawnArea* thisspawn = MonsterSpawnList.at(j);
-      //check to see if the spawn is currently empty
-      if(thisspawn->MCount <= 0 and thisspawn->ResetSpawn == false)
-      {
-        //set start of spawn timer. We want it to count from the last death, not last spawn.
-        thisspawn->lastRespawnTime = clock();
-        thisspawn->ResetSpawn = true;
-      }
-      //check to see if enough time has passed and that the spawn
-      clock_t rtime = clock() - thisspawn->lastRespawnTime;
-      if (rtime > thisspawn->respawntime*CLOCKS_PER_SEC && thisspawn->MCount <= 0)
-      {
-        //spawn has been empty for long enough. Now we need to respawn it.
-        //first move the pointer to the next bmob or tmob
-        //Yes I know I could simplify this sequence but it's much clearer this way.
-        if(thisspawn->MobPointer == 6)
-        {
-          //tactical mobs cleared. reset to basic mobs again
-          thisspawn->MobPointer = 1;
-        }
-        if(thisspawn->MobPointer == 5)
-        {
-          //reached the end of bmobs. Time to move onto tmobs
-          thisspawn->MobPointer = 6;
-        }
-        if(thisspawn->MobPointer < 5)
-        {
-          //increment the pointer to the next basic mob
-          thisspawn->MobPointer++;
-        }
-        thisspawn->MCount = 0; //make sure the count is set to zero
-        thisspawn->ResetSpawn = false;
-        //OK pointer and counter set. now we spawn em
-        if(thisspawn->MobPointer > 5) //Do this only if we are spawning tactical mobs
-        {
-          //tactical mobs. We spawn both groups at the same time. the monster count becomes the combined total
-          if(thisspawn->tcount[1] > 0)
-          {
-            for (UINT k=0;k<thisspawn->tcount[1];k++) //spawn the tactical monsters within this tmob
-            {
-              fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
-              AddMonster( thisspawn->tmob[1], position, 0, NULL, NULL, thisspawn->id );
-              thisspawn->MCount++;
-            }
-          }
-          if(thisspawn->tcount[2] > 0)
-          {
-            for (UINT k=0;k<thisspawn->tcount[2];k++) //spawn the tactical monsters within this tmob
-            {
-              fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
-              AddMonster( thisspawn->tmob[2], position, 0, NULL, NULL, thisspawn->id );
-              thisspawn->MCount++;
-            }
-          }
-          if(thisspawn->tcount[1] == 0 && thisspawn->tcount[2] == 0)
-          {
-            //reset Mob pointer to 1 if there are no tactical mobs in the spawn
-            thisspawn->MobPointer = 1;
-          }
-
-        }
-        if(thisspawn->MobPointer <6) //basic mobs
-        {
-          {
-            if(thisspawn->bcount[thisspawn->MobPointer] > 0)
-            {
-              for (UINT k=0;k<thisspawn->bcount[thisspawn->MobPointer];k++) //spawn the basic monsters within this bmob
-              {
-                fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
-                AddMonster( thisspawn->bmob[thisspawn->MobPointer], position, 0, NULL, NULL, thisspawn->id );
-                thisspawn->MCount++;
-              }
-            }
-            else //bcount for this spawn is zero so reset mob pointer to first spawn or tactical spawn
-            {
-              if(thisspawn->tcount[1] == 0 && thisspawn->tcount[2] == 0)
-              {
-                // No tactical spawns so set pointer to 1
-                thisspawn->MobPointer = 1;
-              }
-              else
-              {
-                // There are tactical spawns so set pointer to 6. Don't think this will ever happen but added it for completeness
-                thisspawn->MobPointer = 6;
-              }
-            }
-          }
-        }
-      }
+		CSpawnArea* thisspawn = MonsterSpawnList.at(j);
+		//check to see if the spawn is currently empty
+		if(thisspawn->MCount <= 0 and thisspawn->ResetSpawn == false)
+		{
+			//set start of spawn timer. We want it to count from the last death, not last spawn.
+			thisspawn->lastRespawnTime = clock();
+			thisspawn->ResetSpawn = true;
+		}
+		//check to see if enough time has passed and that the spawn
+		clock_t rtime = clock() - thisspawn->lastRespawnTime;
+		if (rtime > thisspawn->respawntime*CLOCKS_PER_SEC && thisspawn->MCount <= 0)
+		{
+			//spawn has been empty for long enough. Now we need to respawn it.
+			//first move the pointer to the next bmob or tmob
+			//Yes I know I could simplify this sequence but it's much clearer this way.
+			if(thisspawn->MobPointer == 6)
+			{
+				//tactical mobs cleared. reset to basic mobs again
+				thisspawn->MobPointer = 1;
+			}
+			if(thisspawn->MobPointer == 5)
+			{
+				//reached the end of bmobs. Time to move onto tmobs
+				thisspawn->MobPointer = 6;
+			}
+			if(thisspawn->MobPointer < 5)
+			{
+				//increment the pointer to the next basic mob
+				thisspawn->MobPointer++;
+			}
+			thisspawn->MCount = 0; //make sure the count is set to zero
+			thisspawn->ResetSpawn = false;
+			//OK pointer and counter set. now we spawn em
+			if(thisspawn->MobPointer > 5) //Do this only if we are spawning tactical mobs
+			{
+				//tactical mobs. We spawn both groups at the same time. the monster count becomes the combined total
+				if(thisspawn->tcount[1] > 0)
+				{
+					for (UINT k=0;k<thisspawn->tcount[1];k++) //spawn the tactical monsters within this tmob
+					{
+						fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
+						AddMonster( thisspawn->tmob[1], position, 0, NULL, NULL, thisspawn->id );
+						thisspawn->MCount++;
+					}
+				}
+				if(thisspawn->tcount[2] > 0)
+				{
+					for (UINT k=0;k<thisspawn->tcount[2];k++) //spawn the tactical monsters within this tmob
+					{
+						fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
+						AddMonster( thisspawn->tmob[2], position, 0, NULL, NULL, thisspawn->id );
+						thisspawn->MCount++;
+					}
+				}
+				if(thisspawn->tcount[1] == 0 && thisspawn->tcount[2] == 0)
+				{
+					//reset Mob pointer to 1 if there are no tactical mobs in the spawn
+					thisspawn->MobPointer = 1;
+				}
+			}
+			if(thisspawn->MobPointer <6) //basic mobs
+			{
+				{
+					if(thisspawn->bcount[thisspawn->MobPointer] > 0)
+					{
+						for (UINT k=0;k<thisspawn->bcount[thisspawn->MobPointer];k++) //spawn the basic monsters within this bmob
+						{
+							fPoint position = GServer->RandInCircle( thisspawn->points, thisspawn->radius );
+							AddMonster( thisspawn->bmob[thisspawn->MobPointer], position, 0, NULL, NULL, thisspawn->id );
+							thisspawn->MCount++;
+						}
+					}
+					else //bcount for this spawn is zero so reset mob pointer to first spawn or tactical spawn
+					{
+						if(thisspawn->tcount[1] == 0 && thisspawn->tcount[2] == 0)
+						{
+							// No tactical spawns so set pointer to 1
+							thisspawn->MobPointer = 1;
+						}
+						else
+						{
+							// There are tactical spawns so set pointer to 6. Don't think this will ever happen but added it for completeness
+							thisspawn->MobPointer = 6;
+						}
+					}
+				}
+			}
+		}
     }
     return;
-    //This kicks it out before it ever runs the following code.
     //if the spawn didn't contain any entries then MCount will still be zero so the pointer will move on next time around
     //Well that was pretty simple to rewrite.
-    //Way more elegant that all that convoluted stuff down below ^_^
+    //Way more elegant that all that convoluted LMA stuff ^_^
     //PY END
-
-    //LMA: daynight
-    int last_map = 0;
-    bool is_night = false;
-
-    bool lma_debug = false;   //LMA: debugging spawn problem
-
-    for (UINT j = 0; j < MobGroupList.size(); j++)
-    {
-       CMobGroup* thisgroup = MobGroupList.at(j);
-
-       //LMA: debugging spawn problem
-       lma_debug = false;
-       if(thisgroup->id == 4589)
-       {
-           lma_debug=true;
-           Log(MSG_INFO,"Spawn %u:: Respawn time?",thisgroup->id);
-       }
-
-      clock_t rtime = clock() - thisgroup->lastRespawnTime;
-      if (rtime < thisgroup->respawntime*CLOCKS_PER_SEC || thisgroup->active >= thisgroup->limit)
-      {
-          if(lma_debug)
-          {
-              Log(MSG_INFO,"Spawn %u:: No respawn (time %u < %u ? or limit %u>=%u ?)",thisgroup->id,rtime,thisgroup->respawntime*CLOCKS_PER_SEC,thisgroup->active,thisgroup->limit);
-          }
-
-        continue;
-      }
-
-      //LMA: handling day and night this time.
-      if(thisgroup->daynight!=0)
-      {
-        if (last_map!=thisgroup->map)
-        {
-            CMap* map = GServer->MapList.Index[thisgroup->map];
-            last_map=map->id;
-            is_night=map->IsNight();
-        }
-
-        if((thisgroup->daynight == 2 && !is_night) || (thisgroup->daynight == 1 && is_night))
-            continue;
-      }
-
-      //LMA: new way.
-      //calling in tactictal points if needed.
-      CMob *thismob;
-      bool groupFull = false;
-
-      if(lma_debug)
-      {
-          Log(MSG_INFO,"Spawn %u:: Tactical? %u>=%u ?",thisgroup->id,thisgroup->basicKills,thisgroup->tacticalpoints);
-      }
-
-      if (thisgroup->tacMobs.size() > 0 && thisgroup->basicKills >= thisgroup->tacticalpoints)
-      {
-          if(lma_debug)
-          {
-              Log(MSG_INFO,"Spawn %u:: Tactical time",thisgroup->id);
-          }
-
-          //adding ALL tacticals.
-          for (UINT k=0;k<thisgroup->tacMobs.size();k++)
-          {
-            if (thisgroup->curTac >= thisgroup->tacMobs.size())
-            {
-                thisgroup->curTac = 0;
-            }
-
-            thismob = thisgroup->tacMobs.at(thisgroup->curTac);
-            thisgroup->basicKills = 0;
-            thisgroup->lastKills = 0;
-            thisgroup->curTac++;
-
-            //we add the monsters.
-            for (UINT i = 0; i < thismob->amount; i++)
-            {
-                //We load an entire group, not relying to active already there.
-                /*
-                if (thisgroup->active >= thisgroup->limit)
-                {
-                    groupFull=true;
-                    break;
-                }
-                */
-
-                //adding the monster as tactical.
-                fPoint position = GServer->RandInCircle( thisgroup->point, thisgroup->range );
-                AddMonster( thismob->mobId, position, 0, thismob->mobdrop, thismob->mapdrop, thisgroup->id,false,true);
-            }
-
-            //We load an entire group, not relying to active already there.
-            /*
-            if(groupFull)
-            {
-                break;
-            }
-            */
-
-          }
-
-      }
-
-      //LMA: basic mobs again? we only add one group.
-      //we do it only if enough monsters were killed since last time.
-      int last_group = thisgroup->curBasic - 1;
-      if(last_group < 0)
-      {
-          last_group = thisgroup->basicMobs.size() - 1;
-          if(last_group < 0)
-          {
-              last_group = 0;
-          }
-
-      }
-
-      if(lma_debug)
-      {
-          Log(MSG_INFO,"Spawn %u:: Basic group check, this one %u, previous %u, laskills %u>=amount %u ?",thisgroup->id,thisgroup->curBasic,last_group,thisgroup->lastKills,thisgroup->basicMobs.at(last_group)->real_amount);
-      }
-
-      //if(thisgroup->lastKills>=thisgroup->basicMobs.at(last_group)->amount)
-      if(thisgroup->lastKills >= thisgroup->basicMobs.at(last_group)->real_amount)
-      {
-          if(!thisgroup->group_ready)
-          {
-              //extra loop since it's the last dead monster that triggers the respawn time.
-              thisgroup->lastRespawnTime = clock();
-              thisgroup->group_ready = true;
-
-              if(lma_debug)
-              {
-                  Log(MSG_INFO,"Spawn %u:: Group wasn't ready to spawn, he is now.",thisgroup->id);
-              }
-
-
-              return;
-          }
-
-          thisgroup->group_ready=false;
-
-          thismob = thisgroup->basicMobs.at(thisgroup->curBasic);
-          thisgroup->curBasic++;
-          if (thisgroup->curBasic >= thisgroup->basicMobs.size())
-          {
-              thisgroup->curBasic = 0;
-          }
-
-          if(lma_debug)
-          {
-              Log(MSG_INFO,"Spawn %u:: new group will be %u, active for now %u",thisgroup->id,thisgroup->curBasic,thisgroup->active);
-          }
-
-        //we add the monsters.
-        //LMA: Don't spawn all the mobs at once.
-        thismob->real_amount = 1;
-        if(thismob->amount != 1)
-        {
-            thismob->real_amount=GServer->RandNumber(1,thismob->amount);
-            if(thismob->real_amount>thismob->amount)
-            {
-                thismob->real_amount=thismob->amount;
-            }
-
-        }
-
-      if(lma_debug)
-      {
-          Log(MSG_INFO,"Spawn %u:: We'll spawn %u monsters (rand from 1 to %u)",thismob->real_amount,thismob->amount);
-      }
-
-        thisgroup->lastKills = 0;
-        //LMA: setting the respawn time here.
-        thisgroup->lastRespawnTime = clock();
-
-        //for (UINT i = 0; i < thismob->amount; i++)
-        for (UINT i = 0; i < thismob->real_amount; i++)
-        {
-            if (thisgroup->active >= thisgroup->limit)
-            {
-                  if(lma_debug)
-                  {
-                      Log(MSG_INFO,"Spawn %u:: Stop spawning monster %u>=%u",thisgroup->id,thisgroup->active,thisgroup->limit);
-                  }
-
-                break;
-            }
-
-            fPoint position = GServer->RandInCircle( thisgroup->point, thisgroup->range );
-
-            //LMA: We get the monster for test purposes.
-            //AddMonster( thismob->mobId, position, 0, thismob->mobdrop, thismob->mapdrop, thisgroup->id );
-            CMonster* tempmonster=AddMonster( thismob->mobId, position, 0, thismob->mobdrop, thismob->mapdrop, thisgroup->id );
-
-              if(lma_debug)
-              {
-                  if (tempmonster != NULL)
-                  {
-                      Log(MSG_INFO,"Spawn %u:: Spawing monster %u (CID %u) at (%.2f;%.2f) (%u<%u), active now %u",thisgroup->id,thismob->mobId,tempmonster->clientid,position.x,position.y,thismob->mobId,i,thismob->real_amount,thisgroup->active);
-                  }
-                  else
-                  {
-                      Log(MSG_WARNING,"Spawn %u:: FAILURE Spawing monster %u at (%.2f;%.2f) (%u<%u), active now %u",thisgroup->id,thismob->mobId,position.x,position.y,thismob->mobId,i,thismob->real_amount,thisgroup->active);
-                  }
-
-              }
-
-        }
-
-      }
-
-    }
-
-
-    return;
 }
 
 // Return true if is night

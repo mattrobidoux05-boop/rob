@@ -71,6 +71,7 @@
 //LMA: for monster slicer and drop_me
 //define to use it.
 //#define LMA_SPAWNM
+#define PY_SPAWN
 
 //LMA: AIP
 #include "aip/Aip.h"

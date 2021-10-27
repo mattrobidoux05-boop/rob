@@ -347,10 +347,8 @@
 //    return true;
 //}
 
-// Give Exp the KTRose way
 bool CWorldServer::GiveExp (CMonster* thismon)
 {
-	//Log(MSG_DEBUG,"Awarding EXP");
 	int tmpMult = 1;
 	if (thismon->owner != 0) // Summon
 	{
@@ -358,109 +356,92 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 		return true;
 	}
 	// Give Experience Drops and Quest Items
-	vector<CPartyExp*> PartyExp;
-	vector<CParty*> PartyList;
+	vector	<CPartyExp*>	PartyExp;
+	vector	<CParty*>		PartyList;
 	for (UINT i = 0; i < thismon->PlayersDamage.size (); i++)								// this is the list of players who did damage to the monster who just died
 	{
 		MonsterDamage* thisplayer = thismon->PlayersDamage.at (i);
 		CPlayer* thisclient = GetClientByCID (thisplayer->charid, thismon->Position->Map);
 		if (thisplayer->damage > 0 && thisclient != NULL)									//player did some damage. just making sure
 		{
-			//Log(MSG_DEBUG,"Player did %i damage max = %i",thisplayer->damage,thismon->Stats->MaxHP);
 			float MyPercent = (float)thisplayer->damage / thismon->Stats->MaxHP;			//Figure out how much of the actual kill I am responsible for
 			if (MyPercent > 1.5)
 				MyPercent = 1.5;															//set overkill ceiling
 			if (thisclient->Battle->target == thismon->clientid)
 			{
 				ClearBattle (thisclient->Battle)
-					thisclient->Position->destiny = thisclient->Position->current;
-				//Log(MSG_DEBUG,"(GiveExp) Destiny set to current position X: %f Y: %f.",thisclient->Position->current.x,thisclient->Position->current.y);
+					thisclient->Position->destiny = thisclient->Position->current;			// Kill current movement
 			}
 			if (thismon->MonsterDrop->firsthit == thisclient->CharInfo->charid)				///PY new method of giving rewards. Adapted from 137 source
 			{
-				Log (MSG_DEBUG, "[worldProcesses] onCheckForMonsterQuests_event called for quest reward");
-				thisclient->onCheckForMonsterQuests_event (thisclient, thismon);
+				//Log (MSG_DEBUG, "[worldProcesses] onCheckForMonsterQuests_event called for quest reward");
+				thisclient->onCheckForMonsterQuests_event (thisclient, thismon);			// Triggers QSD death quest handling
 			}
-			
-			//assign my own exp for monsters that I personally damaged
-			unsigned int exp = (unsigned int)floor (thismon->thisnpc->exp * MyPercent);
-			//unsigned int exp = (unsigned int)ceil((double)((thismon->thisnpc->exp * thisplayer->damage) / (thismon->thisnpc->hp*thismon->thisnpc->level)));
-			exp = exp * Config.EXP_RATE * tmpMult;      //calculate base exp for this client. No medals or stuff accounted for yet
-			//Log(MSG_DEBUG,"MaxXP: %i config rate: %i percent: %f Total XP: %i", thismon->thisnpc->exp, Config.EXP_RATE, MyPercent, exp);
-			thisclient->CharInfo->Pending_Exp += (exp * thisclient->Stats->xprate);    //store exp into thisclient's pending_exp using personal xprate adjustments
-
-			if (thisclient->Party->party != NULL)									//player is in a party so scan the party members
+			unsigned int exp = (unsigned int)floor (thismon->thisnpc->exp * MyPercent);		// assign my own exp for monsters that I personally damaged
+			exp = exp * Config.EXP_RATE * tmpMult;											// calculate base exp for this client. No medals or stuff accounted for yet
+			thisclient->CharInfo->Pending_Exp += (exp * thisclient->Stats->xprate);			//store exp into thisclient's pending_exp using personal xprate adjustments
+			if (thisclient->Party->party != NULL)											//player is in a party so scan the party members
 			{
-				//Log(MSG_DEBUG,"Player is in a party");
-				CParty* party = thisclient->Party->party;							//assign a party
+				CParty* party = thisclient->Party->party;									//assign a party
 				if (party == NULL)
 					return true;
-				//Log(MSG_DEBUG,"party found. Counted = %i", party->counted);
-				for (UINT p = 0; p < party->Members.size (); p++)					//loop through all the members in the party
+				for (UINT p = 0; p < party->Members.size (); p++)							//loop through all the members in the party
 				{
-					//Log(MSG_DEBUG,"member %i being parsed", p);
 					if (!party->counted)
 					{
-						//Log(MSG_DEBUG,"party added to list. level = %i", party->PartyLevel);
-						party->counted = true;										//tag the party so we don't add it to the list twice
-						PartyList.push_back (party);								//we will need this list later to convert pending exp to real exp
+						party->counted = true;												//tag the party so we don't add it to the list twice
+						PartyList.push_back (party);										//we will need this list later to convert pending exp to real exp
 					}
-					CPlayer* thismember = party->Members.at (p);					//find a party member
+					CPlayer* thismember = party->Members.at (p);							//find a party member
 					if (thismember == NULL)
-						return true;
+						continue;
 					float RawTmpExp = (exp * (party->PartyLevel + 25) / 50);
 					unsigned int tempxp = (unsigned int)(floor)(RawTmpExp);
-					if (tempxp < 1)tempxp = 1;
-					//Log(MSG_DEBUG,"member %i pending exp = %i tempxp: %i", p, thismember->CharInfo->Pending_Exp, tempxp);
-					thismember->CharInfo->Pending_Exp += tempxp;					// add a percentage of thisclient's non-adjusted exp to all party members including himself
-					//Log(MSG_DEBUG,"member %i pending exp (after tempxp) = %i", p, thismember->CharInfo->Pending_Exp);
+					if (tempxp < 1) tempxp = 1;
+					thismember->CharInfo->Pending_Exp += tempxp;							// add a percentage of thisclient's non-adjusted exp to all party members including himself.
 				}
-				if (party->PartyLevel < 50)											//only give party exp if party level is under 50
+				if (party->PartyLevel < 50)													//only give party exp if party level is under 50
 				{
-					party->Pending_Exp += exp;										//add thisclient's non-adjusted xp to the pending exp of the party
+					party->Pending_Exp += exp;												//add thisclient's non-adjusted xp to the pending exp of the party
 				}
 			}
-			else																	//not in a party so deal with all the exp now
+			else																			//not in a party so deal with all the exp now
 			{
 				//SendPM(thisclient, "You receive %i EXP",thisclient->CharInfo->Pending_Exp);
 				thisclient->CharInfo->Exp += thisclient->CharInfo->Pending_Exp;
 				thisclient->CharInfo->Pending_Exp = 0;
-				if (!thisclient->CheckPlayerLevelUP ())
+				if (!thisclient->CheckPlayerLevelUP ())										// Check if the player leveled up. If so then it already sent a 0x079e packet and did some other stuff
 				{
-					BEGINPACKET (pak, 0x79b);
+					BEGINPACKET (pak, 0x79b);												// Nope so send this. 
 					ADDDWORD (pak, thisclient->CharInfo->Exp);
 					ADDWORD (pak, thisclient->CharInfo->stamina);
 					ADDWORD (pak, 0);
 					thisclient->client->SendPacket (&pak);
 				}
 			}
-			//Log(MSG_DEBUG,"Player rewarded %i experience after all mods",thisexp);
 		}
 	}
 
-	//new way PY
-	//Log(MSG_DEBUG,"Parsing party list now");
-	for (int p = 0; p < PartyList.size (); p++)										//loop through our party list to assign final exp to all party members. We already did non-party members up there^
+	//PY: Now we parse the PartyList that we created earlier
+	unsigned long long tempExp = 0;															// Set up a temporary local variable
+	for (int p = 0; p < PartyList.size (); p++)												// loop through our party list to assign final exp to all party members. We already did non-party members up there^
 	{
 		CParty* thisparty = PartyList.at (p);
 		if (thisparty == NULL)
 		{
-			//Log(MSG_DEBUG,"Party not valid");
-			continue;
+			continue;																		// Party not valid any more so skip it
 		}
-		//Log(MSG_DEBUG,"Party %i exp: %i pending exp: %i", p, thisparty->Exp, thisparty->Pending_Exp );
-		thisparty->counted = false;													//reset the boolean for next time
-		for (UINT i = 0; i < thisparty->Members.size (); i++) //loop through all the members in the party
+		thisparty->counted = false;															// reset the boolean for next time. We are currently processing this party
+		for (UINT i = 0; i < thisparty->Members.size (); i++)								// loop through all the members in the party
 		{
-			CPlayer* thismember = thisparty->Members.at (i);						//find a party member
-			if (thismember == NULL)
-				return true;
-			thismember->CharInfo->Exp += thismember->CharInfo->Pending_Exp;
-			//Log(MSG_DEBUG,"Added pending exp %i to regular exp %i for member %i", thismember->CharInfo->Pending_Exp, thismember->CharInfo->Exp, i);
-			thismember->CharInfo->Pending_Exp = 0;
-			if (!thismember->CheckPlayerLevelUP ())
+			CPlayer* thismember = thisparty->Members.at (i);								// find a party member
+			if (thismember == NULL)															// member not valid so skip it
+				continue;
+			thismember->CharInfo->Exp += (thismember->CharInfo->Pending_Exp * thismember->Stats->xprate);		// multiply pending exp by personal exp rate
+			thismember->CharInfo->Pending_Exp = 0;											// reset pending to zero
+			if (!thismember->CheckPlayerLevelUP ())											// did he level up? If so then it already sent a 0x079e packet and did some other stuff
 			{
-				BEGINPACKET (pak, 0x79b);
+				BEGINPACKET (pak, 0x79b);													// Nope. then send this
 				ADDDWORD (pak, thismember->CharInfo->Exp);
 				ADDWORD (pak, thismember->CharInfo->stamina);
 				ADDWORD (pak, 0);
@@ -468,20 +449,23 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 			}
 		}
 		thisparty->Exp += thisparty->Pending_Exp;
-		unsigned long long tempExp = thisparty->Exp;								// Set up a temporary local variable
-		if (thisparty->Exp > GetMaxPartyExp (thisparty->PartyLevel))				//level up the party
+		tempExp = thisparty->Exp;
+		if (thisparty->Exp > GetMaxPartyExp (thisparty->PartyLevel))						//level up the party
 		{
 			thisparty->PartyLevel++;
 			thisparty->Exp -= GetMaxPartyExp (thisparty->PartyLevel - 1);
-			tempExp = thisparty->Exp;												// update tempExp if we leveled up
-			tempExp += 0x80000000;													// Add the levelup flag
+			tempExp = thisparty->Exp;														// update tempExp if we leveled up
+			tempExp += 0x80000000;															// Add the levelup flag
 		}
 		BEGINPACKET (pak, 0x7d4);
 		ADDBYTE (pak, (byte)thisparty->PartyLevel);
-		ADDDWORD (pak, tempExp);													// Send the temporary Exp value before destroying it
+		ADDDWORD (pak, tempExp);															// Send the temporary Exp value before destroying it
 		thisparty->SendToMembers (&pak);
-
+		tempExp = 0;
 		thisparty->Pending_Exp = 0;		//reset pending exp to 0 for this party
 	}
 	return true;
+
+
+
 }

@@ -27,7 +27,7 @@ bool CWorldServer::pakPartyActions( CPlayer* thisclient, CPacket* P )
     CMap* map = MapList.Index[thisclient->Position->Map];
     switch(action)
     {
-        case 0x00://Invita a new party
+        case 0x00://Invite a new party
         case 0x01://invite a existent party
         {
             UINT clientid = GETWORD((*P),1);
@@ -210,52 +210,51 @@ bool CWorldServer::pakPartyManager( CPlayer* thisclient, CPacket* P )
     unsigned int action = GETBYTE((*P),0);
     switch(action)
     {
-        case 0x02://Acepto
+        case 0x02:										// Accept invitation
         {
-            if(thisclient->Party->party!=NULL)// have party
+            if(thisclient->Party->party != NULL)		// have party already
                 return true;
             unsigned int clientid = GETWORD((*P),1);
             if (clientid == thisclient->clientid)
             {
                Log(MSG_WARNING, "User %s tried to party with himself\n", thisclient->CharInfo->charname);
-               return false; //kick the cheater
+               return false;							//kick the cheater
             }
             CPlayer* otherclient = GetClientByID( clientid, thisclient->Position->Map );
-            if(otherclient==NULL)
+            if(otherclient == NULL)
             {
                 BEGINPACKET( pak, 0x7d1 );
-                ADDBYTE    ( pak, 0x00 );//No encontro el ID
+                ADDBYTE    ( pak, 0x00 );				// Cannot find the player who invited
                 ADDWORD    ( pak, clientid );
                 ADDBYTE    ( pak, 0x00 );
                 thisclient->client->SendPacket( &pak );
                 return true;
             }
-            CParty* party = otherclient->Party->party;
-            if(party!=NULL)
+            CParty* party = otherclient->Party->party;	// Cast local party object as the inviter's party
+            if(party != NULL)
             {
-                //LMA: Refreshing Capacity if needed
-                party->RefreshMax();
-                if(party->Members.size()>=party->Capacity)
+                party->RefreshMax();					//LMA: Refreshing Capacity if needed
+                if(party->Members.size() >= party->Capacity)
                 {
                     SendSysMsg( thisclient, "Party is Full" );
                     return true;
                 }
             }
-            if(abs(otherclient->Stats->Level-thisclient->Stats->Level)>(Config.Partygap+1))
+            if(abs(otherclient->Stats->Level-thisclient->Stats->Level) > (Config.Partygap+1))
             {
                 BEGINPACKET( pak, 0x7d1 );
-                ADDBYTE    ( pak, 0x07 );//Level inapropiado
+                ADDBYTE    ( pak, 0x07 );				// Level inapropriate
                 ADDWORD    ( pak, clientid );
                 ADDBYTE    ( pak, 0x00 );
                 thisclient->client->SendPacket( &pak );
                 return true;
             }
             BEGINPACKET( pak, 0x7d1 );
-            ADDBYTE    ( pak, 0x02 );//Acepto Party
+            ADDBYTE    ( pak, 0x02 );					// Accepted to Party
             ADDWORD    ( pak, otherclient->clientid );
             ADDBYTE    ( pak, 0x00 );
             otherclient->client->SendPacket( &pak );
-            if( party==NULL )
+            if( party == NULL )
             {   // new party
                 CParty* thisparty = new CParty;
                 thisparty->AddPlayer( otherclient );

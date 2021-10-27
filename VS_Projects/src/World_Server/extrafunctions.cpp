@@ -507,8 +507,8 @@ unsigned CWorldServer::GetNewClientID( )
 unsigned CWorldServer::GetNewPartyID( )
 {
     //LMA: if the thread is already blocked, it should return EBUSY else 0
-    UINT res_blockP=pthread_mutex_trylock(&GServer->PlayerMutex);
-    UINT res_blockM=pthread_mutex_trylock(&GServer->MapMutex);
+    UINT res_blockP = pthread_mutex_trylock(&GServer->PlayerMutex);
+    UINT res_blockM = pthread_mutex_trylock(&GServer->MapMutex);
 
 	for (unsigned i=last_pid; i<0xffff; i++)
     {
@@ -778,7 +778,7 @@ CPlayer* CWorldServer::GetClientByCharNameCI( char* name  )
     for(UINT i=0;i<ClientList.size();i++)
     {
         CPlayer* thisclient = (CPlayer*) ClientList.at(i)->player;
-        if (_strnicmp(thisclient->CharInfo->charname,name, 16)==0)
+        if (_strnicmp(thisclient->CharInfo->charname,name, 16) == 0)
             return thisclient;
 	}
 	return NULL;
@@ -787,12 +787,12 @@ CPlayer* CWorldServer::GetClientByCharNameCI( char* name  )
 // Get Spawn Area by ID
 CSpawnArea* CWorldServer::GetSpawnArea( UINT id, UINT map )
 {
-    if(map!=0)
+    if(map != 0)
     {
     	for(unsigned j=0; j<MapList.Index[map]->MonsterSpawnList.size(); j++)
         {
     		CSpawnArea* thisspawn = MapList.Index[map]->MonsterSpawnList.at(j);
-    		if (thisspawn->id==id)
+    		if (thisspawn->id == id)
                 return thisspawn;
     	}
     }
@@ -803,7 +803,7 @@ CSpawnArea* CWorldServer::GetSpawnArea( UINT id, UINT map )
         	for(unsigned j=0; j<MapList.Index[map]->MonsterSpawnList.size(); j++)
             {
         		CSpawnArea* thisspawn = MapList.Index[map]->MonsterSpawnList.at(j);
-        		if (thisspawn->id==id)
+        		if (thisspawn->id == id)
                     return thisspawn;
         	}
         }
@@ -2225,7 +2225,7 @@ char* CWorldServer::GetStrValue( const char* s , void* var )
 bool CWorldServer::AddParty( CParty* thisparty )
 {
     //LMA: adding ID.
-    thisparty->PartyId=GetNewPartyID();
+    thisparty->PartyId = GetNewPartyID();
     PartyList.push_back( thisparty );
     return true;
 }
@@ -2238,7 +2238,7 @@ bool CWorldServer::RemoveParty( CParty* thisparty )
         {
             PartyList.erase(PartyList.begin( )+i );
             //LMA: freeing the ID as well.
-            PartyIDList[thisparty->PartyId]=false;
+            PartyIDList[thisparty->PartyId] = false;
             return true;
         }
     }
