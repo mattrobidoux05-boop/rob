@@ -33,6 +33,7 @@ CParty::CParty( )
     Capacity = 5;
     Members.clear();
 	counted = false;
+	next_exp_update = clock ();
     //PartyExp = new CPartyExp;
 }
 

@@ -584,7 +584,12 @@ class CWorldServer : public CServerSocket
         bool NPCMessage( CPlayer* thisclient, char msg[200], char npc[50] );
 
         UINT GetMaxPartyExp( UINT partylevel );
+		void UpdatePartyExp (CParty* party);
         bool DoSkillScript( CCharacter* character, CSkills* thisskill );
+#ifdef USE_137_PARTY_EXP
+		UINT AutoExpDecrease = 10000;
+		int	GetAutoDecreaseExp (int PartyLevel, int memberCount);
+#endif
 
         bool AddParty( CParty* );
         bool RemoveParty( CParty* );

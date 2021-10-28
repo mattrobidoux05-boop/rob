@@ -37,6 +37,10 @@
 #endif
 //LMA END
 
+// PY set this to use party level calculations from the 137 client
+#define USE_137_PARTY_EXP
+
+
 //For QSD system.
 #include "datatypes_compat.h"
 

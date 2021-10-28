@@ -367,7 +367,39 @@ bool CWorldServer::pakPartyOption( CPlayer* thisclient, CPacket* P )
 
 unsigned int CWorldServer::GetMaxPartyExp( unsigned int partylevel )
 {
-    unsigned int exp = 540;
+#ifdef USE_137_PARTY_EXP
+	return ((partylevel + 7) * (partylevel + 10) * 5) + 200;
+#else
+	unsigned int exp = 540;
     exp += 100 * partylevel + ( partylevel-2*10 );
     return exp;
+#endif
 }
+
+#ifdef USE_137_PARTY_EXP
+void CWorldServer::UpdatePartyExp (CParty* party)
+{
+	clock_t etime = clock () - party->next_exp_update;
+	if (etime > AutoExpDecrease)							// value set in Worldserver.h at 10,000
+	{
+		DWORD TempDecrease = GetAutoDecreaseExp (party->PartyLevel, party->Members.size ()) * etime / AutoExpDecrease;
+		if (TempDecrease > party->Exp)		//this is to stop the decrease calculation from going negative. It's unsigned so that would result in a really bad day
+		{
+			party->Exp = 0;					// We have hit rock bottom. Luckily we can't actually lose a level
+		}
+		else
+		{
+			party->Exp -= TempDecrease;
+			//SetExp (m_iCurrExp - (GetAutoDecreaseExp (m_iLevel, GetMemberCount ()) * dwTimeSpace) / c_iAutoExpDecreaseTimeSpace); //PY Formula from client 
+		}
+	}
+}
+
+int CWorldServer::GetAutoDecreaseExp (int Partylevel, int MemberCount)
+{
+	if (MemberCount <= 0)
+		return 0;
+
+	return Partylevel / 2 + MemberCount;
+}
+#endif

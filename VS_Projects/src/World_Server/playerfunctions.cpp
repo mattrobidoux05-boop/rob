@@ -77,9 +77,9 @@ bool CPlayer::CheckPlayerLevelUP( )
 bool CPlayer::CheckPlayerLevelUP( )
 {
     //No lvl up needed.
-    if (CharInfo->Exp<GetLevelEXP())
+    if (CharInfo->Exp < GetLevelEXP())
     {
-        return true;
+        return false;
     }
 
 	if(Stats->Level >= GServer->Config.MaxLevel)

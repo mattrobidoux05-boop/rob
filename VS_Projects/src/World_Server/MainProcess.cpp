@@ -831,6 +831,16 @@ PVOID MapProcess( PVOID TS )
 
             pthread_mutex_unlock( &map->MonsterMutex );
         }
+#ifdef USE_137_PARTY_EXP
+		// PY Party updates
+		for (UINT i = 0; i < GServer->PartyList.size (); i++)
+		{
+			CParty* party = GServer->PartyList.at (i);
+			if (party == NULL)
+				continue;
+			GServer->UpdatePartyExp (party);
+		}
+#endif
 
         pthread_mutex_unlock( &GServer->MapMutex );
         pthread_mutex_unlock( &GServer->PlayerMutex );

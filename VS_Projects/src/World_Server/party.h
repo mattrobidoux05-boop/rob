@@ -23,6 +23,7 @@
 #include "worldserver.h"
 #include "datatypes.h"
 
+
 class CParty
 {
     public:
@@ -48,6 +49,7 @@ class CParty
         UINT LastZulies;
         UINT Capacity;
         vector<CPlayer*> Members;
+		time_t next_exp_update;
         //CPartyExp* PartyExp;
 };
 
