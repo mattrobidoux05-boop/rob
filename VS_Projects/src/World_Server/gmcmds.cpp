@@ -1303,7 +1303,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 			{
 				GoCommand *thisCommand = GoList.at (i);
 				if (thisCommand == NULL) return true;
-				SendPM (thisclient, "%i = %s",thisCommand->Go_id, thisCommand->MapName );
+				SendPM (thisclient, "%i = %s",thisCommand->Go_id, thisCommand->MapName.c_str() );
 			}
 		}
 		return true;
