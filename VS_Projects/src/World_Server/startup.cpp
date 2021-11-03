@@ -3518,7 +3518,7 @@ bool CWorldServer::LoadGoList ()
 			tempdata->Coord.x		= (float)atoi (row[4]);
 			tempdata->Coord.y		= (float)atoi (row[5]);
 			tempdata->Isactive		= (bool)atoi (row[6]);
-			tempdata->MapName		= row[7];
+			tempdata->MapName		= _strdup (row[7]);
 			GoList.push_back (tempdata);
 		}
 	}
