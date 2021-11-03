@@ -507,27 +507,25 @@ bool CWorldServer::InitDefaultValues()
 
     //Use null init
     CUseData* nulluse = new CUseData;
-    nulluse->id = 0;
-    nulluse->restriction = 0;
-    nulluse->type = 0;
-    nulluse->price = 0;
-    nulluse->pricerate = 0;
-    nulluse->weight = 0;
-    nulluse->quality = 0;
-    nulluse->pricevalue = 0;
-    nulluse->craft=0;
-    nulluse->craftlevel=0;
-    nulluse->craft_difficult=0;
-    nulluse->material=0;
-    nulluse->cooldown_type = 0;
-    nulluse->cooldown = 0;
-
-    for(int i=0;i<2;i++)
-    {
-        nulluse->usecondition[i] = 0;
-        nulluse->useeffect[i] = 0;
-    }
-    UseList.nulluse = nulluse;
+    nulluse->id					= 0;
+    nulluse->restriction		= 0;
+    nulluse->type				= 0;
+    nulluse->price				= 0;
+    nulluse->pricerate			= 0;
+    nulluse->weight				= 0;
+    nulluse->quality			= 0;
+    nulluse->pricevalue			= 0;
+    nulluse->craft				= 0;
+    nulluse->craftlevel			= 0;
+    nulluse->craft_difficult	= 0;
+    nulluse->material			= 0;
+    nulluse->cooldown_type		= 0;
+    nulluse->cooldown			= 0;
+    nulluse->affected_Stat		= 0;
+    nulluse->affected_Amount	= 0;
+	nulluse->required_Stat		= 0;
+	nulluse->required_Amount	= 0;
+    UseList.nulluse				= nulluse;
     for(UINT i=0;i<UseList.max;i++)
     {
         UseList.Index[i] = nulluse;
@@ -2608,39 +2606,40 @@ bool CWorldServer::LoadConsItem( )
     for(unsigned int i=0;i<STB_ITEM[9].rowcount;i++)
     {
         CUseData* newuse = new (nothrow) CUseData;
-        if(newuse==NULL)
+        if(newuse == NULL)
         {
             Log(MSG_WARNING, "\nError allocing memory: use" );
             return false;
         }
 
         newuse->id = i;
-        newuse->restriction = STB_ITEM[9].rows[i][3];
-        newuse->type = STB_ITEM[9].rows[i][4];
-        newuse->price = STB_ITEM[9].rows[i][5];
-        newuse->pricerate = STB_ITEM[9].rows[i][6];
-        newuse->weight = STB_ITEM[9].rows[i][7];
-        newuse->quality = STB_ITEM[9].rows[i][8];
-        newuse->craft=STB_ITEM[9].rows[i][12];
-        newuse->craftlevel=STB_ITEM[9].rows[i][13];
-        newuse->material= STB_ITEM[9].rows[i][14];
-        newuse->craft_difficult= STB_ITEM[9].rows[i][15];
-        newuse->pricevalue = STB_ITEM[9].rows[i][16];
-        newuse->usecondition[0]= STB_ITEM[9].rows[i][17];
-        newuse->usecondition[1]= STB_ITEM[9].rows[i][18];
-        newuse->useeffect[0]= STB_ITEM[9].rows[i][19];
-        newuse->useeffect[1]= STB_ITEM[9].rows[i][20];
+        newuse->restriction		= STB_ITEM[9].rows[i][3];
+        newuse->type			= STB_ITEM[9].rows[i][4];
+        newuse->price			= STB_ITEM[9].rows[i][5];
+        newuse->pricerate		= STB_ITEM[9].rows[i][6];
+        newuse->weight			= STB_ITEM[9].rows[i][7];
+        newuse->quality			= STB_ITEM[9].rows[i][8];
+        newuse->craft			= STB_ITEM[9].rows[i][12];
+        newuse->craftlevel		= STB_ITEM[9].rows[i][13];
+        newuse->material		= STB_ITEM[9].rows[i][14];
+        newuse->craft_difficult = STB_ITEM[9].rows[i][15];
+        newuse->pricevalue		= STB_ITEM[9].rows[i][16];
+        newuse->required_Stat	= STB_ITEM[9].rows[i][17];
+        newuse->required_Amount = STB_ITEM[9].rows[i][18];
+        newuse->affected_Stat	= STB_ITEM[9].rows[i][19];
+        newuse->affected_Amount	= STB_ITEM[9].rows[i][20];
+		newuse->skill_number	= STB_ITEM[9].rows[i][20];
 
         //LMA: adding cooldown.
-        newuse->cooldown_type = STB_ITEM[9].rows[i][25];
-        newuse->cooldown = STB_ITEM[9].rows[i][25];
-        newuse->is_mileage=0;
+        newuse->cooldown_type	= STB_ITEM[9].rows[i][25];
+        newuse->cooldown		= STB_ITEM[9].rows[i][25];
+        newuse->is_mileage		= 0;
 
         //STL
-        newuse->STLId= STB_ITEM[9].rows[i][29];
+        newuse->STLId			= STB_ITEM[9].rows[i][29];
 
         //LMA: mileage box?
-        if(newuse->restriction==6&&newuse->quality==100)
+        if(newuse->restriction == 6 && newuse->quality == 100)
             newuse->is_mileage=1;
 
         //UseList.Data.push_back( newuse );
@@ -3496,7 +3495,7 @@ bool CWorldServer::LoadGoList ()
 {
 	Log (MSG_INFO, "Loading Go List data");
 	MYSQL_ROW row;
-	MYSQL_RES *result = DB->QStore ("SELECT id, lvlmin, access_level, map_id, locx, locy, isactive FROM list_golist");
+	MYSQL_RES *result = DB->QStore ("SELECT id, lvlmin, access_level, map_id, locx, locy, isactive, mapname FROM list_golist");
 	if (result == NULL)
 	{
 		DB->QFree ();
@@ -3519,6 +3518,7 @@ bool CWorldServer::LoadGoList ()
 			tempdata->Coord.x		= (float)atoi (row[4]);
 			tempdata->Coord.y		= (float)atoi (row[5]);
 			tempdata->Isactive		= (bool)atoi (row[6]);
+			tempdata->MapName		= row[7];
 			GoList.push_back (tempdata);
 		}
 	}

@@ -268,6 +268,8 @@ class CWorldServer : public CServerSocket
         // PY extra stats lookup
         UINT GetExtraStats( UINT modifier );
         // PY end
+		//Job code lookup
+		UINT GetJobCode ( UINT myclass );
 
         //------------------ Fairies ---------------------
         void DoFairyStuff( CPlayer* targetclient, int action );
@@ -760,6 +762,7 @@ class CWorldServer : public CServerSocket
 			UINT Lvl_min		= 0;
 			UINT Access_lvl		= 0;
 			bool Isactive		= false;
+			string MapName		= "";
 		};
 
 		vector <GoCommand*>		GoList;

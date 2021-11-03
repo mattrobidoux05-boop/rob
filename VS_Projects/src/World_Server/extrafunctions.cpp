@@ -1426,23 +1426,24 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
     {
         return NULL;
     }
-
+	
     CUseInfo* useitem = new (nothrow) CUseInfo;
-    if(useitem==NULL)
+    if(useitem == NULL)
     {
         delete useitem;
         Log(MSG_WARNING, "Error allocing memory GetUseItemInfo");
         return NULL;
     }
 
+	
     useitem->itemnum = 0;
     useitem->itemtype = 0;
     useitem->usescript = 0;
     useitem->usetype = 0;
     useitem->usevalue = 0;
-    useitem->use_buff=0;
-    useitem->cooldown_type=0;   //LMA: cooldown handling for food.
-    useitem->cooldown=0;   //LMA: cooldown handling for food.
+    useitem->use_buff = 0;
+    useitem->cooldown_type = 0;   //LMA: cooldown handling for food.
+    useitem->cooldown = 0;   //LMA: cooldown handling for food.
     unsigned int type = 0;
     useitem->itemnum = thisclient->items[slot].itemnum;
     useitem->itemtype = thisclient->items[slot].itemtype;
@@ -1465,10 +1466,10 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
         case 312://Food
         {
             useitem->usescript = 1;
-            useitem->usetype = UseList.Index[useitem->itemnum]->usecondition[1];
-            useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+            useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+            useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             useitem->cooldown_type=UseList.Index[useitem->itemnum]->cooldown_type;
-            useitem->cooldown=UseList.Index[useitem->itemnum]->cooldown;
+            useitem->cooldown = UseList.Index[useitem->itemnum]->cooldown;
         }
         break;
         case 313://Magic Item [scrolls/summons/fireworks/etc]
@@ -1484,7 +1485,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                  useitem->itemnum == 1305 )
             {
                 useitem->usescript = 7;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
                 useitem->usevalue = 0;
             }
 
@@ -1493,8 +1494,8 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 (useitem->itemnum >= 1035 && useitem->itemnum <= 1039))
             {
                 useitem->usescript = 0;
-                useitem->usetype = UseList.Index[useitem->itemnum]->usecondition[1]; // don't really need this as it is zero
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->required_Stat; // don't really need this as it is zero
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
 
             else //Return Scrolls
@@ -1594,15 +1595,15 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
             if (useitem->itemnum>380 && useitem->itemnum<384)
             {
                 useitem->usescript = 3;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else //Artisan 210-227 Bombs
             if (useitem->itemnum>209 && useitem->itemnum<228)
             {
                 //useitem->usescript = 6; //not correct script ?
                 useitem->usescript = 16; //LMA: testing AOE.
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
 
             else //Dance Scroll
@@ -1614,7 +1615,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
                 useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];*/
                 useitem->usescript = 14; // should not be treated the same as firecrackers. this is a skill
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else // Firecrackers
             if( useitem->itemnum==913 ||
@@ -1622,8 +1623,8 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 (useitem->itemnum>990 && useitem->itemnum<996) )
             {
                 useitem->usescript = 4;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else // Emotions
             if( (useitem->itemnum>970 && useitem->itemnum<979) ||
@@ -1631,8 +1632,8 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 (useitem->itemnum>599 && useitem->itemnum<609) )  //918 - Love Chocolate  919 - Kiss Scroll
             {
                 useitem->usescript = 4;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else // Summons
             if( (useitem->itemnum>385 && useitem->itemnum<390) ||
@@ -1647,7 +1648,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 thisclient->CharInfo->stamina -= 100;
                 useitem->usescript = 5;
                                 Log(MSG_INFO,"itemnum: %i usevalue: %i",useitem->itemnum, useitem->usevalue);
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
                 if(useitem->itemnum==439){useitem->usevalue = 965;} // Metal Moldie
 //                else if(useitem->itemnum==609){useitem->usevalue = 2047;} // Event Metal Moldie
                 else if(useitem->itemnum==916){useitem->usevalue = 294;} //Firecracker Penguin
@@ -1659,7 +1660,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                 else if(useitem->itemnum==594){
                      // Lucky Ghost
                      useitem->usevalue = 941;
-                     useitem->use_buff = UseList.Index[useitem->itemnum]->useeffect[0];
+                     useitem->use_buff = UseList.Index[useitem->itemnum]->affected_Stat;
                 }
                 else if(useitem->itemnum==386){useitem->usevalue = 336;} // Summons Wolf
                 else if(useitem->itemnum==387){useitem->usevalue = 376;} // Summons Mammoth
@@ -1675,8 +1676,8 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
             if( ( useitem->itemnum==326 ) || ( useitem->itemnum==327 ) || ( useitem->itemnum==937 ) )
             {
                 useitem->usescript = 6;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
 
                 //LMA: Special for Rocks.
                 if(useitem->itemnum==327)
@@ -1689,14 +1690,14 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
             {
                 //LMA: Net.
                 useitem->usescript = 15;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else if(useitem->itemnum==240)
             {
                 useitem->usescript = 4;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             else
             {
@@ -1709,16 +1710,16 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
         case 314://Skill Book
         {
             useitem->usescript = 10;
-            useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-            useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+            useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+            useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
 
             if(useitem->itemnum==609)
             {
                  // Summon Metal Moldie  -  not working yet
                  useitem->usevalue = 2047;
                  useitem->usescript = 5;
-                 useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[1];
-                 useitem->use_buff = UseList.Index[useitem->itemnum]->useeffect[1];
+                 useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                 useitem->use_buff = UseList.Index[useitem->itemnum]->affected_Amount;
             }
             //LMA: Anti hack protection, those skills (plastic surgeon, reset skills) will be
             //deleted in the quest itself, it'll avoid packets injections ;) .
@@ -1736,19 +1737,19 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
         case 317://Engine Fuel - items 293-295, LMA / DRose
         {
             useitem->usescript = 12;
-            useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-            useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+            useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+            useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
         }
         break;
         case 320://Automatic Consumption - HP, MP, Stamina, Clan Point
-            if ((useitem->itemnum>150 && useitem->itemnum<192)||(useitem->itemnum>61 && useitem->itemnum<70))
+            if ((useitem->itemnum > 150 && useitem->itemnum < 192) || (useitem->itemnum > 61 && useitem->itemnum < 70))
             {
                 useitem->usescript = 1;
                 //clan points
-                if(useitem->itemnum>180 && useitem->itemnum<192)
+                if(useitem->itemnum > 180 && useitem->itemnum < 192)
                      useitem->usescript = 13;
-                useitem->usetype = UseList.Index[useitem->itemnum]->useeffect[0];
-                useitem->usevalue = UseList.Index[useitem->itemnum]->useeffect[1];
+                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
+                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
                 Log( MSG_INFO, "auto consumme (%i:%i), script: %i, %i,%i",type,useitem->itemnum,useitem->usescript,useitem->usetype,useitem->usevalue);
             }
             else
@@ -1761,13 +1762,13 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
         case 321://Time Coupon - New Way to check TC
         {
               //Log( MSG_INFO, "TIme Coupon Number %i",UseList.Index[useitem->itemnum]->useeffect[0]);
-              switch (UseList.Index[useitem->itemnum]->useeffect[0])
+              switch (UseList.Index[useitem->itemnum]->affected_Amount)
               {
                     case 138: //LMA: Null exp.
                     {
                         Log(MSG_INFO,"Null Exp activated for %s",thisclient->CharInfo->charname);
-                        thisclient->no_exp=true;
-                        thisclient->timer_no_exp=time(NULL)+60*(UseList.Index[useitem->itemnum]->useeffect[1]*10);     //Effective Time Duration
+                        thisclient->no_exp = true;
+                        thisclient->timer_no_exp = time(NULL)+60*(UseList.Index[useitem->itemnum]->affected_Amount *10);     //Effective Time Duration
                         BEGINPACKET( pak, 0x702 );
                         ADDSTRING( pak, "[Mileage] Null Exp activated." );
                         ADDBYTE( pak, 0 );
@@ -1823,7 +1824,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                         thisclient->Shop->ShopType=UseList.Index[useitem->itemnum]->quality;
                         //thisclient->Shop->mil_shop_time=clock()+10*86400*1000; //10 days
                         //thisclient->Shop->mil_shop_time=time(NULL)+10*86400; //10 days
-                        thisclient->Shop->mil_shop_time=time(NULL)+60*(UseList.Index[useitem->itemnum]->useeffect[1]*10);     //Effective Time Duration
+                        thisclient->Shop->mil_shop_time=time(NULL)+60*(UseList.Index[useitem->itemnum]->affected_Amount *10);     //Effective Time Duration
                         BEGINPACKET( pak, 0x702 );
                         ADDSTRING( pak, "[Mileage] Your Shop look has changed." );
                         ADDBYTE( pak, 0 );
@@ -1917,7 +1918,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                             thisclient->bonusddrop = UseList.Index[useitem->itemnum]->quality - 1;
                             thisclient->wait_validation_ddrop = UseList.Index[useitem->itemnum]->quality - 1; //quality
                             Log(MSG_INFO,"Wait validation ddrop %i",thisclient->wait_validation_ddrop);
-                            thisclient->timerddrop = time(NULL) + 60 * (UseList.Index[useitem->itemnum]->useeffect[1] * 10);  //Effective Time Duration
+                            thisclient->timerddrop = time(NULL) + 60 * (UseList.Index[useitem->itemnum]->affected_Amount * 10);  //Effective Time Duration
                             Log(MSG_INFO,"Medal of Fortune drop * %i",UseList.Index[useitem->itemnum]->quality);
                             thisclient->once_ddrop = false;  //stay at logout
                         }
@@ -1939,7 +1940,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                             thisclient->bonusstatdrop=1;
                             thisclient->wait_validation_statdrop=UseList.Index[useitem->itemnum]->quality;
                             Log(MSG_INFO,"Wait validation statdrop %i",thisclient->wait_validation_statdrop);
-                            thisclient->timerstatdrop=time(NULL)+60*(UseList.Index[useitem->itemnum]->useeffect[1]*10);  //Effective time duration
+                            thisclient->timerstatdrop=time(NULL)+60*(UseList.Index[useitem->itemnum]->affected_Amount *10);  //Effective time duration
                             Log(MSG_INFO,"Medal of Excellence Drop Stat Increase by %i /100",UseList.Index[useitem->itemnum]->quality);
                             thisclient->once_statdrop=false;    //stay at logout
 
@@ -1962,7 +1963,7 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
                             thisclient->bonusgraydrop=0;
                             thisclient->wait_validation_graydrop=UseList.Index[useitem->itemnum]->quality;
                             Log(MSG_INFO,"Wait validation graydrop %i",thisclient->wait_validation_graydrop);
-                            thisclient->timergraydrop=time(NULL)+60*(UseList.Index[useitem->itemnum]->useeffect[1]*10);  //Effective time duration
+                            thisclient->timergraydrop=time(NULL)+60*(UseList.Index[useitem->itemnum]->affected_Amount *10);  //Effective time duration
                             Log(MSG_INFO,"Medal of Retrieval All Monster Drop to %i",UseList.Index[useitem->itemnum]->quality);
                             thisclient->once_graydrop=false;    //stay at logout
                         }

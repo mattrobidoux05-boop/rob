@@ -977,7 +977,7 @@ void CWorldServer::ExportQSDData(byte* dataorg,int size,int opcode)
     }
 
     //Check Clan Points amount.
-   if(opcode==27)
+   if(opcode == 27)
     {
         STR_COND_027 * data = (STR_COND_027 *)dataorg;
         char buffer[20];

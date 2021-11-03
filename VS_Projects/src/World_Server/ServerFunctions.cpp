@@ -1711,6 +1711,50 @@ bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
     return false;
 }
 
+UINT CWorldServer::GetJobCode ( UINT myclass )
+{
+	switch (myclass)
+	{
+	case 111:
+		return 41;
+		break;
+	case 211:
+		return 42;
+		break;
+	case 311:
+		return 43;
+		break;
+	case 411:
+		return 44;
+		break;
+	case 121:
+		return 61;
+		break;
+	case 122:
+		return 62;
+		break;
+	case 221:
+		return 63;
+		break;
+	case 222:
+		return 64;
+		break;
+	case 321:
+		return 65;
+		break;
+	case 322:
+		return 66;
+		break;
+	case 421:
+		return 67;
+		break;
+	case 422:
+		return 68;
+		break;
+	}
+	return 0;
+}
+
 //add / remove a Fairy
 void CWorldServer::DoFairyStuff(CPlayer* targetclient, int action)
 {

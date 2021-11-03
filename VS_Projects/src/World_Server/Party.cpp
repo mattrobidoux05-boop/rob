@@ -392,6 +392,7 @@ void CWorldServer::UpdatePartyExp (CParty* party)
 			party->Exp -= TempDecrease;
 			//SetExp (m_iCurrExp - (GetAutoDecreaseExp (m_iLevel, GetMemberCount ()) * dwTimeSpace) / c_iAutoExpDecreaseTimeSpace); //PY Formula from client 
 		}
+		party->next_exp_update = clock ();
 	}
 }
 

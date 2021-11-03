@@ -582,8 +582,13 @@ struct CUseData
     UINT craftlevel;    //LMA: for craft.
     UINT material; //core
     UINT craft_difficult; //LMA
-    UINT usecondition[2];
-    UINT useeffect[2];
+    //UINT usecondition[2];		//PY Totally wrong
+    //UINT useeffect[2];
+	UINT required_Stat;			//Using these 4 items instead of the two wrong arrays
+	UINT required_Amount;
+	UINT affected_Stat;
+	UINT affected_Amount;
+	UINT skill_number;
     UINT pricevalue;
     UINT cooldown_type;  //LMA: cooldown type.
     UINT cooldown;  //LMA: cooldown.

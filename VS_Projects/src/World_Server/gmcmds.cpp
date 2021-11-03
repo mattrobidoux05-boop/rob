@@ -644,6 +644,19 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
          SendPM(thisclient, buffer);
          return true;
     }
+	if (strcmp (command, "pexp") == 0)
+	{
+		if ( thisclient->Session->accesslevel < 300 )
+			return true;
+		if (thisclient->Party->party == NULL)
+		{
+			SendPM (thisclient, "You are not currently in a party");
+			return true;
+		}
+		CParty* party = thisclient->Party->party;
+		SendPM (thisclient, "Your current party level is %i", thisclient->Party->party->PartyLevel);
+		SendPM (thisclient, "Your current party exp is %i", thisclient->Party->party->Exp);
+	}
     if(strcmp(command, "convert")==0)
     {
         if(Config.Command_Convert > thisclient->Session->accesslevel)
@@ -716,6 +729,10 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         }
         return true;
     }
+	if (strcmp (command, "pexp") == 0) /* Remove all Skill from a Player - modified by rl2171 */
+	{
+
+	}
     if (strcmp(command, "delskills")==0) /* Remove all Skill from a Player - modified by rl2171 */
     {
         if(Config.Command_DelSkills > thisclient->Session->accesslevel)
@@ -1247,31 +1264,46 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 			tmp = 0;
 		else
 			loc = atoi (tmp);
-		fPoint Coord;
-		for (UINT i = 0; i < GoList.size (); i++)
+		if (loc != 0)		//we have a destination
 		{
-			GoCommand *thisCommand = GoList.at (i);
-			if (thisCommand->Go_id == loc)
+			fPoint Coord;
+			for (UINT i = 0; i < GoList.size (); i++)
 			{
-				if (thisCommand->Isactive == 1 && thisclient->Session->accesslevel >= thisCommand->Access_lvl)
+				GoCommand *thisCommand = GoList.at (i);
+				if (thisCommand == NULL) return true;
+				if (thisCommand->Go_id == loc)
 				{
-					if (thisclient->Stats->Level >= thisCommand->Lvl_min)
+					if (thisCommand->Isactive == 1 && thisclient->Session->accesslevel >= thisCommand->Access_lvl)
 					{
-						SendPM (thisclient, "teleport to map: %i", thisCommand->Mapid);
-						MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, thisCommand->Coord, false);
-						return true;
+						if (thisclient->Stats->Level >= thisCommand->Lvl_min)
+						{
+							SendPM (thisclient, "teleport to map: %i", thisCommand->Mapid);
+							MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, thisCommand->Coord, false);
+							return true;
+						}
+						else
+						{
+							SendPM (thisclient, "teleport to map: %i denied. Level too low", thisCommand->Mapid);
+							return true;
+						}
 					}
 					else
 					{
-						SendPM (thisclient, "teleport to map: %i denied. Level too low", thisCommand->Mapid);
+						SendPM (thisclient, "Sorry! You do not have necessary permission to go to that map");
 						return true;
 					}
 				}
-				else
-				{
-					SendPM (thisclient, "Sorry! You do not have necessary permission to go to that map");
-					return true;
-				}
+			}
+			return true;
+		}
+		else
+		{						// we don't have a destination so send the player a list of possible locations
+			SendPM (thisclient, "Please input a number after the go command, below is a list of places and their appropriate number");
+			for (UINT i = 0; i < GoList.size (); i++)
+			{
+				GoCommand *thisCommand = GoList.at (i);
+				if (thisCommand == NULL) return true;
+				SendPM (thisclient, "%i = %s",thisCommand->Go_id, thisCommand->MapName );
 			}
 		}
 		return true;

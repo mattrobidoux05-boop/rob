@@ -1065,9 +1065,9 @@ void CPlayer::SaveSlot( unsigned int slot)
 //LMA: Gives Clan Points
 void CPlayer::GiveCP(unsigned int points)
 {
-     if(points==0)
+     if(points == 0)
          return;
-     if (Clan->clanid==0)
+     if (Clan->clanid == 0)
      {
         Log(MSG_WARNING,"GiveCP:: User %s does not have a clan",CharInfo->charname);
         return;
@@ -1077,28 +1077,28 @@ void CPlayer::GiveCP(unsigned int points)
      //Asking CharServer to refresh the player's informations.
     char buffer[200];
     sprintf( buffer, "You received %i Clan Points !!", points);
-    BEGINPACKET ( pak, 0x702 );
-    ADDSTRING( pak, buffer );
-    ADDBYTE( pak, 0 );
+    BEGINPACKET		( pak, 0x702 );
+    ADDSTRING		( pak, buffer );
+    ADDBYTE			( pak, 0 );
     client->SendPacket( &pak );
 
     //LMA: We DON'T get the real value here since it's used for CP consumption
     //that would make too many requests...
     //Clan->CP=GServer->getClanPoints(Clan->clanid);
-	if(Clan->CP+points<0)
+	if(Clan->CP + points < 0)
 	{
-        Clan->CP=0;
+        Clan->CP = 0;
 	}
 	else
 	{
-	    Clan->CP+=points;
+	    Clan->CP += points;
 	}
 
-    RESETPACKET( pak, 0x7e0 );
- 	ADDBYTE    ( pak, 0xfe );
+    RESETPACKET	( pak, 0x7e0 );
+ 	ADDBYTE		( pak, 0xfe );
 	ADDDWORD    ( pak, CharInfo->charid);  //charid
 	ADDDWORD    ( pak, points);  //Clan points (to be added)
-	cryptPacket( (char*)&pak, GServer->cct );
+	cryptPacket	( (char*)&pak, GServer->cct );
 	send( GServer->csock, (char*)&pak, pak.Size, 0 );
 
     //Add the last packet needed.

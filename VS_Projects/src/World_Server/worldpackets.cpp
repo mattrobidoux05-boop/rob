@@ -1157,25 +1157,25 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
                 flag = true;
 
                 //LMA: Adding the auto consumme stuff (most of credits to PY :) ).
-                switch (UseList.Index[thisdrop->item.itemnum]->useeffect[0])
+                switch (UseList.Index[thisdrop->item.itemnum]->affected_Stat)
                 {
                        case 16:
                        {
-                            dropowner->Stats->HP += (UseList.Index[thisdrop->item.itemnum]->useeffect[1]);
+                            dropowner->Stats->HP += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
                             if(dropowner->Stats->HP > dropowner->Stats->MaxHP )
                                dropowner->Stats->HP = dropowner->Stats->MaxHP;
                        }
                         break;
                        case 17:
                        {
-                            dropowner->Stats->MP += (UseList.Index[thisdrop->item.itemnum]->useeffect[1]);
+                            dropowner->Stats->MP += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
                             if(dropowner->Stats->MP > dropowner->Stats->MaxMP )
                                dropowner->Stats->MP = dropowner->Stats->MaxMP;
                        }
                         break;
                        case 76:
                        {
-                            dropowner->CharInfo->stamina += (UseList.Index[thisdrop->item.itemnum]->useeffect[1]);
+                            dropowner->CharInfo->stamina += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
                             if(dropowner->CharInfo->stamina > 5000)
                                dropowner->CharInfo->stamina = 5000;
                        }
@@ -1185,7 +1185,7 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
                             if(dropowner->Clan->clanid>0)
                             {
                                 //dropowner->Clan->CP += (UseList.Index[thisdrop->item.itemnum]->useeffect[1]);
-                                UINT points=UseList.Index[thisdrop->item.itemnum]->useeffect[1];
+                                UINT points=UseList.Index[thisdrop->item.itemnum]->affected_Amount;
                                 dropowner->Clan->CP=GServer->getClanPoints(dropowner->Clan->clanid);
                                 dropowner->Clan->CP+=points;
 
@@ -1539,23 +1539,21 @@ bool CWorldServer::pakChangeCart( CPlayer* thisclient, CPacket* P )
 bool CWorldServer::pakStartAttack( CPlayer* thisclient, CPacket* P )
 {
     Log(MSG_HACK, "%s starts attack", thisclient->CharInfo->charname);
-	if(!thisclient->CanAttack( )) return true;
+	//if(!thisclient->CanAttack( )) return true;		///PY This is wrong. An asynchronous thread has no business calling a battle function
 
     //LMA: Do we have fuel?
-    if(thisclient->Status->Stance==DRIVING)
+    if(thisclient->Status->Stance == DRIVING)
     {
-        if(thisclient->items[136].itemnum==0||thisclient->items[139].itemnum==0)
+        if(thisclient->items[136].itemnum == 0 || thisclient->items[139].itemnum == 0)
         {
             Log(MSG_WARNING,"%s wants to attack but without motor %i or weapon %i ?",thisclient->CharInfo->charname,thisclient->items[136].itemnum,thisclient->items[139].itemnum);
             return true;
         }
-
-        if(thisclient->items[136].lifespan==0)
+        if(thisclient->items[136].lifespan == 0)
         {
             //No fuel anymore, can't attack.
             return true;
         }
-
     }
 
     WORD clientid = GETWORD((*P),0x00);
@@ -1566,24 +1564,24 @@ bool CWorldServer::pakStartAttack( CPlayer* thisclient, CPacket* P )
     }
 
     int weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
-    if( weapontype == BOW && thisclient->items[132].count<1 )
+    if( weapontype == BOW && thisclient->items[132].count < 1 )
         return true;
     else
-    if( weapontype == GUN && thisclient->items[133].count<1 )
+    if( weapontype == GUN && thisclient->items[133].count < 1 )
         return true;
     else
-    if( weapontype == LAUNCHER && thisclient->items[134].count<1 )
+    if( weapontype == LAUNCHER && thisclient->items[134].count < 1 )
         return true;
     else
-    if( weapontype == CROSSBOW && thisclient->items[132].count<1 )
+    if( weapontype == CROSSBOW && thisclient->items[132].count < 1 )
         return true;
 
     CMap* map = MapList.Index[thisclient->Position->Map];
     CCharacter* character = map->GetCharInMap( clientid );
-    if(character==NULL) return true;
+    if(character == NULL) return true;
     if(character->IsMonster( ))
     {
-        if(map->allowpvp==0 && character->IsSummon( )) return true;
+        if(map->allowpvp == 0 && character->IsSummon( )) return true;
         if(!character->IsSummon())
             character->AddDamage( (CCharacter*)thisclient, 0 );
     }
@@ -1592,9 +1590,9 @@ bool CWorldServer::pakStartAttack( CPlayer* thisclient, CPacket* P )
 	   // SET MONSTER HEALTH
         //LMA: Little check, for now we "only" have a DWORD for monster's HP so there is a limit
         //broken by some monsters (Turak boss)
-        if(character->Stats->HP>MAXHPMOB)
+        if(character->Stats->HP > MAXHPMOB)
         {
-            character->Stats->HP=(long long) MAXHPMOB;
+            character->Stats->HP = (long long) MAXHPMOB;
         }
 
 	   BEGINPACKET( pak, 0x79f );
@@ -4222,10 +4220,287 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
         return false;
     }
 
-    if( thisclient->items[slot].count<=0 )
+    if( thisclient->items[slot].count <= 0 )
     {
         return true;
     }
+	bool flag = false;
+	UINT ItemNum = thisclient->items[slot].itemnum;
+	CUseData* useitem = new (nothrow) CUseData;			//PY CUseInfo method is dumber than a rock. Rewriting the whole damn function
+	useitem = UseList.Index[ItemNum];
+	if (useitem == NULL)
+	{
+		delete useitem;
+		Log (MSG_WARNING, "Error allocing memory GetUseItemInfo");
+		return false;
+	}
+	// lets check for required conditions
+	UINT myJob = GetJobCode (thisclient->CharInfo->Job);
+	switch (useitem->required_Stat)
+	{
+		case 4:		//	Job
+		{
+			if (myJob != useitem->required_Amount)
+				return false;
+		}
+		break;
+		case 31:	// Level
+		{
+			if (thisclient->Stats->Level < useitem->required_Amount)
+				return false;
+		}
+		break;
+		case 75:	// Stamina
+		{
+			if (thisclient->CharInfo->stamina < useitem->required_Amount)
+				return false;
+		}
+		break;
+	}
+	switch (useitem->type)
+	{
+		case 311:		/// potions
+		case 312:		/// food
+		case 313:		/// magic items (using skills) including some potions, grenades and return scrolls
+		case 320:		/// instant use items
+			
+			if (useitem->affected_Stat != 0)		
+			{											// in normal cases we have a stat and an amount so handle that here
+				if (useitem->affected_Stat == 16)		//HP
+				{
+					thisclient->Stats->HP += useitem->affected_Amount;
+					flag = true;
+				}
+				if (useitem->affected_Stat == 16)		//MP
+				{
+					thisclient->Stats->MP += useitem->affected_Amount;
+					flag = true;
+				}
+				if (useitem->affected_Stat == 37)		//skill points (mana jam)
+				{
+					thisclient->CharInfo->SkillPoints += useitem->affected_Amount;
+					flag = true;
+				}
+				if (useitem->affected_Stat == 76)		//stamina
+				{
+					thisclient->CharInfo->stamina += useitem->affected_Amount;
+					flag = true;
+				}
+				if (useitem->affected_Stat == 92)
+				{
+					thisclient->GiveCP (useitem->affected_Amount);
+					flag = true;
+				}
+				BEGINPACKET		(pak, 0x7a3);
+				ADDWORD			(pak, thisclient->clientid);
+				ADDWORD			(pak, useitem->id);
+				SendToVisible	(&pak, thisclient);
+			}
+			else
+			{											//Whenever the affected stat is zero we run a skill instead
+				thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);
+			}
+
+		break;
+		case 314:		/// Skillbooks
+			{
+				flag = LearnSkill (thisclient, useitem->skill_number);
+			}
+		break;
+		case 315:		/// repair hammer
+			{
+
+			}
+		break;
+		case 316:		///Quest Scroll
+			{
+				flag = true;
+			}
+		break;
+		case 317:		///fuel
+		{
+			thisclient->TakeFuel (useitem->affected_Amount);
+			flag = true;
+		}
+		break;
+		case 318:		///drills
+		{
+			flag = true;
+		}
+		break;
+		case 319:		///separation drills
+		{
+			flag = true;
+		}
+		break;
+		case 321:		///medals
+		{
+			if (useitem->affected_Stat == 95)//Storage Expansion Coupon
+			{
+				if (!thisclient->storageExpanded)
+				{
+					Log (MSG_INFO, "%s used Storage Expansion Coupon!", thisclient->CharInfo->charname);
+					thisclient->storageExpanded = true;
+
+					//7 day, will "resist" to logout
+					thisclient->timerexapnsion = time (NULL) + 604800;
+
+					time_t rawtime;
+					struct tm * timeinfo;
+
+					rawtime = thisclient->timerexapnsion;
+					timeinfo = localtime (&rawtime);
+
+					BEGINPACKET (pak, 0x822);
+					ADDBYTE (pak, 0x01);
+					ADDBYTE (pak, 0x00);
+					ADDWORD (pak, 0x0000);
+					ADDWORD (pak, timeinfo->tm_year + 1900);   //Year
+					ADDBYTE (pak, timeinfo->tm_mon + 1);  //Month
+					ADDBYTE (pak, timeinfo->tm_mday);  //Day
+					ADDBYTE (pak, timeinfo->tm_hour + 1);  //hour
+					ADDBYTE (pak, 0x00);  //minutes?
+					thisclient->client->SendPacket (&pak);
+					flag = true;
+				}
+				else
+				{
+					BEGINPACKET (pak, 0x702);
+					ADDSTRING (pak, "You already used a Storage Expansion Coupon!");
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+					return false;
+				}
+			}
+			if (useitem->affected_Stat == 96)		//Special Shop Coupon, Shop A/B/C, Moldie, snowman, ....
+			{
+				Log (MSG_INFO, "Shop changed to %i", useitem->quality);
+				thisclient->Shop->ShopType = useitem->quality;
+				thisclient->Shop->mil_shop_time = time (NULL) + 60 * (useitem->affected_Amount * 10);     //Effective Time Duration
+				BEGINPACKET (pak, 0x702);
+				ADDSTRING (pak, "[Mileage] Your Shop look has changed.");
+				ADDBYTE (pak, 0);
+				thisclient->client->SendPacket (&pak);
+				flag = true;
+			}
+
+			if (useitem->affected_Stat == 133)		//exp medal
+			{
+				if (thisclient->timerxp == 0)
+				{
+					thisclient->Stats->xprate *= useitem->quality / 100;			// in most cases quality / 100 will result in 2X
+					thisclient->timerxp += useitem->affected_Amount * 10 * 60;
+					thisclient->wait_validation = thisclient->timerxp;
+					BEGINPACKET (pak, 0x702);
+					if(useitem->affected_Amount * 10 * 60 <= 144)
+						ADDSTRING (pak, "The effect will hold until you play for %i minutes.", useitem->affected_Amount * 10 * 60);
+					if (useitem->affected_Amount * 10 * 60 > 144)
+						ADDSTRING (pak, "The effect will hold until you play for %i days.", (useitem->affected_Amount * 10 * 60) / 144);
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+				}
+				else
+				{
+					//LMA: Player already has a medal exp.
+					BEGINPACKET (pak, 0x702);
+					ADDSTRING (pak, "Please wait until your current Exp boost expires.");
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+					return false;
+				}
+				flag = true;
+			}
+			if (useitem->affected_Stat == 134)			//Medal of Fortune or Sigil of Wealth etc.. Set bonusddrop to quality - 1
+			{
+				if (thisclient->timerddrop == 0)
+				{
+					thisclient->bonusddrop = useitem->quality - 1;
+					thisclient->wait_validation_ddrop = useitem->quality - 1; //quality
+					thisclient->timerddrop = time (NULL) + 60 * (useitem->affected_Amount * 10);  //Effective Time Duration
+					thisclient->once_ddrop = false;  //stay at logout
+					flag = true;
+				}
+				else
+				{
+					//LMA: Player already has a medal exp.
+					BEGINPACKET (pak, 0x702);
+					ADDSTRING (pak, "You already have a drop bonus.");
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+					return false;
+				}
+			}
+			if (useitem->affected_Stat == 135)//Medal of Excellence
+			{
+				if (thisclient->timerstatdrop == 0)
+				{
+					thisclient->bonusstatdrop = 1;
+					thisclient->wait_validation_statdrop = useitem->quality;
+					thisclient->timerstatdrop = time (NULL) + 60 * (useitem->affected_Amount * 10);  //Effective time duration
+					thisclient->once_statdrop = false;    //stay at logout
+					flag = true;
+				}
+				else
+				{
+					//LMA: Player already has a medal exp.
+					BEGINPACKET (pak, 0x702);
+					ADDSTRING (pak, "You already have a drop stat bonus.");
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+					return false;
+				}
+			}
+			if (useitem->affected_Stat == 136)		//Medal of Retrieval
+			{
+				if (thisclient->timergraydrop == 0)
+				{
+					thisclient->bonusgraydrop = 0;
+					thisclient->wait_validation_graydrop = useitem->quality;
+					thisclient->timergraydrop = time (NULL) + 60 * (useitem->affected_Amount * 10);  //Effective time duration
+					thisclient->once_graydrop = false;    //stay at logout
+					flag = true;
+				}
+				else
+				{
+					//LMA: Player already has a medal exp.
+					BEGINPACKET (pak, 0x702);
+					ADDSTRING (pak, "You already have a retrieval bonus.");
+					ADDBYTE (pak, 0);
+					thisclient->client->SendPacket (&pak);
+					return false;
+				}
+			}
+			if (useitem->affected_Stat == 138)		//exp nulifier medal
+			{
+				thisclient->timer_no_exp = time (NULL) + 60 * (UseList.Index[useitem->id]->affected_Amount * 10);     //Effective Time Duration
+				BEGINPACKET (pak, 0x702);
+				ADDSTRING (pak, "Null Exp Medal activated.");
+				ADDBYTE (pak, 0);
+				thisclient->client->SendPacket (&pak);
+				flag = true;
+			}
+
+		}
+		break;
+
+	}
+	if (flag == true)
+	{
+		thisclient->items[slot].count -= 1;
+		if (thisclient->items[slot].count <= 0)
+			ClearItem (thisclient->items[slot]);
+		BEGINPACKET (pak, 0x7a3);
+		ADDWORD (pak, thisclient->clientid);
+		ADDWORD (pak, useitem->id);
+		ADDBYTE (pak, slot);
+		thisclient->client->SendPacket (&pak);
+	}
+	delete useitem;
+
+
+	return true;
+	///PY New code ends here. Leaving the rest of it to scavenge code from if something doesn't work correctly
+
 
     CUseInfo* thisuse = GetUseItemInfo( thisclient, slot);
     if(thisuse == NULL)
@@ -4235,7 +4510,7 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
         return true;
     }
 
-    bool flag = false;
+    
     switch(thisuse->usescript)
     {
        case 0: //  cherry berrys
@@ -4248,9 +4523,9 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
         case 1: // Food and mana jam
         {
             //LMA: Skill points (Mana Jam)
-            if(thisuse->usetype==37)
+            if(thisuse->usetype == 37)
             {
-                thisclient->CharInfo->SkillPoints+=thisuse->usevalue;
+                thisclient->CharInfo->SkillPoints += thisuse->usevalue;
                 BEGINPACKET( pak,0x7a3 );
                 ADDWORD    ( pak, thisclient->clientid );
                 ADDWORD    ( pak, thisuse->itemnum );
@@ -4263,12 +4538,12 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
             thisclient->UsedItem->usetype = thisuse->usetype;
             thisclient->UsedItem->userate = 15;
             thisclient->UsedItem->used = 0;
-            thisclient->UsedItem->lastRegTime=0;
+            thisclient->UsedItem->lastRegTime = 0;
 
             //LMA: handling cooldown for food.
-            if(thisuse->cooldown_type>0&&thisuse->cooldown>0)
+            if(thisuse->cooldown_type > 0 && thisuse->cooldown > 0)
             {
-                thisclient->UsedItem->userate=thisuse->usevalue/thisuse->cooldown;
+                thisclient->UsedItem->userate = thisuse->usevalue / thisuse->cooldown;
             }
 
             BEGINPACKET( pak,0x7a3 );
@@ -7460,8 +7735,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
 
             //LMA: Adding some probability there :)
             int luck_time=RandNumber(0,100);
-            Log(MSG_INFO,"Drill succes? %i/%i",luck_time,UseList.Index[thisclient->items[material].itemnum]->useeffect[1]);
-            if(luck_time>UseList.Index[thisclient->items[material].itemnum]->useeffect[1])
+            Log(MSG_INFO,"Drill succes? %i/%i",luck_time,UseList.Index[thisclient->items[material].itemnum]->affected_Amount);
+            if(luck_time>UseList.Index[thisclient->items[material].itemnum]->affected_Amount)
             {
                 //fail
                 thisclient->items[item].socketed = false;
@@ -7569,7 +7844,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             bool failed=false;
             //Let's get a % chance.
             //if it suceeds, separation is still ok but the gem is destroyed.
-            if(RandNumber(0,100)>UseList.Index[thisclient->items[material].itemnum]->useeffect[1])
+            if(RandNumber(0,100)>UseList.Index[thisclient->items[material].itemnum]->affected_Amount)
             {
                 failed=true;
             }
