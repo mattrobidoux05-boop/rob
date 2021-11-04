@@ -1704,6 +1704,15 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 	    Log( MSG_GMACTION, " %s : /hurthim %s" , thisclient->CharInfo->charname, name);
 	    return pakGMHurtHim(thisclient, name);
 	}
+	if (strcmp (command, "hurtme") == 0)
+	{
+		if (Config.Command_HurtHim > thisclient->Session->accesslevel)
+			return true;
+		//if ((tmp = strtok (NULL, " ")) == NULL) return true; char* name = tmp;
+		char* name = thisclient->CharInfo->charname;
+		Log (MSG_GMACTION, " %s : /hurthim %s", thisclient->CharInfo->charname, name);
+		return pakGMHurtHim (thisclient, name);
+	}
     if (strcmp(command, "info")==0)
     {
         if(Config.Command_Info > thisclient->Session->accesslevel)
@@ -5844,16 +5853,16 @@ bool CWorldServer::pakGMFairyto(CPlayer* thisclient, char* name, int mode)
 bool CWorldServer::pakGMHurtHim(CPlayer* thisclient, char* name)
 {
 	CPlayer* otherclient = GetClientByCharName (name);
-	if(otherclient==NULL){
+	if(otherclient == NULL)
+	{
         BEGINPACKET(pak, 0x702);
 		ADDSTRING(pak, "User does not exist or is not online.");
 		ADDBYTE(pak, 0);
 		thisclient->client->SendPacket(&pak);
         return true;
     }
-
-    otherclient->Stats->HP=(long int) 10*otherclient->Stats->MaxHP/100;
-    otherclient->Stats->MP=(long int) 10*otherclient->Stats->MaxMP/100;
+    otherclient->Stats->HP = (long int) 10 * otherclient->Stats->MaxHP / 100;
+    otherclient->Stats->MP = (long int) 10 * otherclient->Stats->MaxMP / 100;
     otherclient->SetStats();
 	return true;
 }

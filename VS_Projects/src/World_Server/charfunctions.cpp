@@ -251,7 +251,9 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
              Battle->skillid = skillid;
              Battle->skilltarget = Target->clientid;
              return;
-         }
+        }
+		break;
+		
         default: return;
     }
     //if (getClient()==NULL)

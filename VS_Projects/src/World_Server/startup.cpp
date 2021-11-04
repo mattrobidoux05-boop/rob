@@ -87,7 +87,7 @@ bool CWorldServer::LoadSTBData( )
         STBStoreData( "3DData\\STB\\LIST_SELL.STB", &STB_SELL );
         //STBStoreData( "3DData\\STB\\LIST_ZONE.STB", &STB_ZONE );
         STBStoreData( "3DData\\STB\\ITEM_DROP.STB", &STB_DROP );
-        //STBStoreData("3DData\\STB\\LIST_UPGRADE.STB", &upgradeData);
+        STBStoreData("3DData\\STB\\LIST_UPGRADE.STB", &upgradeData);
         STBStoreData("3DData\\STB\\LIST_BREAK.STB", &BreakData);    //LMA: for break and chest and blue break.
         STBStoreDataChar("3DData\\STB\\LIST_ZONE.STB", &ZoneData);  //LMA: Getting Zone Data.
         STBStoreData("3DData\\STB\\LIST_CLASS.STB", &ListClass);    //LMA: used to store the class list, actually to check equip requirements.
@@ -837,15 +837,22 @@ bool CWorldServer::LoadSkillData( )
             newskill->success = 100;                //success rate is stored as NULL where it is 100%. eg dual scratch
         }
 
-        newskill->duration = STB_SKILL.rows[i][14];   // Duration
-        newskill->formula = STB_SKILL.rows[i][15];   //skill type magical or weapon
-        newskill->costtype[0] = STB_SKILL.rows[i][16];   //not all costs are in MP
-        newskill->costamount[0] = STB_SKILL.rows[i][17]; //some are in HP or Stamina
-        newskill->mp = STB_SKILL.rows[i][17];
-        newskill->costtype[1] = STB_SKILL.rows[i][18]; // All driveby skills have 2 costs
-        newskill->costamount[1] = STB_SKILL.rows[i][19]; // The second is normally cart gauge
-        newskill->cooldown = STB_SKILL.rows[i][20]/5;   // The time it takes to be able to use the skill again. (LMA: /5...)
-        //newskill->success=STB_SKILL.rows[i][69];    //Dunno what this field is really but it sure isn't success rate <_<
+        newskill->duration		= STB_SKILL.rows[i][14];	// Duration
+        newskill->formula		= STB_SKILL.rows[i][15];	//skill type magical or weapon
+        newskill->costtype[0]	= STB_SKILL.rows[i][16];	//not all costs are in MP
+        newskill->costamount[0] = STB_SKILL.rows[i][17];	//some are in HP or Stamina
+        newskill->mp			= STB_SKILL.rows[i][17];
+        newskill->costtype[1]	= STB_SKILL.rows[i][18];	// All driveby skills have 2 costs
+        newskill->costamount[1] = STB_SKILL.rows[i][19];	// The second is normally cart gauge
+        newskill->cooldown		= STB_SKILL.rows[i][20]/5;  // The time it takes to be able to use the skill again. (LMA: /5...)
+        //newskill->success=STB_SKILL.rows[i][69];			//	Dunno what this field is really but it sure isn't success rate <_<	//PY it's relative speed of the animation. 100 = normal
+
+		// Warp skill
+		newskill->WarpData		= { float (STB_SKILL.rows[i][22] * 10), float (STB_SKILL.rows[i][23] * 10) };
+		newskill->WarpZone		= STB_SKILL.rows[i][21];				//Map id where the skill takes you (see return scrolls)
+		newskill->WarpX			= float (STB_SKILL.rows[i][22] * 10);
+		newskill->WarpY			= float (STB_SKILL.rows[i][23] * 10);
+		//end Warp skill
 
         newskill->weapon[0] = STB_SKILL.rows[i][30];    // Item Type must be equipped (Only 1)
         newskill->weapon[1] = STB_SKILL.rows[i][31];    // Item Type must be equipped

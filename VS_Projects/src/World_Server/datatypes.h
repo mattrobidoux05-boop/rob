@@ -905,6 +905,14 @@ struct CSkills {
     UINT costtype2; // New
     UINT costamount2; // New
     UINT cooldown; // New
+
+	// zone warp data
+	fPoint		WarpData;		// FK: New
+	UINT		WarpZone;		//applies to Return Scrolls
+	float		WarpX;
+	float		WarpY;
+	//end
+
     UINT weapon[5];
     UINT rskill[3];
     UINT lskill[3];

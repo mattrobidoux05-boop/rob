@@ -698,7 +698,7 @@ class CWorldServer : public CServerSocket
         //CSTBData                STB_ZONE;               // Zone data
         CSTBData                STB_PRODUCT;            // Crafting data
         CSTBData                STB_SELL;               // npc sell index
-        //CSTBData                upgradeData;            // Upgrade - refine data (LMA: we use a csv file now).
+        CSTBData                upgradeData;            // Upgrade - refine data 
         CSTBData                BreakData;              // Break - Used for Break list, chests and blue crafts.
         CSTBDataChar            ZoneData;               // LMA: zone Data.
         CSTBData                ListClass;              // LMA: used to store the class list, actually to check equip requirements.

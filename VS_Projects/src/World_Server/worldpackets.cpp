@@ -4279,6 +4279,11 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 				if (useitem->affected_Stat == 37)		//skill points (mana jam)
 				{
 					thisclient->CharInfo->SkillPoints += useitem->affected_Amount;
+					BEGINPACKET (pak, 0x720);
+					ADDWORD (pak, 37);
+					ADDWORD (pak, useitem->affected_Amount);
+					ADDWORD (pak, 0);
+					thisclient->client->SendPacket (&pak);
 					flag = true;
 				}
 				if (useitem->affected_Stat == 76)		//stamina
@@ -4298,7 +4303,15 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 			}
 			else
 			{											//Whenever the affected stat is zero we run a skill instead
-				thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);
+				CSkills* thisskill = GetSkillByID (useitem->skill_number);
+				if (thisskill->type == 18)											///teleport (return scrolls). regular skill handler is too primitive to handle warp skills. Meh!!
+				{
+					fPoint thispoint = thisskill->WarpData;
+					GServer->TeleportTo (thisclient, thisskill->WarpZone, thispoint);
+					flag = true;
+				}
+				else
+					thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);			//Totally not sure about this but at least it should be fine for return scrolls now
 			}
 
 		break;
@@ -4479,9 +4492,12 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 				thisclient->client->SendPacket (&pak);
 				flag = true;
 			}
-
 		}
 		break;
+		case 322: 
+		{
+		
+		}
 
 	}
 	if (flag == true)
@@ -4494,8 +4510,9 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 		ADDWORD (pak, useitem->id);
 		ADDBYTE (pak, slot);
 		thisclient->client->SendPacket (&pak);
+		thisclient->UpdateInventory (slot);
 	}
-	delete useitem;
+	//delete useitem;
 
 
 	return true;
