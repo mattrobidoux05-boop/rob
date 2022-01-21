@@ -633,8 +633,8 @@ struct CNPCData {
   	UINT tab3;
   	UINT specialtab;
     float atkdistance;
-    UINT aggresive;
-    UINT helpless;  //LMA: doesn't fight back when attacked.
+    //UINT aggresive;												//PY removed these two because they are stupid
+    //UINT helpless;  //LMA: doesn't fight back when attacked.
     UINT shp;
     UINT dialogid;
     UINT eventid;

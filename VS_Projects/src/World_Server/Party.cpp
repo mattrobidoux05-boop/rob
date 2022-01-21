@@ -368,9 +368,12 @@ bool CWorldServer::pakPartyOption( CPlayer* thisclient, CPacket* P )
 unsigned int CWorldServer::GetMaxPartyExp( unsigned int partylevel )
 {
 #ifdef USE_137_PARTY_EXP
-	return ((partylevel + 7) * (partylevel + 10) * 5) + 200;
+	//return ((partylevel + 7) * (partylevel + 10) * 5) + 200;			///137 method
+	unsigned int exp = ((288 * (partylevel - 1)) + 256 + ((((partylevel - 2) * (partylevel - 1)) / 2) * 32));	///CrazyCabling method. included within 137 tags because if these tags are set false then auto decrease fails
+	Log (MSG_INFO, "Party exp %u for party level %u", exp, partylevel);
+	return exp;
 #else
-	unsigned int exp = 540;
+	unsigned int exp = 540;							///old method
     exp += 100 * partylevel + ( partylevel-2*10 );
     return exp;
 #endif

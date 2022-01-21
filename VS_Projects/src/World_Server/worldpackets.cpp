@@ -4494,10 +4494,7 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 			}
 		}
 		break;
-		case 322: 
-		{
-		
-		}
+		/// type 322 doesn't come through here. It just gets disassembled
 
 	}
 	if (flag == true)
@@ -8077,10 +8074,10 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
         case 1:
         {
             //NPC repair (NPC client ID).
-            BYTE npc_id=GETWORD((*P),0);
+            BYTE npc_id = GETWORD((*P),0);
             //let's check the NPC is amongst the good ones...
-            CNPC* testnpc=GServer->GetNPCByID(npc_id, thisclient->Position->Map);
-            if (testnpc==NULL)
+            CNPC* testnpc = GServer->GetNPCByID(npc_id, thisclient->Position->Map);
+            if (testnpc == NULL)
             {
                 Log(MSG_HACK,"%s tried to repair with an unknown NPC! NPC id %i",thisclient->CharInfo->charname,npc_id);
                 return true;

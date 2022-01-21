@@ -168,14 +168,14 @@ QUESTREWDC(008){
         //Log(MSG_INFO, "Spawn mob[%i] @ map %i (%f,%f)", data->iMonsterSN, mapId,pos.x, pos.y);
         CMonster* mon = map->AddMonster( data->iMonsterSN, pos, 0, NULL, NULL, 0 , true );
         // ghost rackies = non aggresive, same for Xmas trees.
-        if((data->iMonsterSN > 750 && data->iMonsterSN < 755) || (data->iMonsterSN >= 1474 && data->iMonsterSN <= 1489))
-        {
-            mon->thisnpc->aggresive = 0;
-        }
-        else
-        {
-            mon->thisnpc->aggresive = 999; // Force the mob to be agressive.
-        }
+        //if((data->iMonsterSN > 750 && data->iMonsterSN < 755) || (data->iMonsterSN >= 1474 && data->iMonsterSN <= 1489))
+        //{
+        //    mon->thisnpc->aggresive = 0;
+        //}
+        //else
+        //{
+        //    mon->thisnpc->aggresive = 999; // Force the mob to be agressive.
+        //}
 
         mon->lastSighCheck = 0; // Force sight check instantly.
 

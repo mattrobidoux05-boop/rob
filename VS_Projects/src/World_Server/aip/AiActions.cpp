@@ -556,7 +556,8 @@ AIACT(012)
     //entity->Battle->target=entity->nearChar->clientid;
     CMonster* monster = reinterpret_cast<CMonster*>(entity);
 
-    /*LMA: ospRose test, agressiveness */
+    //PY This is bullshit. AIP exist to control the behaviour of the monster. If AIP says it attacks then it damn well attacks
+	/*LMA: ospRose test, agressiveness 
     if(monster->thisnpc->aggresive == 0)
             return AI_FAILURE; //monster has no agression value so cannot attack a player
         int aggro = GServer->RandNumber(1,20);
@@ -564,17 +565,15 @@ AIACT(012)
             return AI_FAILURE; // failed aggressiveness check
     /*LMA: ospRose test, agressiveness END */
 
-    monster->thisnpc->stance=1;
+    monster->thisnpc->stance = 1;
     monster->SetStats();
     monster->StartAction( (CCharacter*) entity->nearChar, NORMAL_ATTACK, 0 );
     LogDebug( "AIACT(012)%i",entity->nearChar->clientid);
 
-	if(entity->Position->Map==8)
+	if(entity->Position->Map == 8)
 	{
 	    Log(MSG_INFO,"AIACT(012) Start Attack");
 	}
-
-
 	return AI_SUCCESS;
 }
 
@@ -587,15 +586,6 @@ AIACT(013)
     if(entity->findChar == NULL)return AI_FAILURE;
     //entity->Battle->target=entity->findChar->clientid;
     CMonster* monster = reinterpret_cast<CMonster*>(entity);
-
-    /*LMA: ospRose test, agressiveness */
-    if(monster->thisnpc->aggresive == 0)
-            return AI_FAILURE; //monster has no agression value so cannot attack a player
-        int aggro = GServer->RandNumber(1,20);
-        if(aggro > monster->thisnpc->aggresive)
-            return AI_FAILURE; // failed aggressiveness check
-    /*LMA: ospRose test, agressiveness END */
-
     monster->thisnpc->stance = 1;
     monster->SetStats();
     monster->Battle->target = entity->findChar->clientid;
@@ -968,18 +958,17 @@ AIACT(023)
 
     //LMA: we let him die later, it seems we never come back from DoAI in this case...
     CMonster* thisMonster = reinterpret_cast<CMonster*>(entity);
-    LogDebug( "AIACT(023) Suicide for monster %u, %i",thisMonster->montype,entity->clientid);
+    LogDebug( "AIACT(023) Suicide for monster %u, %i", thisMonster->montype, entity->clientid);
     entity->Stats->HP = -1;
     BEGINPACKET( pak, 0x799 );
     ADDWORD    ( pak, entity->clientid );
     ADDWORD    ( pak, entity->clientid );
-    ADDDWORD   ( pak, thisMonster->thisnpc->hp*thisMonster->thisnpc->level );
+    ADDDWORD   ( pak, thisMonster->thisnpc->hp * thisMonster->thisnpc->level );
     ADDDWORD   ( pak, 16 );
     GServer->SendToVisible( &pak, entity );
-    //thisMonster->DoAi(thisMonster->thisnpc->AI, 5);
 
     //LMA: suicide is sad.
-    thisMonster->suicide=true;
+    thisMonster->suicide = true;
 
 
 	return AI_SUCCESS;

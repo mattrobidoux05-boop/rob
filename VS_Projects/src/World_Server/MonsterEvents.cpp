@@ -90,32 +90,32 @@ bool CMonster::OnAlmostDie( )
 }
 
 // called when a enemy is on sight
-bool CMonster::OnEnemyOnSight( CPlayer* Enemy )
-{
-    clock_t etime = clock() - lastSighCheck;
-    if(etime<5000) return true;
-    if(!IsOnBattle( ))
-    {
-        if(thisnpc->aggresive>1)
-        {
-            UINT aggro = GServer->RandNumber(2,15);
-            if(thisnpc->aggresive>=aggro && !IsGhostSeed( ))
-            {
-                //osprose.
-                /*
-                Enemy->ClearObject( this->clientid );
-				SpawnMonster(Enemy, this );
-				*/
-                StartAction( (CCharacter*) Enemy, NORMAL_ATTACK, 0 );
-            }
-            else
-            if(IsGhostSeed( ) || thisnpc->aggresive>5)
-                MoveTo( Enemy->Position->current, true );
-        }
-        lastSighCheck = clock();
-    }
-    return true;
-}
+//bool CMonster::OnEnemyOnSight( CPlayer* Enemy )					///PY This function is NEVER called. Mainly because it's BULLSHIT. AIP all the way baby!!!
+//{
+//    clock_t etime = clock() - lastSighCheck;
+//    if(etime<5000) return true;
+//    if(!IsOnBattle( ))
+//    {
+//        if(thisnpc->aggresive>1)
+//        {
+//            UINT aggro = GServer->RandNumber(2,15);
+//            if(thisnpc->aggresive>=aggro && !IsGhostSeed( ))
+//            {
+//                //osprose.
+//                /*
+//                Enemy->ClearObject( this->clientid );
+//				SpawnMonster(Enemy, this );
+//				*/
+//                StartAction( (CCharacter*) Enemy, NORMAL_ATTACK, 0 );
+//            }
+//            else
+//            if(IsGhostSeed( ) || thisnpc->aggresive>5)
+//                MoveTo( Enemy->Position->current, true );
+//        }
+//        lastSighCheck = clock();
+//    }
+//    return true;
+//}
 
 // called when enemy die
 bool CMonster::OnEnemyDie( CCharacter* Enemy )

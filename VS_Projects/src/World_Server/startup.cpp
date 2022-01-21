@@ -213,8 +213,8 @@ bool CWorldServer::LoadIfoObjects( )
     newnpc->tab3 =0;
     newnpc->specialtab =0;
     newnpc->atkdistance =0;
-    newnpc->aggresive =0;
-    newnpc->helpless=0;
+    //newnpc->aggresive =0;				/// No... just no
+    //newnpc->helpless=0;
     newnpc->shp =0;
     newnpc->dialogid = 0;
     newnpc->eventid = 0;
@@ -660,8 +660,8 @@ bool CWorldServer::LoadNPCData( )
         newnpc->specialtab = STB_NPC.rows[i][24];
 
         newnpc->atkdistance = STB_NPC.rows[i][26]/100;
-        newnpc->aggresive = STB_NPC.rows[i][27];
-        newnpc->helpless=0;
+        //newnpc->aggresive = STB_NPC.rows[i][27];				///No it isn't. column 27 is character type
+        //newnpc->helpless=0;
         newnpc->shp = STB_NPC.rows[i][42];
         newnpc->dialogid = 0;   //handled in list_npc now
         newnpc->eventid = 0;   //handled in list_npc now
@@ -674,7 +674,7 @@ bool CWorldServer::LoadNPCData( )
         newnpc->die_quest=STB_NPC.rows[i][41];
 
         //Adding the quest to the list.
-        if(newnpc->die_quest!=0&&(MapStackQuest.find(newnpc->die_quest)!=MapStackQuest.end()))
+        if(newnpc->die_quest != 0 && (MapStackQuest.find(newnpc->die_quest) != MapStackQuest.end()))
         {
             MapStackQuest.insert ( pair<dword,int>(newnpc->die_quest,1) );
         }
@@ -687,22 +687,22 @@ bool CWorldServer::LoadNPCData( )
         //LMA: Various skills for monsters (won't be used anymore, will be done by AIP, for now left for compatibility).
         for(int m=0;m<4;m++)
         {
-          newnpc->askills[m]=0;
-          newnpc->bskills[m]=0;
-          newnpc->dskills[m]=0;
+          newnpc->askills[m] = 0;
+          newnpc->bskills[m] = 0;
+          newnpc->dskills[m] = 0;
         }
 
-        newnpc->lastskill=0;
-        newnpc->sigskill=0;
-        newnpc->delayskill=0;
+        newnpc->lastskill = 0;
+        newnpc->sigskill = 0;
+        newnpc->delayskill = 0;
 
-        NPCData[newnpc->id]=newnpc;
+        NPCData[newnpc->id] = newnpc;
 
         //LMA: Mass Exporter.
-        if (Config.massexport==1)
+        /*if (Config.massexport == 1)
         {
             NPC_AIP[newnpc->AI].push_back(newnpc->id);
-        }
+        }*/
 
     }
 
@@ -722,45 +722,41 @@ bool CWorldServer::LoadNPCData( )
 //LMA: We give a NPC his timer.
 bool CWorldServer::TimerForNPC( )
 {
-
     for (int k=0;k<maxNPC;k++)
     {
-        if (NPCData[k]->AI==0)
+        if (NPCData[k]->AI == 0)
         {
             continue;
         }
-
-        NPCData[k]->AiTimer=GetTimerFromAIP(NPCData[k]->AI,false);
+        NPCData[k]->AiTimer = GetTimerFromAIP(NPCData[k]->AI, false);
     }
-
-
     return true;
 }
 
 //old version (sql).
-bool CWorldServer::LoadSkillDataOld( )
-{
-    //test stuff.
-
-    return true;
-}
+//bool CWorldServer::LoadSkillDataOld( )															//No function calls so commented
+//{
+//    //test stuff.
+//
+//    return true;
+//}
 
 //LMA: Stuff... Used for tests :)
-bool CWorldServer::LMACheckStuff()
-{
-    //test test :)
+//bool CWorldServer::LMACheckStuff()																//No function calls so commented
+//{
+//    //test test :)
+//
+//    return true;
+//}
 
-    return true;
-}
 
-
-//LMA: We compare STB and SQL "skills" to check differences (for debug purpose only!!!).
-bool CWorldServer::LMACheckSkills()
-{
-    //test.
-
-    return true;
-}
+//LMA: We compare STB and SQL "skills" to check differences (for debug purpose only!!!).			//No function calls so commented
+//bool CWorldServer::LMACheckSkills()
+//{
+//    //test.
+//
+//    return true;
+//}
 
 //loading status.
 bool CWorldServer::LoadStatusData( )

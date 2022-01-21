@@ -89,8 +89,24 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
         return;
     }
 
+	//PY: Code from 137 for comparisson and later upgrade
+	WORD distance = 0;
+	CSkills* skill = NULL;
+	UINT action137 = 1;
+	if (skillid != 0) {
+		skill = GServer->GetSkillByID (skillid);
+
+		// Valid skill ?
+		if (skill == NULL || skill->id == 0) return;
+
+		// test if Character meet up to the requirements. Cancel skill usage if needed
+		//if (!skill->checkUsagePrereqs (this)) return;		//We do not yet have this function here
+
+		action137 = skill->skilltype;
+	}
+
     //LMA: don't attack a dead or an offline player... It's stupid...
-    if(Target!=NULL)
+    if(Target != NULL)
     {
         if(Target->IsPlayer())
         {
@@ -106,13 +122,17 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
         if(Target->IsDead())
         {
             //but we can if it's a friendly (restore...).
-            if(action!=SKILL_BUFF)
+            if(action != SKILL_BUFF)
             {
                 ClearBattle(Battle);
                 return;
             }
 
         }
+		if (Target == this)
+			distance = 0;								// don't bother calculating distance if we are self targeted
+		else
+			distance = (int)GServer->distance (this->Position->current, Target->Position->current);
 
     }
 
@@ -144,7 +164,7 @@ void CCharacter::StartAction( CCharacter* Target, BYTE action, UINT skillid, boo
         	ADDWORD    ( pak, clientid );
         	ADDWORD    ( pak, Target->clientid );
         	ADDWORD    ( pak, skillid );
-        	ADDWORD    ( pak, 50000 );
+        	ADDWORD    ( pak, distance );
             ADDFLOAT   ( pak, Target->Position->current.x*100 );
             ADDFLOAT   ( pak, Target->Position->current.y*100 );
             ADDFLOAT   ( pak, Position->aoedestiny.x*100 );

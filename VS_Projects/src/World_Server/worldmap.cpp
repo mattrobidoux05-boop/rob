@@ -109,22 +109,22 @@ CMonster* CMap::AddMonster( UINT montype, fPoint position, UINT owner, CMDrops* 
     }
 
     CMonster* monster = new (nothrow) CMonster( position, montype, this->id, owner, spawnid  );
-    if(monster==NULL)
+    if(monster == NULL)
     {
         Log( MSG_WARNING, "Add Monster %u:: Error allocing memory",montype);
         return NULL;
     }
     monster->thisnpc = thisnpc;
-    monster->life_time=0;
+    monster->life_time = 0;
     monster->SetStats( );
     monster->Stats->HP = monster->Stats->MaxHP;
     monster->Stats->MP = monster->Stats->MaxMP;
-    monster->is_tactical=is_tactic;
-    monster->suicide=false;
+    monster->is_tactical = is_tactic;
+    monster->suicide = false;
 
     //LMA: test for quest hack (stackable).
     #ifdef QHACK
-    monster->die_quest=thisnpc->die_quest;
+    monster->die_quest = thisnpc->die_quest;
     #endif
     //LMA END
 
@@ -133,23 +133,23 @@ CMonster* CMap::AddMonster( UINT montype, fPoint position, UINT owner, CMDrops* 
         monster->AIVar[i] = 0;
     }
 
-    //LMA: no agressivity in Santa's planetoid ;)
-    if(monster->Position->Map==38)
-    {
-        monster->thisnpc->aggresive=0;
-        monster->thisnpc->helpless=1;
-        //Log( MSG_WARNING, "Add Monster %u:: to Santa's planetoid",montype); // PY code added to read out monsters spawning on Santa's planetoid
-    }
+    //LMA: no agressivity in Santa's planetoid ;)			///PY NO! NO! fucking NO!!!. Aggression is controlled by AIP
+    //if(monster->Position->Map == 38)
+    //{
+    //    monster->thisnpc->aggresive=0;
+    //    monster->thisnpc->helpless=1;
+    //    //Log( MSG_WARNING, "Add Monster %u:: to Santa's planetoid",montype); // PY code added to read out monsters spawning on Santa's planetoid
+    //}
 
     //LMA: Little check, for now we "only" have a DWORD for monster's HP so there is a limit
     //broken by some monsters (Turak boss)
-    if(monster->Stats->HP>MAXHPMOB)
+    if(monster->Stats->HP > MAXHPMOB)
     {
-        monster->Stats->HP=(long long) MAXHPMOB;
+        monster->Stats->HP = (long long) MAXHPMOB;
     }
 
     monster->Status->spawnid = spawnid; //this way we can easily find which spawn a mob belongs to
-    if(GetDropData && owner==0)
+    if(GetDropData && owner == 0)
     {
         monster->MonsterDrop->mobdrop = GServer->GetDropData( monster->thisnpc->dropid );
         monster->MonsterDrop->mapdrop = GServer->GetDropData( id );
@@ -162,13 +162,13 @@ CMonster* CMap::AddMonster( UINT montype, fPoint position, UINT owner, CMDrops* 
     MonsterList.push_back( monster );
 
     //LMA: daynight
-    monster->daynight=0;
-    monster->sp_aip=0;
+    monster->daynight = 0;
+    monster->sp_aip = 0;
 
     //LMA: team:
-    monster->team=0;
+    monster->team = 0;
 
-    if(monster->IsSummon()&&owner!=0)
+    if(monster->IsSummon() && owner != 0)
     {
         //Trying to get the owner.
         CPlayer* tempplayer=GServer->GetClientByID(owner,monster->Position->Map);

@@ -452,7 +452,7 @@ PVOID MapProcess( PVOID TS )
                         if(monster->IsDead( ))
                         {
                             //LMA: we do it only if the monster didn't commit suicide, for Chief Turak for now...
-                            if(monster->montype!=1830)
+                            if(monster->montype != 1830)
                             {
                                 LogDebugPriority(3);
                                 LogDebug("DoAIP mainprocess monster %u is dead %i",monster->montype,monster->thisnpc->AI);
@@ -627,13 +627,12 @@ PVOID MapProcess( PVOID TS )
                     {
                         //Log(MSG_INFO,"Enemy died. (mainprocess isdead) Enemy->target = %i",monster->Battle->target);  //print out the eney's target
                         //LMA: we do it only if the monster didn't commit suicide, for Chief Turak for now...
-                        if(monster->montype!=1830)
+                        if(monster->montype != 1830)
                         {
                             LogDebugPriority(3);
                             LogDebug("DoAIP mainprocess monster %u is dead %i",monster->montype,monster->thisnpc->AI);
                             LogDebugPriority(4);
                             monster->DoAi(monster->thisnpc->AI, 5);
-
                         }
                         else
                         {
@@ -650,14 +649,11 @@ PVOID MapProcess( PVOID TS )
                                 LogDebugPriority(4);
                                 monster->DoAi(monster->thisnpc->AI, 5);
                             }
-
                         }
-                        monster->OnDie( );
+                        monster->OnDie( );				// this just gives XP and quest rewards
 						map->DeleteMonster (monster, true, j);
                     }
-
                 }
-
             }
 
             if(only_npc&&!only_summon)
@@ -671,7 +667,7 @@ PVOID MapProcess( PVOID TS )
                 CNPC* npc = map->NPCList.at(j);
 
                 //LMA: We don't worry about IFO Objects...
-                if(npc->npctype>10000)
+                if(npc->npctype > 10000)
                 {
                     continue;
                 }
@@ -680,96 +676,96 @@ PVOID MapProcess( PVOID TS )
                 {
                     //check every minute. Conditions seem to be based on 6 minute segments
                     //LMA: untrue for some NPCs, special case for UW...
-                    bool is_time_ok=false;
+                    bool is_time_ok = false;
 
                     int delay=60000;    //each AIP 60 seconds.
                     //LMA: AIP Timer.
-                    delay=npc->thisnpc->AiTimer;
+                    delay = npc->thisnpc->AiTimer;
 
-                    if(npc->thisnpc->AiTimer==0)
+                    if(npc->thisnpc->AiTimer == 0)
                     {
-                        npc->thisnpc->AiTimer=60000;
+                        npc->thisnpc->AiTimer = 60000;
                         Log(MSG_WARNING,"NPC %i hadn't timer, file AI=%i",npc->npctype,npc->thisnpc->AI);
                     }
 
                     //Leum, for Union War (no need to do his stuff always).
-                    if(npc->npctype==1113&&GServer->ObjVar[1113][1]>0)
+                    if(npc->npctype == 1113 && GServer->ObjVar[1113][1] > 0)
                     {
                         //LogDebug("Doing an update for Leum each 10 seconds since UW is on");
-                        delay=10000;
+                        delay = 10000;
                     }
 
                     //Walls for map 66 (no need to do his stuff always)
-                    if(npc->npctype>=1024&&npc->npctype<=1027&&GServer->ObjVar[1249][2]>0&&GServer->ObjVar[1249][2]<=90)
+                    if(npc->npctype >= 1024 && npc->npctype <= 1027 && GServer->ObjVar[1249][2] > 0 && GServer->ObjVar[1249][2] <= 90)
                     {
                         //LogDebug("Doing an update for Wall %i each second quest from Hope is on",npc->npctype);
-                        delay=1000;
+                        delay = 1000;
                     }
 
                     //Hope map 66 (no need to do his stuff always)
-                    if(npc->npctype==1249&&GServer->ObjVar[1249][2]>0&&GServer->ObjVar[1249][2]<=90)
+                    if(npc->npctype == 1249 && GServer->ObjVar[1249][2] > 0 && GServer->ObjVar[1249][2] <= 90)
                     {
                         //LogDebug("Doing an update for Hope each 10 seconds quest from Hope is on",npc->npctype);
-                        delay=10000;
+                        delay = 10000;
                     }
 
                     //Williams
-                    if(npc->npctype==1075)
+                    if(npc->npctype == 1075)
                     {
                         //Each 5 minutes
-                        delay=300000;
+                        delay = 300000;
                     }
 
                     //LMA END
 
-                     //if(60000<(UINT)GServer->round((clock( ) - npc->lastAiUpdate)))
-                     //if(is_time_ok)
-                     if(delay<(UINT)GServer->round((clock( ) - npc->lastAiUpdate)))
-                     {
-                         //Log(MSG_INFO,"Doing AIP for NPC %i",npc->npctype);
+                    //if(60000<(UINT)GServer->round((clock( ) - npc->lastAiUpdate)))
+                    //if(is_time_ok)
+                    if(delay < (UINT)GServer->round((clock( ) - npc->lastAiUpdate)))
+                    {
+                        //Log(MSG_INFO,"Doing AIP for NPC %i",npc->npctype);
 
-                         //LMA: Debug Log
-                         /*LogDebugPriority(3);
-                         LogDebug("We do AIP for NPC %i",npc->npctype);
-                         LogDebugPriority(4);*/
+                        //LMA: Debug Log
+                        /*LogDebugPriority(3);
+                        LogDebug("We do AIP for NPC %i",npc->npctype);
+                        LogDebugPriority(4);*/
 
-                         CNPCData* thisnpc = GServer->GetNPCDataByID( npc->npctype );
-                         if(thisnpc == NULL)
-                         {
-                             Log( MSG_WARNING, "Invalid montype %i", npc->npctype );
-                             continue;
-                         }
+                        CNPCData* thisnpc = GServer->GetNPCDataByID( npc->npctype );
+                        if(thisnpc == NULL)
+                        {
+                            Log( MSG_WARNING, "Invalid montype %i", npc->npctype );
+                            continue;
+                        }
 
-                         //LMA: before this temp monster was created and deleted every time, now we only do it once...
-                         //new code, we overwrite the temp monster each time rather than creating / deleting him each time.
+                        //LMA: before this temp monster was created and deleted every time, now we only do it once...
+                        //new code, we overwrite the temp monster each time rather than creating / deleting him each time.
                         NPCmonster->Position->source = npc->pos;
                         NPCmonster->Position->current = npc->pos;
                         NPCmonster->Position->destiny = npc->pos;
-                         NPCmonster->montype=npc->npctype;
-                         NPCmonster->Position->Map=map->id;
-                         NPCmonster->Position->lastMoveTime = clock( );
-                         NPCmonster->SpawnTime = clock( );
-                         NPCmonster->lastSighCheck = clock( );
-                         NPCmonster->lastLifeUpdate = time(NULL);
+                        NPCmonster->montype=npc->npctype;
+                        NPCmonster->Position->Map = map->id;
+                        NPCmonster->Position->lastMoveTime = clock( );
+                        NPCmonster->SpawnTime = clock( );
+                        NPCmonster->lastSighCheck = clock( );
+                        NPCmonster->lastLifeUpdate = time(NULL);
 
-                         //old code:
-                         //CMonster* NPCmonster = new (nothrow) CMonster( npc->pos, npc->npctype, map->id, 0, 0  );
-                         NPCmonster->aip_npctype=npc->npctype;
-                         NPCmonster->aip_clientid=npc->clientid;
-                         NPCmonster->thisnpc = thisnpc;
+                        //old code:
+                        //CMonster* NPCmonster = new (nothrow) CMonster( npc->pos, npc->npctype, map->id, 0, 0  );
+                        NPCmonster->aip_npctype = npc->npctype;
+                        NPCmonster->aip_clientid = npc->clientid;
+                        NPCmonster->thisnpc = thisnpc;
 
-                         int lma_previous_eventID=npc->thisnpc->eventid;
-                         //Log(MSG_INFO,"XCIDAIBEGIN NPC %i map %i cid %i",npc->npctype,map->id,npc->clientid);
+                        int lma_previous_eventID = npc->thisnpc->eventid;
+                        //Log(MSG_INFO,"XCIDAIBEGIN NPC %i map %i cid %i",npc->npctype,map->id,npc->clientid);
 
-                         NPCmonster->DoAi(NPCmonster->thisnpc->AI, 1);
-                         //Log(MSG_INFO,"XCIDAIEND NPC %i map %i cid %i",npc->npctype,map->id,npc->clientid);
+                        NPCmonster->DoAi(NPCmonster->thisnpc->AI, 1);
+                        //Log(MSG_INFO,"XCIDAIEND NPC %i map %i cid %i",npc->npctype,map->id,npc->clientid);
 
                         //Williams (temple of Oblivion)
-                        if(npc->npctype==1075)
+                        if(npc->npctype == 1075)
                         {
                             //each 5 minutes
                             //saving values for him
-                            if(GServer->LastTempleAccess[0]!=GServer->ObjVar[npc->npctype][0]||GServer->LastTempleAccess[1]!=GServer->ObjVar[npc->npctype][1])
+                            if(GServer->LastTempleAccess[0] != GServer->ObjVar[npc->npctype][0] || GServer->LastTempleAccess[1] != GServer->ObjVar[npc->npctype][1])
                             {
                                 GServer->DB->QExecute("UPDATE list_npcs SET eventid=%i, extra_param=%i WHERE type=1075",GServer->ObjVar[1075][0],GServer->ObjVar[1075][1]);
                                 /*Log(MSG_WARNING,"Doing an update for Williams each 5 minutes, values changed (%i->%i, %i->%i)",
@@ -781,13 +777,13 @@ PVOID MapProcess( PVOID TS )
                                 Log(MSG_WARNING,"Doing an update for Williams each 5 minutes.");
                             }*/
 
-                            GServer->LastTempleAccess[0]=GServer->ObjVar[npc->npctype][0];
-                            GServer->LastTempleAccess[1]=GServer->ObjVar[npc->npctype][1];
+                            GServer->LastTempleAccess[0] = GServer->ObjVar[npc->npctype][0];
+                            GServer->LastTempleAccess[1] = GServer->ObjVar[npc->npctype][1];
                         }
 
-                         //LMA: check if eventID changed, if we do it in AIP conditions / actions, it just fails...
-                         if (lma_previous_eventID!=NPCmonster->thisnpc->eventid)
-                         {
+                        //LMA: check if eventID changed, if we do it in AIP conditions / actions, it just fails...
+                        if (lma_previous_eventID != NPCmonster->thisnpc->eventid)
+                        {
                             //Log(MSG_WARNING,"(1)Event ID not the same NPC %i from %i to %i in map %i, npc->thisnpc->eventid=%i !",npc->npctype,lma_previous_eventID,NPCmonster->thisnpc->eventid,map->id,npc->thisnpc->eventid);
                             LogDebugPriority(3);
                             LogDebug("(1)Event ID not the same NPC %i from %i to %i in map %i, npc->thisnpc->eventid=%i !",npc->npctype,lma_previous_eventID,NPCmonster->thisnpc->eventid,map->id,npc->thisnpc->eventid);
@@ -799,14 +795,14 @@ PVOID MapProcess( PVOID TS )
                             ADDWORD    ( pak, npc->clientid );
                             ADDWORD    ( pak, npc->thisnpc->eventid );
                             GServer->SendToAllInMap(&pak,map->id);
-                         }
+                        }
 
                         //LMA: We don't clear anymore, too much hassle :(
                         //We declare the temporary monster just once...
                         /*GServer->ClearClientID(NPCmonster->clientid);
                          delete NPCmonster;*/
                          npc->lastAiUpdate = clock();
-                     }
+                    }
 
                 }
 

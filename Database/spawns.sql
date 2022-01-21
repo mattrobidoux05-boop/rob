@@ -1,24 +1,15 @@
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
--- Server version:               10.4.21-MariaDB - mariadb.org binary distribution
--- Server OS:                    Win64
--- HeidiSQL Version:             11.3.0.6347
+-- Server version:               10.1.16-MariaDB - mariadb.org binary distribution
+-- Server OS:                    Win32
+-- HeidiSQL Version:             10.1.0.5464
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
-
--- Dumping database structure for roseza
-/*CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-/*USE `roseza`;*/
-
 
 -- Dumping structure for table roseza.spawns
 CREATE TABLE IF NOT EXISTS `spawns` (
@@ -53,7 +44,6 @@ CREATE TABLE IF NOT EXISTS `spawns` (
 
 -- Dumping data for table roseza.spawns: 12,220 rows
 DELETE FROM `spawns`;
-
 /*!40000 ALTER TABLE `spawns` DISABLE KEYS */;
 INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(1, 'Shady jungle', 62, 44, 1, 5, 200, 63, 49, 5118.85, 4677.17, 0, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1, 545, 1),
@@ -6851,8 +6841,7 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(6793, 'JG07', 0, 10, 15, 50, 100, 10, 46, 4985.24, 5004.48, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
 	(6794, 'JG07', 0, 10, 15, 50, 100, 33, 19, 5043.73, 4911.48, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
 	(6795, 'JG07', 0, 10, 15, 50, 100, 44, 56, 5070.64, 4817.85, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
-	(6796, 'JG07', 0, 10, 15, 50, 100, 33, 62, 5044.07, 4643.27, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0);
-INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
+	(6796, 'JG07', 0, 10, 15, 50, 100, 33, 62, 5044.07, 4643.27, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
 	(6797, 'JG07', 0, 10, 15, 50, 100, 43, 29, 5229.41, 5365.06, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
 	(6798, 'JG07', 0, 10, 15, 50, 100, 18, 58, 5166.36, 5293.66, 0, 319, 3, 320, 3, 321, 3, 0, 0, 0, 0, 0, 0, 0, 0),
 	(6799, 'JG07', 0, 6, 7, 16, 100, 59, 19, 5268.35, 5230.52, 0, 2, 2, 12, 1, 11, 2, 1, 2, 2, 2, 2, 2, 12, 2),
@@ -12279,8 +12268,6 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(12220, 'Gates of Muris', 82, 6, 10, 5, 100, 41, 25, 5384.69, 5215.24, 0, 2257, 2, 2257, 3, 2258, 2, 2258, 3, 2257, 4, 2258, 3, 2257, 6);
 /*!40000 ALTER TABLE `spawns` ENABLE KEYS */;
 
-/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
+/*!40014 SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;

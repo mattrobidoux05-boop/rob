@@ -29,7 +29,10 @@ void CCharacter::DoAttack( )
      */
 
     //osptest begin
+	CSkills* skill = NULL;
 	CCharacter* Enemy = GetCharTarget( );			
+	if(Battle->skillid > 0)
+		skill = GServer->GetSkillByID (Battle->skillid);
 	//if (Enemy == NULL)
 	//	return;						//well this is dumb. Any skill without an enemy will just be ignored while this is happening
     if(IsSummon())
@@ -57,13 +60,19 @@ void CCharacter::DoAttack( )
         ClearBattle(Battle);
         return;
     }
-	// Likewise if the Enemy is dead there is no point continuing to pound him
+	// Likewise if the Enemy is dead there is no point continuing to pound him. Unless Enemy is actually a friend who we are trying to ressurect perhaps??
 	if(Enemy != NULL)
 	{ 
 		if (Enemy->IsDead ()) 
 		{
-			ClearBattle (Battle);
-			return;
+			if(skill != NULL)				//check that skill is valid
+			{ 
+				if(skill->skilltype != 20)	//if skilltype of skill is ressurection then we do not want to kick out at this point
+				{ 
+					ClearBattle (Battle);	//OK so it's NOT ressurection. We can shut down the battle
+					return;
+				}
+			}
 		}
 	}
     if(IsMonster())  //PY Make sure TD monsters don't attack

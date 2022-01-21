@@ -868,9 +868,9 @@ CNPC* CWorldServer::GetNPCByType( UINT npctype )
 // Search NPC by ID
 CNPC* CWorldServer::GetNPCByID( UINT id, UINT map )
 {
-    if(map!=0)
+    if(map != 0)
     {
-        if (map>=MapList.max)
+        if (map >= MapList.max)
         {
             Log(MSG_WARNING,"Incorrect map %i >= %u in GetNPCByID",map,MapList.max);
             return NULL;
@@ -882,7 +882,7 @@ CNPC* CWorldServer::GetNPCByID( UINT id, UINT map )
 	for(unsigned j=0; j<MapList.Map.size(); j++)
     {
 		CNPC* thisnpc = MapList.Map.at( j )->GetNPCInMap( id );
-		if (thisnpc!=0)
+		if (thisnpc != 0)
             return thisnpc;
 	}
 	return NULL;
@@ -3100,13 +3100,13 @@ string CWorldServer::EscapeMe(char* texte)
 //LMA: getting a timer from an AIP script.
 UINT CWorldServer::GetTimerFromAIP(dword script_id, bool is_npc)
 {
-    UINT my_timer=0;
+    UINT my_timer = 0;
 
 
-    if(AipListTimer.find(script_id)!=AipListTimer.end())
+    if(AipListTimer.find(script_id) != AipListTimer.end())
     {
-        my_timer=AipListTimer[script_id];
-        if(my_timer==0)
+        my_timer = AipListTimer[script_id];
+        if(my_timer == 0)
         {
             Log(MSG_WARNING,"Timer is 0 for script %i!",script_id);
         }
@@ -3117,13 +3117,13 @@ UINT CWorldServer::GetTimerFromAIP(dword script_id, bool is_npc)
         Log(MSG_WARNING,"No timer for script %i!",script_id);
     }
 
-    if(my_timer==0)
+    if(my_timer == 0)
     {
         //default value for monster (6 seconds, 60 for a NPC).
-        my_timer=60000;
+        my_timer = 60000;
         if(!is_npc)
         {
-            my_timer=6000;
+            my_timer = 6000;
         }
 
         //Log(MSG_INFO,"script %i has NOW a timer %u, NPC? %i",script_id,my_timer,is_npc);

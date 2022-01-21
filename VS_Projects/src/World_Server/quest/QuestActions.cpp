@@ -752,51 +752,38 @@ QUESTREWD(007)
 QUESTREWD(008)
 {
     GETREWDDATA(008);
-
-
     fPoint position;
-  dword mapId;
-  if(data->iX == 0 || data->iY == 0 || data->iZoneSN == 0){
-    position.x = client->Position->current.x;
-    position.y = client->Position->current.y;
-    mapId = client->Position->Map;
-  }else{
+	dword mapId;
+	if(data->iX == 0 || data->iY == 0 || data->iZoneSN == 0)
+	{
+		position.x = client->Position->current.x;
+		position.y = client->Position->current.y;
+		mapId = client->Position->Map;
+	}
+	else
+	{
         position.x = data->iX / 100;
         position.y = data->iY / 100;
-    mapId = data->iZoneSN;
-  }
+		mapId = data->iZoneSN;
+	}
 	for(dword i = 0; i < data->iHowMany; i++)
 	{
 		fPoint pos = GServer->RandInCircle( position, data->iRange );
-
-        //LMA: coming from AIP.
-        //if( client->questdebug&&!client->is_invisible)
-        //server->SendPM(client, "Spawn mob[%i] @ %f, %f", data->iMonsterSN, pos.x, pos.y);
-        //Log(MSG_INFO, "Spawn mob[%i] @ map %i (%f,%f)", data->iMonsterSN, mapId,pos.x, pos.y);
 		CMap* map = GServer->MapList.Index[mapId];
 		CMonster* mon = map->AddMonster( data->iMonsterSN, pos, 0, NULL, NULL, 0 , true );
-		if(data->iMonsterSN > 750 && data->iMonsterSN < 755) // ghost rackies = non aggresive
-        {
-            mon->thisnpc->aggresive = 0;
-        } else {
-            mon->thisnpc->aggresive = 999; // Force the mob to be agressive.
-        }
 		mon->lastSighCheck = 0; // Force sight check instantly.
 
         //LMA: some monsters belong to a PVP team ;)
-        if(data->iTeamNo!=0)
+        if(data->iTeamNo != 0)
         {
-            mon->team=data->iTeamNo;
-            if(i==0)
+            mon->team = data->iTeamNo;
+            if(i == 0)
             {
                 //We display the msg just once :)
                 LogDebug("QSDA8::Monster %i has a team %i",mon->montype,mon->team);
             }
-
         }
-
     }
-
     if( client->questdebug )
         Log(MSG_QUESTDEBUG, "QUESTREWD(008):: Spawning monster");
 	return QUEST_SUCCESS;
