@@ -26,7 +26,7 @@
 bool CPlayer::loaddata( )
 {
 	MYSQL_ROW row;
-	MYSQL_RES *result = GServer->DB->QStore("SELECT level, face, hairStyle, sex, classid, zuly, str, dex, _int, con, cha, sen, curHp, curMp, id, statp, skillp, exp, stamina, quickbar, basic_skills, class_skills, class_skills_level, respawnid, clanid, clan_rank, townid, rewardpoints, unionid, unionfame, union01, union02, union03, union04, union05, bonusxp, timerxp, shoptype, timershop, isGM, unique_skills, mileage_skills, driving_skills, unique_skills_level, mileage_skills_level, bonusddrop, timerddrop, bonusstatdrop, timerstatdrop, bonusgraydrop, timergraydrop FROM characters WHERE char_name='%s'", CharInfo->charname);
+	MYSQL_RES *result = GServer->DB->QStore("SELECT level, face, hairStyle, sex, classid, zuly, str, dex, _int, con, cha, sen, curHp, curMp, id, statp, skillp, exp, stamina, quickbar, basic_skills, class_skills, class_skills_level, respawnid, clanid, clan_rank, townid, rewardpoints, unionid, unionfame, union01, union02, union03, union04, union05, bonusxp, timerxp, shoptype, timershop, isGM, unique_skills, mileage_skills, driving_skills, unique_skills_level, mileage_skills_level, bonusddrop, timerddrop, bonusstatdrop, timerstatdrop, bonusgraydrop, timergraydrop, groupid FROM characters WHERE char_name='%s'", CharInfo->charname);
 	if(result == NULL) return false;
 	if(mysql_num_rows(result) != 1)
 	{
@@ -69,6 +69,9 @@ bool CPlayer::loaddata( )
     CharInfo->union03       = atoi(row[32]);
     CharInfo->union04       = atoi(row[33]);
     CharInfo->union05       = atoi(row[34]);
+
+	//teams groups
+	group					= atoi (row[35]);	//PY: Used for managed sessions. teleport entire groups via GM commands
 
     //LMA: Pvp according to union:
     //LMA²: Will be set by QSDs now...

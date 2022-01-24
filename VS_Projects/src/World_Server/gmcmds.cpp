@@ -494,6 +494,8 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         char* classid=(char*)tmp;
         return pakGMClass( thisclient, classid );
     }
+	
+
     if (strcmp(command, "configreset")==0)    // configreset - by PurpleYouko
    // *** RELOAD DATA FILES ******
     {
@@ -1190,6 +1192,34 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 	    if((tmp = strtok(NULL, " "))==NULL) return true; unsigned mode=atoi(tmp);
 	    Log( MSG_GMACTION, " %s : /givefairy %s, %i" , thisclient->CharInfo->charname, name, mode);
 	    return pakGMFairyto(thisclient, name, mode);
+	}
+	if (strcmp (command, "setgroup") == 0)		//Assign a player to a group by name
+	{
+		if (900 > thisclient->Session->accesslevel)
+			return true;
+		WORD groupid = 0;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; char* name = tmp;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
+		SendPM (thisclient, "Player %s assigned to group %i", name, groupid);
+		return pakSetGroup(name, groupid);
+	}
+	if (strcmp (command, "groupgo") == 0)		//using the GO list, teleport a group to a location
+	{
+		if (900 > thisclient->Session->accesslevel)
+			return true;
+		WORD groupid = 0;
+		WORD map = 0;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; map = atoi(tmp);
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
+		return pakTeleGroup (thisclient, map, groupid);
+	}
+	if (strcmp (command, "grouptome") == 0)		//Teleports all members of a designated group to your location
+	{
+		if (900 > thisclient->Session->accesslevel)
+			return true;
+		WORD groupid = 0;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
+		return pakTeleGroupToMe (thisclient, groupid);
 	}
     if(strcmp(command, "givezuly")==0)
     {
@@ -5949,7 +5979,56 @@ bool CWorldServer::pakGMChangeFairyTestMode(CPlayer* thisclient, int mode)
     thisclient->client->SendPacket(&pak);
 	return true;
 }
-
+//Set Group
+bool CWorldServer::pakSetGroup (char* name, WORD groupid)
+{
+	CPlayer* otherclient = GetClientByCharName (name);
+	if (otherclient == NULL)
+		return true;
+	otherclient->group = groupid;
+	GServer->DB->QExecute ("UPDATE characters SET groupid = %i WHERE char_name = '%s'", groupid, name);
+	return true;
+}
+// teleports all members of a group (including yourself if you are a member) to a position on the GO list
+// Decided to do it in 2 stages. Move yourself first with a GO then bring the group to you
+bool CWorldServer::pakTeleGroup (CPlayer* thisclient, WORD go, WORD groupid)
+{
+	fPoint Coord;
+	for (UINT i = 0; i < GoList.size (); i++)
+	{
+		GoCommand *thisCommand = GoList.at (i);
+		if (thisCommand == NULL) return true;
+		if (thisCommand->Go_id == go)
+		{
+			if (thisCommand->Isactive == 1 && thisclient->Session->accesslevel >= thisCommand->Access_lvl)
+			{
+				SendPM (thisclient, "teleporting group %i to map: %i", groupid, thisCommand->Mapid);
+				MapList.Index[thisCommand->Mapid]->TeleportPlayer (thisclient, thisCommand->Coord, false);
+				pakTeleGroupToMe ( thisclient, groupid);
+				return true;
+			}
+		}
+	}
+	SendPM (thisclient, "teleporting group failed!! GO id %i not found in the GO list", go);
+	return true;
+}
+//teleports all members of a group to my location. Ignores me if I am also a member of the group
+bool CWorldServer::pakTeleGroupToMe (CPlayer* thisclient, int groupid)
+{
+	int count = 1;
+	CMap* map = MapList.Index[thisclient->Position->Map];
+	while (count <= (ClientList.size () - 1))
+	{
+		CPlayer* otherclient = (CPlayer*)ClientList.at (count)->player;
+		if (otherclient == NULL) continue;
+		if (otherclient != thisclient && otherclient->group == groupid)
+		{
+			map->TeleportPlayer (otherclient, thisclient->Position->current, false);
+		}
+		count++;
+	}
+	return true;
+}
 // Give Zuly
 bool CWorldServer::pakGMZulygive(CPlayer* thisclient, char* name, long long zuly)
 {

@@ -65,6 +65,9 @@ class CPlayer: public CCharacter
     //LMA: Pvp flag
     long int pvp_id;
 
+	//groups and teams
+	WORD group;
+
     //LMA: Warp flag
     int map_warp_zone;
     fPoint Warp_Zone;

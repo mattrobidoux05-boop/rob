@@ -367,8 +367,13 @@ class CWorldServer : public CServerSocket
         bool pakCreateClan ( CPlayer* thisclient, CPacket* P );
 
     	//------------------ GM COMMANDS (gmcmds.cpp)
+		bool pakSetGroup (char* name, WORD groupid);
     	bool pakGMMoveTo( CPlayer* thisclient, fPoint position );
     	bool pakGMTeleAllHere( CPlayer* thisclient );
+		bool pakTeleGroupToMe (CPlayer* thisclient, int groupid);
+		bool pakTeleGroup (CPlayer* thisclient, WORD map, WORD groupid);
+		bool pakGMTeleOtherPlayer( CPlayer *thisclient, char* name, int map, float x, float y );
+		bool pakGMTele( CPlayer* thisclient, int map, float x, float y, int no_qsd=0);
     	bool GMShowTargetInfo( CPlayer* thisclient );
     	bool pakGMServerInfo( CPlayer* thisclient );
     	bool pakGMHeal( CPlayer* thisclient );
@@ -378,12 +383,10 @@ class CWorldServer : public CServerSocket
 
         //LMA: for Quests
         bool pakGMItemQuest( CPlayer* thisclient, UINT itemid, UINT itemtype, UINT itemamount, UINT itemrefine, UINT itemls, UINT itemstats, UINT itemsocket, char buffer2[200] );
-        bool pakGMTeleOtherPlayer( CPlayer *thisclient, char* name, int map, float x, float y );
         bool pakGMZuly( CPlayer* thisclient, int mode, int amount, char* charname );
         bool pakGMEventType(CPlayer* thisclient, int npctype, int dialog, long int type); //Event
         bool pakGMEventName(CPlayer* thisclient, char* eventname, int is_on); //Event (by its name)
         bool pakGMEventIFO(CPlayer* thisclient, int ifoType,int eventID);   //LMA: for Ifo Objects
-    	bool pakGMTele( CPlayer* thisclient, int map, float x, float y, int no_qsd=0);
     	bool pakGMMon( CPlayer* thisclient, int montype, int moncount,int monteam=0, int lma_aip=-1);
         //bool pakGMZulygive(CPlayer* thisclient, char* name, int zuly);
         bool pakGMZulygive(CPlayer* thisclient, char* name, long long zuly);
