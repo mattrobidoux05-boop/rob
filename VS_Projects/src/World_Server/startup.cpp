@@ -1575,7 +1575,7 @@ bool CWorldServer::LoadNPCsSpecial( )
 {
     Log( MSG_LOAD, "NPC Special           " );
     MYSQL_ROW row;
-    MYSQL_RES *result = DB->QStore("SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,isactive FROM list_npcs_special where isactive='1' ");
+    MYSQL_RES *result = DB->QStore("SELECT type,map,dir,x,y,dialogid,eventid,tempdialogid,name,isactive,buffbot,buffpower FROM list_npcs_special where isactive='1' ");
     if(result==NULL) return false;
     while(row = mysql_fetch_row(result))
     {
@@ -1601,6 +1601,8 @@ bool CWorldServer::LoadNPCsSpecial( )
         thisnpc->pos.x = (float)atof(row[3]);
         thisnpc->pos.y = (float)atof(row[4]);
         thisnpc->thisnpc = GetNPCDataByID( thisnpc->npctype );
+		thisnpc->buffbot = atoi (row[10]);
+		thisnpc->buffpower = atoi (row[11]);
         if( thisnpc->thisnpc == NULL)
         {
            Log(MSG_LOAD,"The NPC %i has not been found!, it won't be displayed",thisnpc->npctype);

@@ -1629,7 +1629,7 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
     word GateID = GETWORD((*P), 0x00);
 
 	//LMA: new way.
-    bool is_hack=true;
+    bool is_hack = true;
     fPoint position;
     UINT map = 0;
     CTeleGate* thisgate=NULL;
@@ -1639,7 +1639,7 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
 	{
 	    thisgate = GetTeleGateByID( GateID,k);
 
-	    if (thisgate==NULL)
+	    if (thisgate == NULL)
 	    {
 	        if(k==0)
 	        {
@@ -1661,16 +1661,20 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
 	    if(thisclient->Position->Map != thisgate->srcMap ||distance(thisclient->Position->current, thisgate->src) > 100)
 	    {
             //hack or wrong gate?
-            lastgate=thisgate;
+            lastgate = thisgate;
             continue;
 	    }
 
 	    //good gate :)
-	    is_hack=false;
+	    is_hack = false;
 	    Log(MSG_INFO,"Gate %i found, offset %i",thisgate->id,k);
 	    break;
 	}
 	//LMA: end new way.
+
+#ifdef DISABLE_GATE_HACKING_PROTECTION		///PY Set this in worldserver.h and recompile if you want to disable Lmames gate hacking code below
+	is_hack = false;
+#endif
 
 	if(is_hack)
 	{
@@ -8084,7 +8088,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
             }
 
             //checking the NPC to a list of "correct" NPC.
-            int liste_npc[9];
+            int liste_npc[10];
             liste_npc[0]=1008;  //Raffle
             liste_npc[1]=1093;   //Crune
             liste_npc[2]=1034;   //Ronk

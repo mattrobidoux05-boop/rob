@@ -842,6 +842,8 @@ struct CNPC {
 	unsigned dialog;
 	long int event;
 	clock_t lastAiUpdate;   //LMA: AIP.
+	bool	buffbot;
+	DWORD	buffpower;
 };
 
 // Item data object

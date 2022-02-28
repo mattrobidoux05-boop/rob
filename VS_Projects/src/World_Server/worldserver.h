@@ -52,6 +52,9 @@
 #define VISUALITY_THREAD 1
 #define SHUTDOWN_THREAD 2
 
+//PY Gate Hacking. Just in case it drives you nuts
+//#define DISABLE_GATE_HACKING_PROTECTION
+
 //LMA: Grids
 #define NB_MAPS 122        //Nb maps (120 maps, including bad and non existant).
 #define NB_GRIDS 96        //nb active grids (active maps)
@@ -372,6 +375,7 @@ class CWorldServer : public CServerSocket
     	bool pakGMTeleAllHere( CPlayer* thisclient );
 		bool pakTeleGroupToMe (CPlayer* thisclient, int groupid);
 		bool pakTeleGroup (CPlayer* thisclient, WORD map, WORD groupid);
+		bool pakStatusGroup (CPlayer* thisclient, int groupid);
 		bool pakGMTeleOtherPlayer( CPlayer *thisclient, char* name, int map, float x, float y );
 		bool pakGMTele( CPlayer* thisclient, int map, float x, float y, int no_qsd=0);
     	bool GMShowTargetInfo( CPlayer* thisclient );
@@ -437,6 +441,8 @@ class CWorldServer : public CServerSocket
         bool pakGMBuff(CPlayer* thisClient, int strength); // by Drakia
         bool pakGMDebuff(CPlayer* thisClient); // by Drakia
         bool pakGMGiveBuff(CPlayer* thisClient, CPlayer* targetClient, int skillID, int strength); // by Drakia
+		bool pakFairyBuff (CPlayer* Target); //by PY
+		bool pakBuffGroup (CPlayer* thisClient, WORD groupid, WORD buffPower);
         bool pakGMMaxStats(CPlayer* thisClient);
         bool pakGMGMSkills ( CPlayer* thisclient, char* name);
         bool pakGMWarning(CPlayer* thisclient, char* name, char* reason);

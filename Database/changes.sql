@@ -1,4 +1,7 @@
 
 
-  ALTER TABLE `characters`
-    ADD COLUMN IF NOT EXISTS `groupid` INT UNSIGNED NOT NULL DEFAULT '0' AFTER `timergraydrop`;
+	ALTER TABLE `characters` ADD COLUMN IF NOT EXISTS `groupid` INT UNSIGNED NOT NULL DEFAULT '0' AFTER `timergraydrop`;
+	ALTER TABLE `list_npcs_special` ADD COLUMN IF NOT EXISTS `buffbot` TINYINT(4) UNSIGNED NOT NULL DEFAULT '0' AFTER `whatisit`;
+	ALTER TABLE `list_npcs_special` ADD COLUMN IF NOT EXISTS `buffpower` INT(11) UNSIGNED NOT NULL DEFAULT '0' AFTER `buffbot`;
+	
+	INSERT IGNORE INTO `list_npcs_special` (`id`, `name`, `type`, `map`, `dir`, `x`, `y`, `isactive`, `whatisit`, `buffbot`, `buffpower`) VALUES ('22', 'Buff Fairy', '1030', '1', '275.986', '5246', '5283', '1', 'BUFFBOT', '1', '300');

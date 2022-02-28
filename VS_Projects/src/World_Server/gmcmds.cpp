@@ -76,6 +76,11 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 	    Log( MSG_GMACTION, " AttkSpeedModif changed to %i by %s" , attkSpeedModif, thisclient->CharInfo->charname);
 	    return pakGMChangeAtkSpeedModif(thisclient, attkSpeedModif);
 	}
+	if (strcmp (command, "buffme") == 0)
+	{
+		pakFairyBuff (thisclient);
+		return true;
+	}
 	if (strcmp(command, "b")==0)
     {
         if(Config.Command_Broadcast > thisclient->Session->accesslevel)
@@ -1220,6 +1225,24 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 		WORD groupid = 0;
 		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
 		return pakTeleGroupToMe (thisclient, groupid);
+	}
+	if (strcmp (command, "groupbuff") == 0)		//buffs all members of a designated group 
+	{
+		if (900 > thisclient->Session->accesslevel)
+			return true;
+		WORD groupid = 0;
+		WORD buffPower = 0;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; buffPower = atoi (tmp);
+		return pakBuffGroup (thisclient, groupid, buffPower);
+	}
+	if (strcmp (command, "statusgroup") == 0)        //Reports status of members of a designated group to your location
+	{
+		if (900 > thisclient->Session->accesslevel)
+			return true;
+		WORD groupid = 0;
+		if ((tmp = strtok (NULL, " ")) == NULL) return true; groupid = atoi (tmp);
+		return pakStatusGroup (thisclient, groupid);
 	}
     if(strcmp(command, "givezuly")==0)
     {
@@ -6029,6 +6052,32 @@ bool CWorldServer::pakTeleGroupToMe (CPlayer* thisclient, int groupid)
 	}
 	return true;
 }
+bool CWorldServer::pakBuffGroup (CPlayer* thisClient, WORD groupid, WORD buffPower)  //This buffs your group wherever they are, in ANY map
+{
+	int count = 1;
+	CMap* map = MapList.Index[thisClient->Position->Map];
+	while (count <= (ClientList.size () - 1))
+	{
+		CPlayer* otherClient = (CPlayer*)ClientList.at (count)->player;
+		if (otherClient == NULL) continue;
+		if (otherClient != thisClient && otherClient->group == groupid)
+		{
+			pakGMGiveBuff (thisClient, otherClient, 3906, buffPower); // Attack   (300s) (18)
+			pakGMGiveBuff (thisClient, otherClient, 3905, buffPower); // Defense  (300s) (19)
+			pakGMGiveBuff (thisClient, otherClient, 3908, buffPower); // Accuracy (420s) (20)
+			pakGMGiveBuff (thisClient, otherClient, 3907, buffPower); // MResist  (420s) (21)
+			pakGMGiveBuff (thisClient, otherClient, 3909, buffPower); // Dodge    (420s) (22)
+			pakGMGiveBuff (thisClient, otherClient, 3904, buffPower); // Dash     (300s) (23)
+			pakGMGiveBuff (thisClient, otherClient, 3910, buffPower); // Haste    (420s) (24)
+			pakGMGiveBuff (thisClient, otherClient, 3911, buffPower); // Critical (420s) (26)
+			pakGMGiveBuff (thisClient, otherClient, 3900, buffPower); // Max HP   (420s) (38)
+			pakGMGiveBuff (thisClient, otherClient, 3901, buffPower); // Max MP   (420s) (39)
+			pakGMGiveBuff (thisClient, otherClient, 3912, buffPower); //additional damage (420s) (36)
+		}
+		count++;
+	}
+	return true;
+}
 // Give Zuly
 bool CWorldServer::pakGMZulygive(CPlayer* thisclient, char* name, long long zuly)
 {
@@ -6046,6 +6095,38 @@ bool CWorldServer::pakGMZulygive(CPlayer* thisclient, char* name, long long zuly
     ADDWORD ( pak, 0xcccc );
 	otherclient->client->SendPacket(&pak);
 
+	return true;
+}
+
+//displays status of groupID members
+bool CWorldServer::pakStatusGroup (CPlayer* thisclient, int groupid)
+{
+	int count = 1;
+	int statcheckbool = 0;
+	CMap* map = MapList.Index[thisclient->Position->Map];
+	while (count <= (ClientList.size () - 1))
+	{
+		CPlayer* otherclient = (CPlayer*)ClientList.at (count)->player;
+		if (otherclient == NULL) continue;
+		if (otherclient != thisclient && otherclient->group == groupid)
+		{
+			if (otherclient->IsDead ())
+			{
+				statcheckbool == 1;
+			}
+			else
+			{
+				statcheckbool == 0;
+			}
+
+			SendPM (thisclient, "%s - (GM %i, lvl %u), map %u[%.2f,%.2f], status %i", otherclient->CharInfo->charname, otherclient->Session->accesslevel, otherclient->Stats->Level,
+				otherclient->Position->Map,
+				otherclient->Position->current.x,
+				otherclient->Position->current.y,
+				statcheckbool);
+		}
+		count++;
+	}
 	return true;
 }
 
@@ -7045,6 +7126,45 @@ bool CWorldServer::pakGMGiveBuff(CPlayer* thisClient, CPlayer* targetClient, int
     ADDBYTE    ( pak, skill->nbuffs );
     GServer->SendToVisible( &pak, targetClient );
     return true;
+}
+
+// Buff fairy function. Like GM buffs but not really......
+bool CWorldServer::pakFairyBuff (CPlayer* thisClient)
+{
+	//so we called the buffme command. Now let's see if we are anywhere near a buff bot
+	//first what map are we in?
+	CMap* thisMap = GServer->MapList.Index[thisClient->Position->Map];
+	//so now we know the map. let's search for buffbots in this map
+	//initialize some stuff
+	UINT buffpower = 0;
+	for (DWORD j = 0; j < thisMap->NPCList.size (); j++)
+	{
+		CNPC* npc = thisMap->NPCList.at (j);
+		if (npc->buffbot == true && npc->buffpower > 99)	//found a buffbot in this map. Strangely kept finding others besides teh buff fairy so added the second condition
+		{
+			Log (MSG_DEBUG, "found a buffbot in this map NPC id %i", npc->npctype);
+			float dx = thisClient->Position->current.x - (float)(npc->pos.x);
+			float dy = thisClient->Position->current.y - (float)(npc->pos.y);
+			float distance = sqrt ((dx*dx) + (dy*dy));
+			if (distance < 20)	//it's within 20 distance of me so I can get the buff
+			{
+				buffpower = npc->buffpower;
+			}
+		}
+	}
+	if (buffpower == 0)
+	{		//buffpower is still zero so we didn't find a buffbot in range
+		SendPM (thisClient, "Sorry! there are no buff bots in range.");
+	}
+	else
+	{		//Got buff bot so do the buffs
+		pakGMGiveBuff (thisClient, thisClient, 3202, buffpower); 
+		pakGMGiveBuff (thisClient, thisClient, 3203, buffpower);
+		pakGMGiveBuff (thisClient, thisClient, 3204, buffpower);
+		pakGMGiveBuff (thisClient, thisClient, 3205, buffpower);
+		SendPM (thisClient, "Congratulations! You received buffs from the buff fairy with buffpower %i", buffpower);
+	}
+	return true;
 }
 
 // GM Give yourself all stats maxed

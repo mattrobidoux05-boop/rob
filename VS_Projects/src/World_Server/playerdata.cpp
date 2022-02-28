@@ -70,8 +70,7 @@ bool CPlayer::loaddata( )
     CharInfo->union04       = atoi(row[33]);
     CharInfo->union05       = atoi(row[34]);
 
-	//teams groups
-	group					= atoi (row[35]);	//PY: Used for managed sessions. teleport entire groups via GM commands
+	
 
     //LMA: Pvp according to union:
     //LMA²: Will be set by QSDs now...
@@ -87,6 +86,8 @@ bool CPlayer::loaddata( )
     timerstatdrop           = atoi(row[48]);
     bonusgraydrop           = atoi(row[49]);
     timergraydrop           = atoi(row[50]);
+//teams groups
+	group					= atoi (row[51]);	//PY: Used for managed sessions. teleport entire groups via GM commands
 
     wait_validation         = 0;
     wait_validation_ddrop   = 0;      //Set to default 0 whatever bonusddrop loads in as. Again, utterly pointless variable
