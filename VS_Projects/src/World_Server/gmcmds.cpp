@@ -7129,7 +7129,7 @@ bool CWorldServer::pakGMGiveBuff(CPlayer* thisClient, CPlayer* targetClient, int
 }
 
 // Buff fairy function. Like GM buffs but not really......
-bool CWorldServer::pakFairyBuff (CPlayer* thisClient)
+bool CWorldServer::pakFairyBuff (CPlayer* thisClient) ///PY made a new branch for Siepel
 {
 	//so we called the buffme command. Now let's see if we are anywhere near a buff bot
 	//first what map are we in?
