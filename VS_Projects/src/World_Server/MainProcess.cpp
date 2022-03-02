@@ -620,7 +620,7 @@ PVOID MapProcess( PVOID TS )
                     if (monster->IsSummon())
                     {
                         monster->SummonUpdate(monster,map, j);
-                        continue;
+                        //continue;		//PY removed calls to deletemonster so this needs to go through the IsDead check
                     }
 
                     if(monster->IsDead( ))
@@ -632,7 +632,10 @@ PVOID MapProcess( PVOID TS )
                             LogDebugPriority(3);
                             LogDebug("DoAIP mainprocess monster %u is dead %i",monster->montype,monster->thisnpc->AI);
                             LogDebugPriority(4);
-                            monster->DoAi(monster->thisnpc->AI, 5);
+							if(!monster->IsSummon())
+							{ 
+								monster->DoAi(monster->thisnpc->AI, 5);	//PY We don't do AI on summons when they die
+							}
                         }
                         else
                         {

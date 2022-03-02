@@ -300,6 +300,7 @@ CMonster* CMap::AddMonster( UINT montype, fPoint position, UINT owner, CMDrops* 
 bool CMap::DeleteMonster( CMonster* monster, bool clearobject, UINT i )
 {
     if(monster == NULL) return false;
+	if (monster->Position == NULL) return false;		//PY attempt to stop it coming through here twice
     //LMA: deleting a summon :)
     if (monster->IsSummon())
     {
@@ -312,7 +313,7 @@ bool CMap::DeleteMonster( CMonster* monster, bool clearobject, UINT i )
 
     //LMA TEST
     bool lma_debug = true;
-    if(monster->Position->respawn == 4589)
+    if(monster->Position->respawn == 4589)				//PY Under some circumstances monster->Position seems to be returning an invalid value and crashing here
     {
        lma_debug = true;
        Log(MSG_INFO,"DeleteMonster Spawn %u CID %u",monster->Position->respawn,monster->clientid);

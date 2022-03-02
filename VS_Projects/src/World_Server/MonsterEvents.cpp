@@ -211,7 +211,7 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
             ADDDWORD   ( pak, monster->thisnpc->hp*monster->thisnpc->level );
             ADDDWORD   ( pak, 16 );
             GServer->SendToVisible( &pak, monster );
-            map->DeleteMonster( monster, true, j );
+            //map->DeleteMonster( monster, true, j );			//PY let's not do this here
             return true;
         }
         else
@@ -271,7 +271,7 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
         ADDDWORD   ( pak, monster->thisnpc->hp*monster->thisnpc->level );
         ADDDWORD   ( pak, 16 );
         GServer->SendToVisible( &pak, monster );
-        map->DeleteMonster( monster, true, j );
+        //map->DeleteMonster( monster, true, j );			//PY let's not do this here
     }
 
 

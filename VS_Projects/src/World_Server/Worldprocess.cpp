@@ -352,7 +352,8 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 	int tmpMult = 1;
 	if (thismon->owner != 0) // Summon
 	{
-		MapList.Index[thismon->Position->Map]->DeleteMonster (thismon);
+		//MapList.Index[thismon->Position->Map]->DeleteMonster (thismon);			//PY commented out because I suspect the same monster is being deleted more than once and it's crashing in the DeleteMonster function
+		//Let's just return true and allow the monster to be deleted in main processes
 		return true;
 	}
 	// Give Experience Drops and Quest Items
