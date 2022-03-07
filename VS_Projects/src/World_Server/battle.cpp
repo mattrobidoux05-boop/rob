@@ -922,8 +922,6 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
         }
 
     }
-
-
     return;
 }
 

@@ -1,17 +1,10 @@
--- --------------------------------------------------------
--- Host:                         127.0.0.1
--- Server version:               10.1.16-MariaDB - mariadb.org binary distribution
--- Server OS:                    Win32
--- HeidiSQL Version:             10.1.0.5464
--- --------------------------------------------------------
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 
--- Dumping structure for table roseza.spawns
+DROP TABLE IF EXISTS `spawns`;
 CREATE TABLE IF NOT EXISTS `spawns` (
   `spawnid` int(11) NOT NULL AUTO_INCREMENT,
   `mapname` varchar(100) COLLATE latin1_general_ci NOT NULL,
@@ -42,7 +35,6 @@ CREATE TABLE IF NOT EXISTS `spawns` (
   PRIMARY KEY (`spawnid`)
 ) ENGINE=MyISAM AUTO_INCREMENT=12221 DEFAULT CHARSET=latin1 COLLATE=latin1_general_ci;
 
--- Dumping data for table roseza.spawns: 12,220 rows
 DELETE FROM `spawns`;
 /*!40000 ALTER TABLE `spawns` DISABLE KEYS */;
 INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
@@ -2045,7 +2037,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(1997, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 49, 32, 5083.78, 5037.26, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
 	(1998, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 50, 26, 5085.03, 5053.16, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
 	(1999, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 51, 20, 5087.46, 5069.66, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
-	(2000, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 39, 60, 5059.33, 4968.7, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
+	(2000, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 39, 60, 5059.33, 4968.7, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(2001, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 40, 54, 5060.19, 4984.64, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
 	(2002, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 40, 47, 5061.7, 5000.88, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
 	(2003, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 41, 41, 5063.78, 5016.33, 0, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1, 1715, 1),
@@ -4044,7 +4037,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(3996, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 13, 26, 5634.77, 4894.42, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
 	(3997, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 13, 33, 5633.2, 4877, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
 	(3998, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 13, 40, 5632.99, 4858.84, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
-	(3999, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 19, 40, 5648.26, 4859.5, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
+	(3999, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 19, 40, 5648.26, 4859.5, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(4000, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 20, 32, 5651.73, 4877.99, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
 	(4001, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 21, 26, 5653.38, 4893.34, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
 	(4002, 'Sikuku Underground Prison', 65, 30, 1, 10, 200, 22, 18, 5656.25, 4913.77, 0, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1, 1714, 1),
@@ -6044,7 +6038,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(5996, 'Forest of Wisdom', 26, 10, 3, 10, 200, 61, 13, 5114.2, 5245.51, 0, 1333, 3, 1333, 3, 1333, 3, 1333, 3, 1333, 3, 1333, 3, 1333, 3),
 	(5997, 'Forest of Wisdom', 26, 10, 1, 10, 200, 56, 10, 5118.34, 5163.72, 0, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1),
 	(5998, 'Forest of Wisdom', 26, 15, 2, 15, 200, 53, 14, 5693.89, 5172.52, 0, 1335, 2, 1335, 2, 1335, 2, 1335, 2, 1335, 2, 1335, 2, 1335, 2),
-	(5999, 'Forest of Wisdom', 26, 10, 1, 10, 200, 44, 8, 5285.47, 5446.83, 0, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1),
+	(5999, 'Forest of Wisdom', 26, 10, 1, 10, 200, 44, 8, 5285.47, 5446.83, 0, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(6000, 'Forest of Wisdom', 26, 10, 1, 10, 200, 38, 13, 5613.67, 5012.9, 0, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1),
 	(6001, 'Forest of Wisdom', 26, 480, 1, 10, 200, 44, 13, 5374.79, 5192.83, 0, 208, 1, 208, 1, 208, 1, 208, 1, 208, 1, 208, 1, 208, 1),
 	(6002, 'Forest of Wisdom', 26, 10, 1, 10, 200, 49, 22, 5465.74, 4967.95, 0, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1, 52, 1),
@@ -8044,7 +8039,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(7996, 'Junon Polis', 2, 27, 1, 10, 200, 2, 26, 5446.84, 5533.82, 0, 112, 1, 112, 1, 112, 1, 112, 1, 112, 1, 112, 1, 112, 1),
 	(7997, 'Junon Polis', 2, 25, 1, 15, 200, 22, 22, 5497.14, 5544.28, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
 	(7998, 'Junon Polis', 2, 25, 1, 15, 200, 30, 19, 5514.82, 5551.59, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
-	(7999, 'Junon Polis', 2, 25, 1, 15, 200, 17, 37, 5483.21, 5505.3, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
+	(7999, 'Junon Polis', 2, 25, 1, 15, 200, 17, 37, 5483.21, 5505.3, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(8000, 'Junon Polis', 2, 25, 1, 15, 200, 18, 26, 5486.6, 5533.14, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
 	(8001, 'Junon Polis', 2, 25, 1, 15, 200, 44, 31, 5550.14, 5520.44, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
 	(8002, 'Junon Polis', 2, 25, 1, 1, 200, 41, 29, 5543.76, 5526.97, 0, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1, 1328, 1),
@@ -10044,7 +10040,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(9996, 'Crystal Snowfields', 54, 38, 1, 5, 200, 60, 14, 5591.27, 4764.46, 0, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1),
 	(9997, 'Crystal Snowfields', 54, 96, 1, 5, 200, 31, 36, 5518.96, 4708.46, 0, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1),
 	(9998, 'Crystal Snowfields', 54, 96, 1, 5, 200, 10, 8, 5466.27, 4779.48, 0, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1),
-	(9999, 'Crystal Snowfields', 54, 96, 1, 5, 200, 2, 44, 5445.97, 4689.02, 0, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1),
+	(9999, 'Crystal Snowfields', 54, 96, 1, 5, 200, 2, 44, 5445.97, 4689.02, 0, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1, 366, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(10000, 'Crystal Snowfields', 54, 38, 1, 5, 200, 10, 49, 5464.85, 4675.94, 0, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1, 1430, 1),
 	(10001, 'Crystal Snowfields', 54, 64, 1, 5, 200, 12, 59, 5470.74, 4650.88, 0, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1),
 	(10002, 'Crystal Snowfields', 54, 64, 1, 5, 200, 22, 32, 5496.74, 4719.15, 0, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1, 1431, 1),
@@ -12044,7 +12041,8 @@ INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limi
 	(11996, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 47, 41, 4917.99, 5176.11, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),
 	(11997, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 37, 41, 4893.01, 5174.66, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),
 	(11998, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 34, 49, 4886.88, 5157.78, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),
-	(11999, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 36, 53, 4889.62, 5148.73, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),
+	(11999, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 36, 53, 4889.62, 5148.73, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1);
+	INSERT INTO `spawns` (`spawnid`, `mapname`, `mapid`, `spawn_interval`, `mob_limit`, `radius`, `tactic`, `pos_x`, `pos_y`, `spawn_x`, `spawn_y`, `special`, `bmob1`, `bcount1`, `bmob2`, `bcount2`, `bmob3`, `bcount3`, `bmob4`, `bcount4`, `bmob5`, `bcount5`, `tmob1`, `tcount1`, `tmob2`, `tcount2`) VALUES
 	(12000, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 41, 61, 4901.15, 5130.63, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),
 	(12001, 'Wasteland Ruins Path', 81, 38, 3, 5, 100, 62, 53, 4957.38, 5142.32, 0, 2217, 1, 2217, 2, 2217, 1, 2217, 2, 2217, 1, 2217, 2, 2217, 1),
 	(12002, 'Wasteland Ruins Path', 81, 33, 3, 5, 100, 59, 47, 4951.28, 5158.92, 0, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1, 2215, 2, 2215, 1),

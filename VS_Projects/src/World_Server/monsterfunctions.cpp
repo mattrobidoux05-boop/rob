@@ -227,7 +227,7 @@ CDrop* CMonster::GetDrop( )
 
     if (IsDead())
     {
-        drop_dead=true;
+        drop_dead = true;
     }
 
     //LMA: And system
