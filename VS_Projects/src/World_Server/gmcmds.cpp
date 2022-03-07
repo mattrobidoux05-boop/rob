@@ -1094,11 +1094,11 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         DB->QExecute("UPDATE characters SET face=%i WHERE id=%i", thisclient->CharInfo->Face, thisclient->CharInfo->charid);
 		return true;
     }
-    if(strcmp(command, "fairymode")==0)
+    if(strcmp(command, "fairymode") == 0)
     {
         if(Config.Command_ManageFairy > thisclient->Session->accesslevel)
 	       return true;
-	    if((tmp = strtok(NULL, " "))==NULL) return true; unsigned mode=atoi(tmp);
+	    if((tmp = strtok(NULL, " ")) == NULL) return true; unsigned mode = atoi(tmp);
 	    Log( MSG_GMACTION, " %s : /fairymode mode: %i" , thisclient->CharInfo->charname, mode);
 	    return pakGMManageFairy(thisclient, mode);
 	}
@@ -1248,9 +1248,8 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     {
         if(Config.Command_GiveZuly > thisclient->Session->accesslevel)
            return true;
-        if ((tmp = strtok(NULL, " "))==NULL) return true; char* name=tmp;
-		//if((tmp = strtok(NULL, " "))==NULL) return true; int zuly=atoi(tmp);
-		if((tmp = strtok(NULL, " "))==NULL) return true; long long zuly=atoll(tmp);
+        if ((tmp = strtok(NULL, " ")) == NULL) return true; char* name = tmp;
+		if((tmp = strtok(NULL, " ")) == NULL) return true; long long zuly = atoll(tmp);
         Log( MSG_GMACTION, " %s : /givezuly %s, %I64i" , thisclient->CharInfo->charname, name, zuly);
 		return pakGMZulygive(thisclient, name, zuly);
 	}
@@ -5935,7 +5934,6 @@ bool CWorldServer::pakGMManageFairy(CPlayer* thisclient, int mode)
         {
             ADDSTRING(pak, "The Fairy mode is already de-activated.");
         }
-
     }
     else
     {
@@ -5948,20 +5946,15 @@ bool CWorldServer::pakGMManageFairy(CPlayer* thisclient, int mode)
                 GServer->DoFairyFree(i);
                 GServer->FairyList.at(i)->WaitTime = GServer->Config.FairyWait;
             }
-
             ADDSTRING(pak, "You have activated the Fairy mode ingame.");
         }
         else
         {
             ADDSTRING(pak, "The Fairy mode is already activated.");
         }
-
     }
-
     ADDBYTE(pak, 0);
     thisclient->client->SendPacket(&pak);
-
-
 	return true;
 }
 

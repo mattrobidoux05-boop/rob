@@ -1632,16 +1632,15 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
     bool is_hack = true;
     fPoint position;
     UINT map = 0;
-    CTeleGate* thisgate=NULL;
-    CTeleGate* lastgate=NULL;
+    CTeleGate* thisgate = NULL;
+    CTeleGate* lastgate = NULL;
 
 	for (int k=0;k<6;k++)
 	{
 	    thisgate = GetTeleGateByID( GateID,k);
-
 	    if (thisgate == NULL)
 	    {
-	        if(k==0)
+	        if(k == 0)
 	        {
                 Log( MSG_HACK, "Player %s[Map: %i X: %f Y: %f] - Gate Hacking[ID: %i], Gates doesn't exist!",
                          thisclient->CharInfo->charname, thisclient->Position->Map,
@@ -1654,7 +1653,7 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
                              thisclient->CharInfo->charname, thisclient->Position->Map,
                              thisclient->Position->current.x, thisclient->Position->current.y, GateID,lastgate->offset,distance(thisclient->Position->current, lastgate->src) );
 	        }
-
+			//If the gate doesn't exist just kick out immediately
             return true;
 	    }
 
@@ -1672,8 +1671,8 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
 	}
 	//LMA: end new way.
 
-#ifdef DISABLE_GATE_HACKING_PROTECTION		///PY Set this in worldserver.h and recompile if you want to disable Lmames gate hacking code below
-	is_hack = false;
+#ifdef DISABLE_GATE_HACKING_PROTECTION		///PY Set this in worldserver.h and recompile if you want to disable gate hacking code below
+	is_hack = false;						// force hack test to false
 #endif
 
 	if(is_hack)
@@ -1681,14 +1680,18 @@ bool CWorldServer::pakGate( CPlayer* thisclient, CPacket* P )
         Log( MSG_HACK, "Player %s[Map: %i X: %f Y: %f] - Gate Hacking[ID: %i, offset %i], distance %.2f",
                      thisclient->CharInfo->charname, thisclient->Position->Map,
                      thisclient->Position->current.x, thisclient->Position->current.y, GateID,lastgate->offset,distance(thisclient->Position->current, lastgate->src) );
-	    return true;
+		//Set destination to current position (server position that is. If we got here anyway then server and client are different)
+		map = thisclient->Position->Map;
+		position = thisclient->Position->current;
 	}
-
-	map = thisgate->destMap;
-	position = thisgate->dest;
-    MapList.Index[map]->TeleportPlayer( thisclient, position );
-
-
+	else
+	{ 
+		//Set destination to wherever the warp portal goes
+		map = thisgate->destMap;
+		position = thisgate->dest;
+	}
+	// Do the teleporting
+	MapList.Index[map]->TeleportPlayer( thisclient, position );
 	return true;
 }
 
