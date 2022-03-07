@@ -1,25 +1,10 @@
--- --------------------------------------------------------
--- Host:                         127.0.0.1
--- Server version:               10.4.21-MariaDB - mariadb.org binary distribution
--- Server OS:                    Win64
--- HeidiSQL Version:             11.3.0.6347
--- --------------------------------------------------------
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-
--- Dumping database structure for roseza
-CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-USE `roseza`;
-
--- Dumping structure for table roseza.list_telegates
+DROP TABLE IF EXISTS `list_telegates`;
 CREATE TABLE IF NOT EXISTS `list_telegates` (
   `id` int(11) NOT NULL,
   `srcmap` int(10) NOT NULL,
@@ -33,7 +18,7 @@ CREATE TABLE IF NOT EXISTS `list_telegates` (
   `y` float NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
--- Dumping data for table roseza.list_telegates: ~133 rows (approximately)
+DELETE FROM `list_telegates`;
 /*!40000 ALTER TABLE `list_telegates` DISABLE KEYS */;
 INSERT INTO `list_telegates` (`id`, `srcmap`, `srcx`, `srcy`, `destmap`, `destx`, `desty`, `map`, `x`, `y`) VALUES
 	(24, 1, 5038.21, 5260.5, 37, 5002.38, 5384.19, 37, 5002.38, 5384.19),
@@ -41,6 +26,10 @@ INSERT INTO `list_telegates` (`id`, `srcmap`, `srcx`, `srcy`, `destmap`, `destx`
 	(21, 1, 5236.86, 4982.02, 21, 5140.06, 5504.44, 21, 5140.06, 5504.44),
 	(23, 1, 5546.1, 5170.63, 23, 5040.86, 5206.05, 23, 5040.86, 5206.05),
 	(56, 2, 5639.49, 5563.82, 25, 5407.84, 4949.69, 25, 5407.84, 4949.69),
+	(81, 15, 5203.05, 5121.86, 2, 5340.13, 5349.29, 2, 5340.13, 5349.29),
+	(82, 16, 5196.8, 5121.75, 2, 5322.31, 5103.6, 2, 5322.31, 5103.6),
+	(83, 17, 5203.11, 5121.71, 2, 5704.51, 5364.71, 2, 5704.51, 5364.71),
+	(84, 18, 5203.08, 5122.29, 2, 5722.47, 5095.85, 2, 5722.47, 5095.85),
 	(12, 21, 5080.88, 5018.84, 22, 5114.12, 5515.19, 22, 5114.12, 5515.19),
 	(11, 21, 5135.83, 5551.34, 1, 5247.99, 5024.26, 1, 5247.99, 5024.26),
 	(14, 21, 5306.85, 5025.11, 22, 5342.6, 5506.92, 22, 5342.6, 5506.92),
@@ -130,7 +119,6 @@ INSERT INTO `list_telegates` (`id`, `srcmap`, `srcx`, `srcy`, `destmap`, `destx`
 	(133, 64, 5020.87, 5357.01, 62, 6536.86, 5245.06, 62, 6536.86, 5245.06),
 	(135, 65, 5451.93, 5380.5, 63, 5403.91, 4437.7, 63, 5403.91, 4437.7),
 	(137, 66, 6019.49, 5290.09, 63, 6005.1, 4165.69, 63, 6005.1, 4165.69),
-	(170, 71, 5207.88, 4621.51, 82, 5197.53, 5367.46, 82, 5197.53, 5367.46),
 	(169, 72, 5119.82, 5283.75, 43, 5276.63, 5107.57, 43, 5276.63, 5107.57),
 	(164, 72, 5046.55, 5278.74, 73, 5200.78, 5243.78, 73, 5200.78, 5243.78),
 	(161, 72, 5120.27, 5354.03, 73, 5247.05, 5201.86, 73, 5247.05, 5201.86),
@@ -160,10 +148,9 @@ INSERT INTO `list_telegates` (`id`, `srcmap`, `srcx`, `srcy`, `destmap`, `destx`
 	(156, 80, 4989.14, 5430.48, 78, 5166.84, 4999.79, 78, 5166.84, 4999.79),
 	(157, 80, 5272.29, 5141.38, 79, 5069.35, 5051.07, 79, 5069.35, 5051.07),
 	(158, 81, 4827.89, 4906.48, 78, 5717.32, 5339.08, 78, 5717.32, 5339.08),
-	(172, 81, 5004.8, 5399.03, 82, 5162.78, 5254.25, 82, 5162.78, 5254.25),
+	(150, 81, 5004.8, 5399.03, 75, 5320.02, 4719.06, 75, 5320.02, 4719.06),
 	(159, 81, 5089.67, 4843.72, 79, 5357.64, 5374.21, 79, 5357.64, 5374.21),
 	(149, 81, 5570.92, 5130.52, 75, 5028.79, 5003.27, 75, 5028.79, 5003.27),
-	(171, 82, 5155.62, 5152.18, 81, 5015.44, 5347.95, 81, 5015.44, 5347.95),
 	(80, 90, 5084.13, 4990.71, 29, 5827.95, 5103.16, 29, 5827.95, 5103.16),
 	(80, 91, 5084.13, 4990.71, 29, 5827.95, 5103.16, 29, 5827.95, 5103.16),
 	(80, 92, 5084.13, 4990.71, 29, 5827.95, 5103.16, 29, 5827.95, 5103.16),
@@ -171,8 +158,6 @@ INSERT INTO `list_telegates` (`id`, `srcmap`, `srcx`, `srcy`, `destmap`, `destx`
 	(80, 94, 5084.13, 4990.71, 29, 5827.95, 5103.16, 29, 5827.95, 5103.16);
 /*!40000 ALTER TABLE `list_telegates` ENABLE KEYS */;
 
-/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
+/*!40014 SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
