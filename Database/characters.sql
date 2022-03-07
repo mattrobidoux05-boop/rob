@@ -11,7 +11,8 @@ SET FOREIGN_KEY_CHECKS=0;
 -- ----------------------------
 -- Table structure for characters
 -- ----------------------------
-CREATE TABLE `characters` (
+DROP TABLE IF EXISTS `accounts`;
+CREATE TABLE IF NOT EXISTS `characters` (
   `account_name` varchar(64) NOT NULL,
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `char_name` varchar(64) NOT NULL,
