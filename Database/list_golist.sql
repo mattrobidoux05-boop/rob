@@ -12,11 +12,8 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 
 
--- Dumping database structure for roseza
-CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET latin1 */;
-USE `roseza`;
-
 -- Dumping structure for table roseza.list_golist
+DROP TABLE IF EXISTS `list_golist`;
 CREATE TABLE IF NOT EXISTS `list_golist` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `mapname` varchar(50) CHARACTER SET utf8 NOT NULL,

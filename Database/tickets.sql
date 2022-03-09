@@ -15,11 +15,8 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 
--- Dumping database structure for roseza
-CREATE DATABASE IF NOT EXISTS `roseza` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-USE `roseza`;
-
 -- Dumping structure for table roseza.tickets
+DROP TABLE IF EXISTS `tickets`;
 CREATE TABLE IF NOT EXISTS `tickets` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `char_name` varchar(20) NOT NULL DEFAULT '0',
