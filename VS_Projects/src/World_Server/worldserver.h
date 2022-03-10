@@ -643,7 +643,7 @@ class CWorldServer : public CServerSocket
 		//vector<UINT>			MDropProb;
 		//vector<UINT>			MDropAlt;
 
-		vector<CMDrops*>        SkillbookList;          // Skillbook drop list (hidden)
+		//vector<CMDrops*>        SkillbookList;          // Skillbook drop list (hidden)
 
         CNPCData                **NPCData;
         CQuestItemData          **QuestItemData;

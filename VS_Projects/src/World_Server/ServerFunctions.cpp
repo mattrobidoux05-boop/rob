@@ -565,7 +565,7 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
     if( thismon->IsGhost())
     {
         // Stuff to do if the mob is a ghost of any type
-        int selection = 1 + rand()%10;
+        int selection = 1 + rand()%6;
         if( selection <= 3 ) //MP water
         {
             newdrop->type = 2;
@@ -592,26 +592,26 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
 			ShortList.push_back ( tmpDrop );
             n++;
         }
-        else  //skillbooks
-        {
-            for(int i=0; i<SkillbookList.size( ); i++)
-            {
-                newdrop->type = 2;
-                CMDrops* thisdrop = GServer->SkillbookList.at(i);
-                if(thisdrop->level_min <= thismon->thisnpc->level &&  thisdrop->level_max >= thismon->thisnpc->level)
-                {
-                    //itemnumber[n] = thisdrop->itemnum;
-					tmpDrop->itemnum = thisdrop->itemnum;
-                    //itemtype[n] = thisdrop->itemtype;
-					tmpDrop->itemtype = thisdrop->itemtype;
-                    //probability[n] = thisdrop->prob;
-					tmpDrop->prob = thisdrop->prob;
-                    probmax += thisdrop->prob;
-					ShortList.push_back ( tmpDrop );
-                    n++;
-                }
-            }
-        }
+     //   else  //skillbooks
+     //   {
+     //       for(int i=0; i<SkillbookList.size( ); i++)
+     //       {
+     //           newdrop->type = 2;
+     //           CMDrops* thisdrop = GServer->SkillbookList.at(i);
+     //           if(thisdrop->level_min <= thismon->thisnpc->level &&  thisdrop->level_max >= thismon->thisnpc->level)
+     //           {
+     //               //itemnumber[n] = thisdrop->itemnum;
+					//tmpDrop->itemnum = thisdrop->itemnum;
+     //               //itemtype[n] = thisdrop->itemtype;
+					//tmpDrop->itemtype = thisdrop->itemtype;
+     //               //probability[n] = thisdrop->prob;
+					//tmpDrop->prob = thisdrop->prob;
+     //               probmax += thisdrop->prob;
+					//ShortList.push_back ( tmpDrop );
+     //               n++;
+     //           }
+     //       }
+     //   }
     }
     else
     {
@@ -951,7 +951,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     if( thismon->IsGhost())
     {
         // Stuff to do if the mob is a ghost of any type
-        int selection = 1 + rand()%10;
+        int selection = 1 + rand()%6;
         if( selection <= 3 ) //MP water
         {
             newdrop->type = 2;
@@ -978,25 +978,25 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
 
             probmax =10;
         }
-        else  //skillbooks
-        {
-            for(int i=0; i<SkillbookList.size( ); i++)
-            {
-                newdrop->type = 2;
-                CMDrops* thisdrop = GServer->SkillbookList.at(i);
-                if(thisdrop->level_min <= thismon->thisnpc->level &&  thisdrop->level_max >= thismon->thisnpc->level)
-                {
-                    CDropInfoAnd ThisTempDrop;
-                    ThisTempDrop.item=thisdrop->itemnum;
-                    ThisTempDrop.type=thisdrop->itemtype;
-                    ThisTempDrop.prob=thisdrop->prob;
-                    ThisTempDrop.nb_alternate=0;
-                    MyMonsterDrops.push_back(ThisTempDrop);
+        //else  //skillbooks
+        //{
+        //    for(int i=0; i<SkillbookList.size( ); i++)
+        //    {
+        //        newdrop->type = 2;
+        //        CMDrops* thisdrop = GServer->SkillbookList.at(i);
+        //        if(thisdrop->level_min <= thismon->thisnpc->level &&  thisdrop->level_max >= thismon->thisnpc->level)
+        //        {
+        //            CDropInfoAnd ThisTempDrop;
+        //            ThisTempDrop.item=thisdrop->itemnum;
+        //            ThisTempDrop.type=thisdrop->itemtype;
+        //            ThisTempDrop.prob=thisdrop->prob;
+        //            ThisTempDrop.nb_alternate=0;
+        //            MyMonsterDrops.push_back(ThisTempDrop);
 
-                    probmax += thisdrop->prob;
-                }
-            }
-        }
+        //            probmax += thisdrop->prob;
+        //        }
+        //    }
+        //}
     }
     else
     {

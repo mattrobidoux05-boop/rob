@@ -423,7 +423,7 @@ bool CWorldServer::OnServerReady( )
         LoadPYDropsDataAnd();
     }
 
-    LoadSkillBookDropsData( );
+    //LoadSkillBookDropsData( );
     // end of new drops data
 
     //LoadChestData( ); //LMA: loaded now by STB in LoadBreakChestBlueList.
