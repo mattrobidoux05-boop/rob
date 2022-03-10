@@ -350,7 +350,7 @@ bool CCharServer::pakCreateChar( CCharClient* thisclient, CPacket* P )
 	string newname = (char*)&P->Buffer[7];
 	MYSQL_RES *result;
 	result = DB->QStore("SELECT id FROM characters WHERE account_name='%s'", thisclient->username);
-	if(result==NULL) return false;
+	if(result == NULL) return false;
 	if ( mysql_num_rows( result ) == 5 )
     {
         BEGINPACKET( pak, 0x713 );
@@ -371,7 +371,7 @@ bool CCharServer::pakCreateChar( CCharClient* thisclient, CPacket* P )
     }
 
 	result = DB->QStore("SELECT id FROM characters WHERE char_name='%s'", newname.c_str());
-    if(result==NULL) return false;
+    if(result == NULL) return false;
 	if ( mysql_num_rows( result ) > 0 )
     {
 		BEGINPACKET( pak, 0x713);

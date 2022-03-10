@@ -1591,7 +1591,7 @@ bool CCharacter::AoeBuff( CSkills* skill )
                 case 7: //everyone
                 case 8: //all characters
                 {
-                    if(GServer->IsMonInCircle( Position->current,player->Position->current,(float)skill->aoeradius + 1))
+                    if(GServer->IsMonInCircle( Position->current, player->Position->current, (float)skill->aoeradius + 1))
                     {
                         UseBuffSkill( (CCharacter*)player, skill );
                     }
@@ -2098,7 +2098,7 @@ void CCharacter::UseBuffSkill( CCharacter* Target, CSkills* skill )
     bflag = GServer->AddBuffs( skill, Target, GetInt( ) );
     if(GServer->ServerDebug)
         Log(MSG_INFO,"In UseBuffSkills, skill %i, nbuffs %i, bflag %i to %u",skill->id,skill->nbuffs,bflag,Target->clientid);
-    if(skill->nbuffs>0 && bflag == true)
+    if(skill->nbuffs > 0 && bflag == true)
     {
         BEGINPACKET( pak, 0x7b5 );
         ADDWORD    ( pak, Target->clientid );

@@ -50,55 +50,58 @@ bool CWorldServer::InstantBuff( CSkills* thisskill, CCharacter* character, int E
     {
         case 16: // HP
         {
-            if(thisskill->duration <= 0 )//is heal
+			if(thisskill->duration <= 0 )//is heal
             {
-                if(character->Stats->HP <= 0) //character is dead
+				if(character->Stats->HP <= 0) //character is dead
                     return true;
                 Log(MSG_INFO,"Character %i HP is initially %I64i", character->clientid, character->Stats->HP);
+				long int healpoint = (long int)thisskill->value1[i];		//Without this there is no default value and stuff like bonfire heals just don't get applied
                 //character->Stats->HP += (long int)thisskill->value1[i]; //apparently there is no buff here. // + Evalue - 8;
                 //Log(MSG_INFO,"Character %i healed by %i points",character->clientid, thisskill->value1[i]);
-                if (thisskill->id>920 && thisskill->id<926)//Cure (id.921-925)
+                ///// PY. What is all this damn BS crap messing up my nice neat little function?????
+				if (thisskill->id > 920 && thisskill->id < 926)//Cure (id.921-925)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 1.5863));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 1.5863));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Cure healed by %i points with %i int",character->clientid, healpoint, Evalue);
                 }
-                if (thisskill->id>980 && thisskill->id<986)//Recovery (id.981-985)
+                if (thisskill->id > 980 && thisskill->id < 986)//Recovery (id.981-985)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 3.6493));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 3.6493));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Recovery healed by %i points with %i int",character->clientid, healpoint, Evalue);
                 }
-                if (thisskill->id>1030 && thisskill->id<1036)//Party Heal (id.1031-1035)
+                if (thisskill->id > 1030 && thisskill->id < 1036)//Party Heal (id.1031-1035)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 1.7608));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 1.7608));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Party Heal healed by %i points with %i int",character->clientid, healpoint, Evalue);
                 }
-                if (thisskill->id>1040 && thisskill->id<1046)//Intergrity (id.1041-1045)
+                if (thisskill->id > 1040 && thisskill->id < 1046)//Intergrity (id.1041-1045)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 3.3663));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 3.3663));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Integrity healed by %i points with %i int",character->clientid, healpoint, Evalue);
                 }
-                if (thisskill->id>1240 && thisskill->id<1246)//Heavently Grace (id.1241-1245)
+                if (thisskill->id > 1240 && thisskill->id < 1246)//Heavently Grace (id.1241-1245)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 9.2050));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 9.2050));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Heavently Grace healed by %i points with %i int",character->clientid, healpoint, Evalue);
 
                 }
-                if (thisskill->id>6099 && thisskill->id<6105)//Restoration (id.6100-6104)
+                if (thisskill->id > 6099 && thisskill->id < 6105)//Restoration (id.6100-6104)
                 {
-                    long int healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 4.1259));
+                    healpoint = (long int)(thisskill->value1[i] + ((Evalue - 15) * 4.1259));
                     character->Stats->HP += thisskill->value1[i] + healpoint;
                     Log(MSG_INFO,"Character %i Restoration healed by %i points with %i int",character->clientid, healpoint, Evalue);
                 }
+				character->Stats->HP += thisskill->value1[i] + healpoint;
                 if(character->Stats->HP > character->Stats->MaxHP )
                 {
                     character->Stats->HP = character->Stats->MaxHP;
                 }
-                Log(MSG_INFO,"Character %i HP is now %I64i", character->clientid, character->Stats->HP);
+                Log(MSG_INFO,"Character %i HP is now %I64i healed by %i HP", character->clientid, character->Stats->HP, healpoint);
                 return true;
             }
         }
@@ -107,13 +110,13 @@ bool CWorldServer::InstantBuff( CSkills* thisskill, CCharacter* character, int E
         {
             if(thisskill->duration <= 0 )// recover MP
             {
-                //Log(MSG_INFO,"Character %i MP was %I64i", character->clientid, character->Stats->MP);
+                Log(MSG_INFO,"Character %i MP was %I64i", character->clientid, character->Stats->MP);
                 character->Stats->MP += (long int)thisskill->value1[i];
                 if(character->Stats->MP > character->Stats->MaxMP)
                 {
                     character->Stats->MP = character->Stats->MaxMP;
                 }
-                //Log(MSG_INFO,"Character %i MP is now %I64i", character->clientid, character->Stats->MP);
+                Log(MSG_INFO,"Character %i MP is now %I64i. restored by %i MP", character->clientid, character->Stats->MP, thisskill->value1[i]);
                 return true;
             }
         }
