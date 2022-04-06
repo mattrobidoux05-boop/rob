@@ -19,15 +19,16 @@
     depeloped with Main erose/hrose source server + some change from the original eich source
 */
 #include "worldserver.h"
+#include "../Common/Support.h"
 
 // Send Characters information
 void CWorldServer::pakPlayer( CPlayer *thisclient )
 {
-    bool has_cart=false;
-    bool has_cg=false;
-    int nb_30=30;
-    int nb_skills=0;
-    bool is_dual_scratch=false;
+    bool has_cart = false;
+    bool has_cg = false;
+    int nb_30 = 30;
+    int nb_skills = 0;
+    bool is_dual_scratch = false;
 
 
 	CRespawnPoint* thisrespawn = GetRespawnByID( thisclient->Position->respawn );
@@ -51,10 +52,10 @@ void CWorldServer::pakPlayer( CPlayer *thisclient )
     //LMA: we execute the map "welcome quest trigger", used to set pvp most of the time.
     if(!thisclient->is_born)
     {
-        thisclient->pvp_id=-1;
-        dword hash_zone=map->QSDzone;
+        thisclient->pvp_id =- 1;
+        dword hash_zone = map->QSDzone;
 
-        if(hash_zone>0)
+        if(hash_zone > 0)
         {
             //int success=thisclient->ExecuteQuestTrigger(hash_zone,false);
             if(GServer->ServerDebug)
@@ -71,7 +72,7 @@ void CWorldServer::pakPlayer( CPlayer *thisclient )
 
         }
 
-        thisclient->is_born=true;
+        thisclient->is_born = true;
     }
 
     //LMA: Little fix if players comes with too much HP / MP In Game (exit when fairied?)
@@ -103,67 +104,67 @@ void CWorldServer::pakPlayer( CPlayer *thisclient )
     if(thisclient->items[142].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[142].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[142] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[142] ) );
     }else
     {
         ADDWORD    ( pak, thisclient->items[2].itemnum );	         // Cap
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[2] ) ); // Cap Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[2] ) ); // Cap Refine
     }
 
     if(thisclient->items[143].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[143].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[143] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[143] ) );
     }else
     {
         ADDWORD    ( pak, thisclient->items[3].itemnum );	         // Body
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[3] ) ); // Body Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[3] ) ); // Body Refine
     }
 
     if(thisclient->items[144].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[144].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[144] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[144] ) );
     }else
     {
         ADDWORD    ( pak, thisclient->items[5].itemnum );	         // Gloves
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[5] ) ); // Gloves Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[5] ) ); // Gloves Refine
     }
 
     if(thisclient->items[145].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[145].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[145] ));
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[145] ));
     }else
     {
         ADDWORD    ( pak, thisclient->items[6].itemnum );	         // Boots
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[6] ));	 // Boots Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[6] ));	 // Boots Refine
     }
 
     if(thisclient->items[146].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[146].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[146] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[146] ) );
     }else
     {
         ADDWORD    ( pak, thisclient->items[1].itemnum );	         // Face
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[1] ) ); // Face Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[1] ) ); // Face Refine
     }
 
     if(thisclient->items[147].itemnum != 0)
     {
         ADDWORD    ( pak, thisclient->items[147].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[147] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[147] ) );
     }else
     {
         ADDWORD    ( pak, thisclient->items[4].itemnum );	         // Back
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[4] ) ); // Back Refine
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[4] ) ); // Back Refine
     }
 
     ADDWORD    ( pak, thisclient->items[7].itemnum );	         // Weapon
-    ADDWORD    ( pak, BuildItemRefine( thisclient->items[7] ) ); // Weapon Refine
+    ADDWORD    ( pak, BuildItemRefine( &thisclient->items[7] ) ); // Weapon Refine
     ADDWORD    ( pak, thisclient->items[8].itemnum );	         // SubWeapon
-    ADDWORD    ( pak, BuildItemRefine( thisclient->items[8] ) ); // SubWeapon Refine
+    ADDWORD    ( pak, BuildItemRefine( &thisclient->items[8] ) ); // SubWeapon Refine
     ADDBYTE    ( pak, 0 );
     ADDWORD    ( pak, 0x140f );
 	ADDWORD    ( pak, thisclient->CharInfo->Job );			     // Job
@@ -281,8 +282,8 @@ void CWorldServer::pakInventory( CPlayer *thisclient )
 	//ADDWORD( pak, 0 );
 	for(unsigned j=0; j<140; j++)
     {
-        ADDDWORD( pak, BuildItemHead( thisclient->items[j] ) );
-       	ADDDWORD( pak, BuildItemData( thisclient->items[j] ) );
+        ADDDWORD( pak, BuildItemHead( &thisclient->items[j] ) );
+       	ADDDWORD( pak, BuildItemData( &thisclient->items[j] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
 	}
@@ -597,8 +598,8 @@ bool CWorldServer::pakMoveChar( CPlayer* thisclient, CPacket* P )
 {
     if( thisclient->Shop->open || (!thisclient->Ride->Drive && thisclient->Ride->Ride) || !thisclient->Status->CanMove || thisclient->Status->Stun != 0xff || thisclient->Status->Sleep != 0xff)
         return true;
-    if( thisclient->Status->Stance==1 )
-        thisclient->Status->Stance=3;
+    if( thisclient->Status->Stance == 1 )
+        thisclient->Status->Stance = 3;
     ClearBattle( thisclient->Battle );
 	thisclient->Battle->target = GETWORD((*P), 0x00 );
 	thisclient->Position->destiny.x = GETFLOAT((*P), 0x02 )/100;
@@ -606,15 +607,15 @@ bool CWorldServer::pakMoveChar( CPlayer* thisclient, CPacket* P )
     thisclient->Position->lastMoveTime = clock();
 
     //LMA: Checking if we got fuel.
-    if(thisclient->Status->Stance==DRIVING)
+    if(thisclient->Status->Stance == DRIVING)
     {
-        if(thisclient->items[136].itemnum==0)
+        if(thisclient->items[136].itemnum == 0)
         {
             Log(MSG_WARNING,"%s should be riding but doesn't have a motor?",thisclient->CharInfo->charname);
             return true;
         }
 
-        if(thisclient->items[136].lifespan==0)
+        if(thisclient->items[136].lifespan == 0)
         {
             //No fuel anymore, can't move.
             return true;
@@ -873,12 +874,12 @@ bool CWorldServer::pakChangeStance( CPlayer* thisclient, CPacket* P )
    //We force the refresh of the engine so the mspeed client side is done again.
    if(thisclient->Fairy&&(previous_stance==DRIVING||thisclient->Status->Stance==DRIVING))
    {
-       int cartslot=1;
-       int srcslot=136;
-       int slot1=srcslot;
-       int slot2=slot1;
+       int cartslot = 1;
+       int srcslot = 136;
+       int slot1 = srcslot;
+       int slot2 = slot1;
 
-       if(thisclient->items[slot1].itemnum==0)
+       if(thisclient->items[slot1].itemnum == 0)
        {
            return true;
        }
@@ -890,16 +891,16 @@ bool CWorldServer::pakChangeStance( CPlayer* thisclient, CPacket* P )
         if(slot1!=0xffff)
         {
             ADDBYTE    ( pak, slot1);
-            ADDDWORD   ( pak, GServer->BuildItemHead( thisclient->items[slot1] ) );
-            ADDDWORD   ( pak, GServer->BuildItemData( thisclient->items[slot1] ) );
+            ADDDWORD   ( pak, GServer->BuildItemHead( &thisclient->items[slot1] ) );
+            ADDDWORD   ( pak, GServer->BuildItemData( &thisclient->items[slot1] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
         }
         if(slot2!=0xffff)
         {
             ADDBYTE    ( pak, slot2 );
-            ADDDWORD   ( pak, GServer->BuildItemHead( thisclient->items[slot2] ) );
-            ADDDWORD   ( pak, GServer->BuildItemData( thisclient->items[slot2] ) );
+            ADDDWORD   ( pak, GServer->BuildItemHead( &thisclient->items[slot2] ) );
+            ADDDWORD   ( pak, GServer->BuildItemData( &thisclient->items[slot2] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
         }
@@ -969,16 +970,16 @@ bool CWorldServer::pakDoDrop( CPlayer* thisclient, CPacket* P )
 	    return true;
 	}
 
-	BYTE itemid = GETBYTE((*P), 0x0);
-	if(!CheckInventorySlot(thisclient, itemid ))
+	BYTE slot = GETBYTE((*P), 0x0);
+	if(!CheckInventorySlot(thisclient, slot ))
 	{
-        return false;
+        return false;				// no available inventory item to drop
 	}
 
 	DWORD amount = GETDWORD((*P), 0x1);
-	if (itemid == 0)
+	if (slot == 0)			// drop zulie
     {
-		if ( amount<1 )
+		if ( amount < 1 )
 		{
 		    return true;
 		}
@@ -1006,27 +1007,26 @@ bool CWorldServer::pakDoDrop( CPlayer* thisclient, CPacket* P )
 		thisclient->client->SendPacket( &pak );
 	}
     else
-    {
-        //LMA: is there something to drop to begin with?
-        if(thisclient->items[itemid].itemtype==0||thisclient->items[itemid].itemnum==0)
+    {	// Drop an item
+        // is there something to drop to begin with?
+        if(thisclient->items[slot].itemtype == 0 || thisclient->items[slot].itemnum == 0)
         {
-            Log(MSG_WARNING,"%s tries to drop empty item from slot %u",thisclient->CharInfo->charname,itemid);
+            Log(MSG_WARNING,"%s tries to drop empty item from slot %u",thisclient->CharInfo->charname, slot);
             return true;
         }
 
         // fixed by tomciaaa [item count drop correctly and dissaper from inventory]
         bool flag = false;
-        if(thisclient->items[itemid].itemtype >=10 && thisclient->items[itemid].itemtype <= 13)
+		//if(thisclient->items[slot].itemtype >= 10 && thisclient->items[slot].itemtype <= 13)	//
+		if (thisclient->itemmallitems[slot].IsStackable())		// can we stack the item? type 10, 11 or 12
         {
-            if(thisclient->items[itemid].count<amount)
+            if(thisclient->items[slot].count < amount)
             {
-                Log(MSG_WARNING,"%s tries to %i*(%u::%u) slot %u but he has only %u",thisclient->CharInfo->charname,amount,thisclient->items[itemid].itemtype,thisclient->items[itemid].itemnum,itemid,thisclient->items[itemid].count);
+                Log(MSG_WARNING,"%s tries to %i*(%u::%u) slot %u but he has only %u",thisclient->CharInfo->charname,amount,thisclient->items[slot].itemtype,thisclient->items[slot].itemnum,slot,thisclient->items[slot].count);
                 return true;
             }
-
-
-           thisclient->items[itemid].count -= amount;
-           flag= (thisclient->items[itemid].count <= 0);
+			thisclient->items[slot].count -= amount;
+			flag = (thisclient->items[slot].count <= 0);
         }
         else
         {
@@ -1034,25 +1034,29 @@ bool CWorldServer::pakDoDrop( CPlayer* thisclient, CPacket* P )
         }
 
 		CDrop* thisdrop = new CDrop;
-		assert(thisdrop);
-		thisdrop->clientid = GetNewClientID();
-		thisdrop->type = 2; // ITEM
-		thisdrop->pos = RandInCircle( thisclient->Position->current, 3 );
-		thisdrop->posMap = thisclient->Position->Map;
-		thisdrop->droptime = time(NULL);
-		thisdrop->amount = amount;
-		thisdrop->item = thisclient->items[itemid];
-		thisdrop->item.count = amount;
+		thisdrop->clientid		= GetNewClientID ();
+		thisdrop->type			= 2;	// ITEM
+		thisdrop->item			= new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
+		Clearitem (thisdrop->item);
+		thisdrop->item = thisdrop->item->GetCItem (thisclient->items[slot].itemtype, thisclient->items[slot].itemnum);	// get data for the base version of the item
+		//assert(thisdrop);
+		thisdrop->clientid		= GetNewClientID();
+		thisdrop->pos			= RandInCircle( thisclient->Position->current, 3 );
+		thisdrop->posMap		= thisclient->Position->Map;
+		thisdrop->droptime		= time(NULL);
+		thisdrop->amount		= amount;
+		//thisdrop->item			= &thisclient->items[slot];
+		thisdrop->item->count	= amount;
 		thisdrop->owner = 0;
 		CMap* map = MapList.Index[thisdrop->posMap];
 		map->AddDrop( thisdrop );
 
 		if (flag)
 		{
-		    ClearItem(thisclient->items[itemid]);
+		    ClearItem(thisclient->items[slot]);
 		}
 
-        thisclient->UpdateInventory( itemid );
+        thisclient->UpdateInventory( slot );
 	}
 
 
@@ -1067,14 +1071,14 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
     thisclient->RestartPlayerVal( );
 	WORD dropid = GETWORD((*P), 0x00);
 	CDrop* thisdrop = GetDropByID( dropid, thisclient->Position->Map );
-	if (thisdrop==NULL) return true;
+	if (thisdrop == NULL) return true;
 	bool flag = false;
     BEGINPACKET( pak, 0x7a7 );
 	ADDWORD    ( pak, thisdrop->clientid );
     CPlayer* dropowner = 0;
     if( (thisdrop->owner==0 || thisdrop->owner==thisclient->CharInfo->charid || time(NULL)-thisdrop->droptime>=30 ) || ( thisclient->Party->party!=NULL && thisclient->Party->party == thisdrop->thisparty ))
     {
-        if( thisclient->Party->party!=NULL )
+        if( thisclient->Party->party != NULL )
         {
             unsigned int dropparty = thisclient->Party->party->Option/0x10;
             if( dropparty == 8 ) // Orderly
@@ -1143,39 +1147,39 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
         {
             //LMA: drop can be something else than a mere item...
             unsigned int type=0;
-            if(thisdrop->item.itemtype==10)
+            if(thisdrop->item->itemtype==10)
             {
-                type = UseList.Index[thisdrop->item.itemnum]->type;
+                type = UseList.Index[thisdrop->item->itemnum]->type;
             }
 
-            if (type == 320 && thisdrop->item.itemtype == 10)
+            if (type == 320 && thisdrop->item->itemtype == 10)
             {
                 RESETPACKET( pak,0x7a3 );
                 ADDWORD    ( pak, dropowner->clientid );
-                ADDWORD    ( pak, thisdrop->item.itemnum );
+                ADDWORD    ( pak, thisdrop->item->itemnum );
                 SendToVisible( &pak, dropowner );
                 flag = true;
 
                 //LMA: Adding the auto consumme stuff (most of credits to PY :) ).
-                switch (UseList.Index[thisdrop->item.itemnum]->affected_Stat)
+                switch (UseList.Index[thisdrop->item->itemnum]->affected_Stat)
                 {
                        case 16:
                        {
-                            dropowner->Stats->HP += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
+                            dropowner->Stats->HP += (UseList.Index[thisdrop->item->itemnum]->affected_Amount);
                             if(dropowner->Stats->HP > dropowner->Stats->MaxHP )
                                dropowner->Stats->HP = dropowner->Stats->MaxHP;
                        }
                         break;
                        case 17:
                        {
-                            dropowner->Stats->MP += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
+                            dropowner->Stats->MP += (UseList.Index[thisdrop->item->itemnum]->affected_Amount);
                             if(dropowner->Stats->MP > dropowner->Stats->MaxMP )
                                dropowner->Stats->MP = dropowner->Stats->MaxMP;
                        }
                         break;
                        case 76:
                        {
-                            dropowner->CharInfo->stamina += (UseList.Index[thisdrop->item.itemnum]->affected_Amount);
+                            dropowner->CharInfo->stamina += (UseList.Index[thisdrop->item->itemnum]->affected_Amount);
                             if(dropowner->CharInfo->stamina > 5000)
                                dropowner->CharInfo->stamina = 5000;
                        }
@@ -1185,7 +1189,7 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
                             if(dropowner->Clan->clanid>0)
                             {
                                 //dropowner->Clan->CP += (UseList.Index[thisdrop->item.itemnum]->useeffect[1]);
-                                UINT points=UseList.Index[thisdrop->item.itemnum]->affected_Amount;
+                                UINT points=UseList.Index[thisdrop->item->itemnum]->affected_Amount;
                                 dropowner->Clan->CP=GServer->getClanPoints(dropowner->Clan->clanid);
                                 dropowner->Clan->CP+=points;
 
@@ -1234,7 +1238,7 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
             }
             else
             {
-                unsigned int tempslot = dropowner->AddItem( thisdrop->item );
+                unsigned int tempslot = dropowner->AddItem( *thisdrop->item );
                 if(tempslot!=0xffff)// we have slot
                 {
                     unsigned int slot1 = tempslot;
@@ -1247,8 +1251,8 @@ bool CWorldServer::pakPickDrop( CPlayer* thisclient, CPacket* P )
                     ADDBYTE    ( pak, 0x00 );
                     ADDBYTE    ( pak, slot1 );
                     ADDBYTE    ( pak, 0x00 );
-                    ADDDWORD   ( pak, BuildItemHead( dropowner->items[slot1] ) );
-                    ADDDWORD   ( pak, BuildItemData( dropowner->items[slot1] ) );
+                    ADDDWORD   ( pak, BuildItemHead( &dropowner->items[slot1] ) );
+                    ADDDWORD   ( pak, BuildItemData( &dropowner->items[slot1] ) );
                     ADDDWORD( pak, 0x00000000 );
                     ADDWORD ( pak, 0x0000 );
 
@@ -1318,21 +1322,21 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
 	WORD srcslot = GETWORD((*P), 0);
 	WORD destslot = GETWORD((*P), 2);
 
-	Log(MSG_INFO,"Trying to move item %i::%i (slot %i) to slot %i (where is %i::%i)",thisclient->items[srcslot].itemtype,thisclient->items[srcslot].itemnum,srcslot,destslot,thisclient->items[destslot].itemtype,thisclient->items[destslot].itemnum);
+	Log(MSG_INFO,"Trying to move item %i::%i (slot %i) to slot %i (where is %i::%i)", thisclient->items[srcslot].itemtype, thisclient->items[srcslot].itemnum, srcslot, destslot, thisclient->items[destslot].itemtype, thisclient->items[destslot].itemnum);
 	if(!CheckInventorySlot(thisclient, srcslot))
 	   return false;
 	if(!CheckInventorySlot(thisclient, destslot))
 	   return false;
 
     //LMA: it seems naRose sends the swap weirdly sometimes...
-    if(thisclient->items[srcslot].itemtype==0||thisclient->items[srcslot].itemnum==0)
+    if(thisclient->items[srcslot].itemtype == 0 || thisclient->items[srcslot].itemnum == 0)
     {
         //Log(MSG_WARNING,"Problem when trying to change slot %i to %i (item not there anymore?)",srcslot,destslot);
-        int tempslot=0;
-        tempslot=destslot;
-        destslot=srcslot;
-        srcslot=tempslot;
-        if(thisclient->items[srcslot].itemtype==0||thisclient->items[srcslot].itemnum==0)
+        int tempslot	= 0;
+        tempslot		= destslot;
+        destslot		= srcslot;
+        srcslot			= tempslot;
+        if(thisclient->items[srcslot].itemtype == 0 || thisclient->items[srcslot].itemnum == 0)
         {
             //Log(MSG_WARNING,"Problem (2) when trying to change slot %i to %i (item not there anymore?)",srcslot,destslot);
             return true;
@@ -1343,7 +1347,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
     //Log(MSG_INFO,"pakChangeEquip %i->%i before check",thisclient->CharInfo->charname,srcslot,destslot);
 
     //LMA: When trying to equip, we check some stats.
-    if(destslot>0&&destslot<12&&!thisclient->CheckStats(srcslot,destslot))
+    if(destslot > 0 && destslot < 12 && !thisclient->CheckStats(srcslot, destslot))
     {
         //Log(MSG_WARNING,"PakChangeEquip:: Equip refused (see ahead)",thisclient->CharInfo->charname);
         return true;
@@ -1354,8 +1358,8 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
 
     if (destslot < 13 && GServer->EquipList[thisclient->items[srcslot].itemtype].Index[thisclient->items[srcslot].itemnum]->level > thisclient->Stats->Level)
        return true;
-	if( destslot==0 ) destslot = thisclient->GetNewItemSlot( thisclient->items[srcslot] );
-	if( destslot==0xffff ) return true;
+	if( destslot == 0 ) destslot = thisclient->GetNewItemSlot( thisclient->items[srcslot] );
+	if( destslot == 0xffff ) return true;
 
     for(UINT i=0;i<15;i++)//Removes all positive buffs when equipment is changed
     {
@@ -1374,7 +1378,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
 	ADDWORD    ( pak, thisclient->clientid );
 	ADDWORD    ( pak, srcslot );
 	ADDWORD    ( pak, thisclient->items[srcslot].itemnum );
-	ADDWORD    ( pak, BuildItemRefine( thisclient->items[srcslot] ) );
+	ADDWORD    ( pak, BuildItemRefine( &thisclient->items[srcslot] ) );
 	ADDWORD    ( pak, thisclient->Stats->Move_Speed );
 	SendToVisible( &pak, thisclient );
 
@@ -1385,12 +1389,12 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
         ADDWORD    ( pak, thisclient->clientid );
         ADDWORD    ( pak, destslot );
         ADDWORD    ( pak, thisclient->items[destslot].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[destslot] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[destslot] ) );
         ADDWORD    ( pak, thisclient->Stats->Move_Speed );
         SendToVisible( &pak, thisclient );
     }
 
-    if( srcslot==7 || destslot==7 )
+    if( srcslot == 7 || destslot == 7 )
     {
         // if is two hand weapon, we have to check if have shield and unequip it
         UINT weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
@@ -1410,7 +1414,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
                 if(thisclient->items[8].itemnum!=0)
                 { // we should unequip the shield
                     UINT newslot = thisclient->GetNewItemSlot( thisclient->items[8] );
-                    if(newslot==0xffff)
+                    if(newslot == 0xffff)
                     {
                         // we have no slot for the shield, we have to change back the items
                         tmpitm = thisclient->items[destslot];
@@ -1426,7 +1430,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
                     ADDWORD    ( pak, thisclient->clientid );
                     ADDWORD    ( pak, 8 );
                     ADDWORD    ( pak, thisclient->items[8].itemnum );
-                    ADDWORD    ( pak, BuildItemRefine( thisclient->items[8] ) );
+                    ADDWORD    ( pak, BuildItemRefine( &thisclient->items[8] ) );
                     ADDWORD    ( pak, thisclient->Stats->Move_Speed );
                     SendToVisible( &pak, thisclient );
                 }
@@ -1475,7 +1479,7 @@ bool CWorldServer::pakChangeCart( CPlayer* thisclient, CPacket* P )
             }
             else
             {
-                if(good_type!=PatList.Index[thisclient->items[k].itemnum]->parttype)
+                if(good_type != PatList.Index[thisclient->items[k].itemnum]->parttype)
                 {
                     Log(MSG_WARNING,"%s has mixed type pieces on his cart...",thisclient->CharInfo->charname);
                     return true;
@@ -1500,7 +1504,7 @@ bool CWorldServer::pakChangeCart( CPlayer* thisclient, CPacket* P )
 
     //LMA: Getting good mspeed value for packet.
     thisclient->UpdateInventory( srcslot, destslot );
-    unsigned int lma_speed=thisclient->GetCartSpeed();
+    unsigned int lma_speed = thisclient->GetCartSpeed();
     thisclient->Stats->Move_Speed = thisclient->GetMoveSpeed( );
 
 	BEGINPACKET( pak, 0x7ca );
@@ -1546,7 +1550,7 @@ bool CWorldServer::pakStartAttack( CPlayer* thisclient, CPacket* P )
     {
         if(thisclient->items[136].itemnum == 0 || thisclient->items[139].itemnum == 0)
         {
-            Log(MSG_WARNING,"%s wants to attack but without motor %i or weapon %i ?",thisclient->CharInfo->charname,thisclient->items[136].itemnum,thisclient->items[139].itemnum);
+            Log(MSG_WARNING,"%s wants to attack but without motor %i or weapon %i ?", thisclient->CharInfo->charname, thisclient->items[136].itemnum, thisclient->items[139].itemnum);
             return true;
         }
         if(thisclient->items[136].lifespan == 0)
@@ -2514,7 +2518,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 
 
             //LMA: to avoid mem bug.
-            thisitem.count=tmpcount;
+            thisitem.count = tmpcount;
             unsigned newslot = thisclient->GetNewItemSlot( thisitem );
 			if ( newslot == 0xffff ) { ncount-=1; break; }
 			int thisslotcount = 999 - thisclient->items[newslot].count;
@@ -2530,9 +2534,9 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 			thisitem.gem = 0;
 			thisitem.sp_value=0;
 
-			if(thisitem.itemtype==14)
+			if(thisitem.itemtype == 14)
 			{
-			    thisitem.sp_value=thisitem.lifespan*10;
+			    thisitem.sp_value = thisitem.lifespan * 10;
 			}
 
 			thisitem.last_sp_value=0;
@@ -2673,14 +2677,14 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                         type = UseList.Index[thisitem.itemnum]->type;
                         bprice = UseList.Index[thisitem.itemnum]->price;
                         pricerate = UseList.Index[thisitem.itemnum]->pricerate;
-                        pvalue = UseList.Index[thisitem.itemnum]->pricevalue;
+                        //pvalue = UseList.Index[thisitem.itemnum]->pricevalue;		//PY this is Bollox!!! there IS NO pricevalue in the STB table
                     }
                     else
                     {
                         type = NaturalList.Index[thisitem.itemnum]->type;
                         bprice = NaturalList.Index[thisitem.itemnum]->price;
                         pricerate = NaturalList.Index[thisitem.itemnum]->pricerate;
-                        pvalue = NaturalList.Index[thisitem.itemnum]->pricevalue;
+                        //pvalue = NaturalList.Index[thisitem.itemnum]->pricevalue;	//PY this is Bollox!!! there IS NO pricevalue in the STB table
                     }
                     unsigned int value = 0;
                     float price = 0;
@@ -2703,23 +2707,23 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                                 flag = true;
                     if(flag)
                     {
-                        value = pvalue;
-                        if(value>=11)
+                        //value = pvalue;			//PY NOT happening as pvalue doesn't exist. Therefore value is always equal to zero
+                        if(value >= 11)				//Never true
                             value ^= 0xffffffff;
                         else
-                            value = values[value];
-                        value -= 0x32;
-                        value *= pricerate;
-                        price = value * 0.001;
-                        price += 1;
-                        price *= bprice;
-                        price += 0.5;
+                            value = values[value];	//so value is always going to be 0x32
+                        value -= 0x32;				//And now we subtract 0x32 so it's fucking zero again
+                        value *= pricerate;			//still zero
+                        price = value * 0.001;		//and now price is also zero
+                        price += 1;					//Oh look!! Now it's 1
+                        price *= bprice;			//bprice is the basic price straight from the STB which means that price is now equal to bprice
+                        price += 0.5;				//plus a half for some reason
 
                         //LMA: price tweak.
-                        if(!is_clanshop&&!is_union)
+                        if(!is_clanshop && !is_union)
                         {
                             //price = (float)floor(price/1.25);
-                            price = (float)floor(price*pc_reb);
+                            price = (float)floor(price * pc_reb);	//pc_reb has something to do with dealer discount
                         }
                         else
                         {
@@ -3037,8 +3041,8 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 			thisclient->SaveSlot41(newslot);
 
 			ADDBYTE  ( pak, newslot );
-			ADDDWORD ( pak, BuildItemHead( thisclient->items[newslot] ) );
-			ADDDWORD ( pak, BuildItemData( thisclient->items[newslot] ) );
+			ADDDWORD ( pak, BuildItemHead( &thisclient->items[newslot] ) );
+			ADDDWORD ( pak, BuildItemData( &thisclient->items[newslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
 
@@ -3112,9 +3116,9 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 		CItem thisitem = thisclient->items[slotid];
 		thisitem.count = count;
 
-		if (thisclient->items[slotid].count<thisitem.count)
+		if (thisclient->items[slotid].count < thisitem.count)
 		{
-          Log(MSG_HACK, "[NPC-SELL] Player %s tryes to sell %i [%i:%i], but has only %i",thisclient->CharInfo->charname,thisitem.count,thisitem.itemtype,thisitem.itemnum,thisclient->items[slotid].count);
+          Log(MSG_HACK, "[NPC-SELL] Player %s tryes to sell %i [%i:%i], but has only %i", thisclient->CharInfo->charname, thisitem.count, thisitem.itemtype, thisitem.itemnum, thisclient->items[slotid].count);
           return true;
         }
 
@@ -3132,7 +3136,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
             {
                 float price = 0;
                 //price = 7.142857E-05F * 5000;
-                if(thisitem.itemtype<10)
+                if(thisitem.itemtype < 10)
                 {
                     price *= EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
                 }
@@ -3163,7 +3167,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 					//Should fix the merchandising skill
 
                 //price = (float)floor(price);
-    			Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f",thisclient->CharInfo->charname,thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
+    			Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f", thisclient->CharInfo->charname, thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
         		thisclient->CharInfo->Zulies += (long int)price*count;
             }
             break;
@@ -3242,7 +3246,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                         }
                     }
                     price = (float)floor(price);
-                	Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f",thisclient->CharInfo->charname,thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
+                	Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f", thisclient->CharInfo->charname, thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
                     thisclient->CharInfo->Zulies += (long int)price*count;
                 }
                 else
@@ -3316,8 +3320,8 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
         if( thisclient->items[slotid].count <=0 )
     		ClearItem( thisclient->items[slotid] );
 		ADDBYTE( pak, slotid );
-		ADDDWORD( pak, BuildItemHead( thisclient->items[slotid] ) );
-		ADDDWORD( pak, BuildItemData( thisclient->items[slotid] ) );
+		ADDDWORD( pak, BuildItemHead( &thisclient->items[slotid] ) );
+		ADDDWORD( pak, BuildItemData( &thisclient->items[slotid] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
 
@@ -3450,16 +3454,16 @@ bool CWorldServer::pakStartSkill ( CPlayer* thisclient, CPacket* P )
         int weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
         if (weapontype == BOW || weapontype == GUN || weapontype == LAUNCHER || weapontype == CROSSBOW)
         {
-            if( weapontype == BOW && thisclient->items[132].count<1 )
+            if( weapontype == BOW && thisclient->items[132].count < 1 )
                 return true;
             else
-            if( weapontype == GUN && thisclient->items[133].count<1 )
+            if( weapontype == GUN && thisclient->items[133].count < 1 )
                 return true;
             else
-            if( weapontype == LAUNCHER && thisclient->items[134].count<1)
+            if( weapontype == LAUNCHER && thisclient->items[134].count < 1)
                 return true;
             else
-            if( weapontype == CROSSBOW && thisclient->items[132].count<1 )
+            if( weapontype == CROSSBOW && thisclient->items[132].count < 1 )
                 return true;
         }
         else
@@ -3675,7 +3679,7 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
                     {
                         if(thisclient->Trade->trade_itemid[i]!=0&&(thisclient->Trade->trade_itemid[i]==thisclient->Trade->trade_itemid[ii]))
                         {
-                          Log(MSG_HACK, "[TRADE] Player %s tried to dupe item in slot %i (%u::%u)",thisclient->CharInfo->charname,thisclient->Trade->trade_itemid[i],thisclient->items[thisclient->Trade->trade_itemid[i]].itemtype,thisclient->items[thisclient->Trade->trade_itemid[i]].itemnum);
+                          Log(MSG_HACK, "[TRADE] Player %s tried to dupe item in slot %i (%u::%u)", thisclient->CharInfo->charname, thisclient->Trade->trade_itemid[i], thisclient->items[thisclient->Trade->trade_itemid[i]].itemtype, thisclient->items[thisclient->Trade->trade_itemid[i]].itemnum);
                           thisclient->CharInfo->Zulies=zulythis;
                           otherclient->CharInfo->Zulies=zulyother;
                           return true;
@@ -3696,7 +3700,7 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 						//LMA: anti hack check.
 						if(thisclient->items[thisclient->Trade->trade_itemid[i]].count < thisclient->Trade->trade_count[i])
 						{
-                          Log(MSG_HACK, "[TRADE] Player %s has to trade %i [%i:%i], but has only %i",thisclient->CharInfo->charname,thisclient->Trade->trade_count[i],thisclient->items[thisclient->Trade->trade_itemid[i]].itemtype,thisclient->items[thisclient->Trade->trade_itemid[i]].itemnum,thisclient->items[thisclient->Trade->trade_itemid[i]].count);
+                          Log(MSG_HACK, "[TRADE] Player %s has to trade %i [%i:%i], but has only %i", thisclient->CharInfo->charname, thisclient->Trade->trade_count[i],thisclient->items[thisclient->Trade->trade_itemid[i]].itemtype, thisclient->items[thisclient->Trade->trade_itemid[i]].itemnum, thisclient->items[thisclient->Trade->trade_itemid[i]].count);
           				  thisclient->CharInfo->Zulies=zulythis;
         				  otherclient->CharInfo->Zulies=zulyother;
                           return true;
@@ -3708,7 +3712,7 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 						//LMA: anti hack check.
 						if(otherclient->items[otherclient->Trade->trade_itemid[i]].count<otherclient->Trade->trade_count[i])
 						{
-                          Log(MSG_HACK, "[TRADE] Player %s has to trade %i [%i:%i], but has only %i",otherclient->CharInfo->charname,otherclient->Trade->trade_count[i],otherclient->items[otherclient->Trade->trade_itemid[i]].itemtype,otherclient->items[otherclient->Trade->trade_itemid[i]].itemnum,otherclient->items[otherclient->Trade->trade_itemid[i]].count);
+                          Log(MSG_HACK, "[TRADE] Player %s has to trade %i [%i:%i], but has only %i",otherclient->CharInfo->charname,otherclient->Trade->trade_count[i],otherclient->items[otherclient->Trade->trade_itemid[i]].itemtype, otherclient->items[otherclient->Trade->trade_itemid[i]].itemnum, otherclient->items[otherclient->Trade->trade_itemid[i]].count);
           				  thisclient->CharInfo->Zulies=zulythis;
         				  otherclient->CharInfo->Zulies=zulyother;
                           return true;
@@ -3729,9 +3733,9 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 						thisitem.sp_value=0;
 						thisitem.last_sp_value=0;
 						unsigned newslot = otherclient->GetNewItemSlot( thisitem );
-						if(newslot==0xffff) continue;
+						if(newslot == 0xffff) continue;
 						thisclient->items[thisclient->Trade->trade_itemid[i]].count -= thisclient->Trade->trade_count[i];
-						if( thisclient->items[thisclient->Trade->trade_itemid[i]].count<=0)
+						if( thisclient->items[thisclient->Trade->trade_itemid[i]].count <= 0)
       						ClearItem(thisclient->items[thisclient->Trade->trade_itemid[i]]);
                         if (otherclient->items[newslot].count > 0)
                             thisitem.count = otherclient->items[newslot].count + thisclient->Trade->trade_count[i];
@@ -3739,13 +3743,13 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
                             thisitem.count = thisclient->Trade->trade_count[i];
                         otherclient->items[newslot]=thisitem;
 						ADDBYTE( pakt, (unsigned char)thisclient->Trade->trade_itemid[i] );
-						ADDDWORD( pakt, BuildItemHead( thisclient->items[thisclient->Trade->trade_itemid[i]] ) );
-						ADDDWORD( pakt, BuildItemData( thisclient->items[thisclient->Trade->trade_itemid[i]] ) );
+						ADDDWORD( pakt, BuildItemHead( &thisclient->items[thisclient->Trade->trade_itemid[i]] ) );
+						ADDDWORD( pakt, BuildItemData( &thisclient->items[thisclient->Trade->trade_itemid[i]] ) );
                         ADDDWORD( pakt, 0x00000000 );
                         ADDWORD ( pakt, 0x0000 );
 						ADDBYTE( pako, newslot );
-						ADDDWORD( pako, BuildItemHead( otherclient->items[newslot] ) );
-						ADDDWORD( pako, BuildItemData( otherclient->items[newslot] ) );
+						ADDDWORD( pako, BuildItemHead( &otherclient->items[newslot] ) );
+						ADDDWORD( pako, BuildItemData( &otherclient->items[newslot] ) );
                         ADDDWORD( pako, 0x00000000 );
                         ADDWORD ( pako, 0x0000 );
 						tucount++;
@@ -3757,15 +3761,15 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 					if(otherclient->Trade->trade_count[i] > 0)
                     {
 						CItem thisitem = otherclient->items[otherclient->Trade->trade_itemid[i]];
-						thisitem.sig_data=0;
-						thisitem.sig_head=0;
-						thisitem.sig_gem=0;
-                        thisitem.sp_value=0;
-                        thisitem.last_sp_value=0;
+						thisitem.sig_data		= 0;
+						thisitem.sig_head		= 0;
+						thisitem.sig_gem		= 0;
+                        thisitem.sp_value		= 0;
+                        thisitem.last_sp_value	= 0;
 						unsigned newslot = thisclient->GetNewItemSlot( thisitem );
 						if(newslot==0xffff) continue;
 						otherclient->items[otherclient->Trade->trade_itemid[i]].count -= otherclient->Trade->trade_count[i];
-						if( otherclient->items[otherclient->Trade->trade_itemid[i]].count<=0 )
+						if( otherclient->items[otherclient->Trade->trade_itemid[i]].count <= 0 )
       						ClearItem( otherclient->items[otherclient->Trade->trade_itemid[i]] );
                         if (thisclient->items[newslot].count > 0)
                             thisitem.count = thisclient->items[newslot].count + otherclient->Trade->trade_count[i];
@@ -3773,13 +3777,13 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
                             thisitem.count = otherclient->Trade->trade_count[i];
                         thisclient->items[newslot]=thisitem;
 						ADDBYTE( pako, (unsigned char)otherclient->Trade->trade_itemid[i] );
-						ADDDWORD( pako, BuildItemHead( otherclient->items[otherclient->Trade->trade_itemid[i]] ) );
-						ADDDWORD( pako, BuildItemData( otherclient->items[otherclient->Trade->trade_itemid[i]] ) );
+						ADDDWORD( pako, BuildItemHead( &otherclient->items[otherclient->Trade->trade_itemid[i]] ) );
+						ADDDWORD( pako, BuildItemData( &otherclient->items[otherclient->Trade->trade_itemid[i]] ) );
                         ADDDWORD( pako, 0x00000000 );
                         ADDWORD ( pako, 0x0000 );
 						ADDBYTE( pakt, newslot );
-						ADDDWORD( pakt, BuildItemHead( thisclient->items[newslot] ) );
-						ADDDWORD( pakt, BuildItemData( thisclient->items[newslot] ) );
+						ADDDWORD( pakt, BuildItemHead( &thisclient->items[newslot] ) );
+						ADDDWORD( pakt, BuildItemData( &thisclient->items[newslot] ) );
                         ADDDWORD( pakt, 0x00000000 );
                         ADDWORD ( pakt, 0x0000 );
 						tucount++;
@@ -3845,14 +3849,14 @@ bool CWorldServer::pakTradeAdd ( CPlayer* thisclient, CPacket* P )
 		if( count != 0 )
         {
             //add a slot.
-            if(count>thisclient->items[slotid].count)
+            if(count > thisclient->items[slotid].count)
                 return false;
 
             for (int ii=islot+1;ii<10;ii++)
             {
-                if(slotid!=0&&(slotid==thisclient->Trade->trade_itemid[ii]))
+                if(slotid!=0&&(slotid == thisclient->Trade->trade_itemid[ii]))
                 {
-                    Log(MSG_HACK, "[TRADEADD] Player %s tried to dupe item in slot %i (%u::%u)",thisclient->CharInfo->charname,slotid,thisclient->items[slotid].itemtype,thisclient->items[slotid].itemnum);
+                    Log(MSG_HACK, "[TRADEADD] Player %s tried to dupe item in slot %i (%u::%u)", thisclient->CharInfo->charname, slotid, thisclient->items[slotid].itemtype,thisclient->items[slotid].itemnum);
                     return false;
                 }
 
@@ -3861,8 +3865,8 @@ bool CWorldServer::pakTradeAdd ( CPlayer* thisclient, CPacket* P )
 			thisclient->Trade->trade_count[islot] = count;
 			thisclient->Trade->trade_itemid[islot] = slotid;
 			CItem tmpitem = thisclient->items[slotid]; tmpitem.count = count;
-			ADDDWORD( pak, BuildItemHead( tmpitem ) );
-			ADDDWORD( pak, BuildItemData( tmpitem ) );
+			ADDDWORD( pak, BuildItemHead( &tmpitem ) );
+			ADDDWORD( pak, BuildItemData( &tmpitem ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
 		}
@@ -3894,7 +3898,8 @@ void CWorldServer::pakQuestData( CPlayer *thisclient )
     {
         ADDWORD( pak,  thisclient->quest.quests[i].QuestID );
         long int Time = 0;
-        if (thisclient->quest.quests[i].QuestID > 0 && STB_QUEST.rows[thisclient->quest.quests[i].QuestID][1] > 0) {
+        if (thisclient->quest.quests[i].QuestID > 0 && STB_QUEST.rows[thisclient->quest.quests[i].QuestID][1] > 0) 
+		{
             Time += thisclient->quest.quests[i].StartTime; // Start time
             Time += STB_QUEST.rows[thisclient->quest.quests[i].QuestID][1] * 10; // Time to finish
             Time -= time(NULL); // Current time
@@ -3908,8 +3913,8 @@ void CWorldServer::pakQuestData( CPlayer *thisclient )
             if (thisclient->quest.quests[i].Items[j].itemnum != 0) {
                 //ADDWORD( pak,  thisclient->quest.quests[i].Items[j].GetPakHeader() );
                 //ADDDWORD( pak,  thisclient->quest.quests[i].Items[j].GetPakData() );
-                ADDDWORD( pak, BuildItemHead( thisclient->quest.quests[i].Items[j] ) );
-                ADDDWORD( pak, BuildItemData( thisclient->quest.quests[i].Items[j] ) );
+                ADDDWORD( pak, BuildItemHead( &thisclient->quest.quests[i].Items[j] ) );
+                ADDDWORD( pak, BuildItemData( &thisclient->quest.quests[i].Items[j] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
             } else {
@@ -4526,8 +4531,8 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
     CUseInfo* thisuse = GetUseItemInfo( thisclient, slot);
     if(thisuse == NULL)
     {
-        Log(MSG_WARNING,"%s [%i]:: Invalid Item, Item: (%i::%i).",thisclient->CharInfo->charname,
-        thisclient->clientid,thisclient->items[slot].itemtype,thisclient->items[slot].itemnum);
+        Log(MSG_WARNING,"%s [%i]:: Invalid Item, Item: (%i::%i).", thisclient->CharInfo->charname,
+        thisclient->clientid, thisclient->items[slot].itemtype, thisclient->items[slot].itemnum);
         return true;
     }
 
@@ -5051,7 +5056,7 @@ bool CWorldServer::pakEquipABC ( CPlayer* thisclient, CPacket* P )
         type=300;
     }
 	CItem tmpitm = thisclient->items[slot];
-	thisclient->items[slot] =thisclient->items[dest];
+	thisclient->items[slot] = thisclient->items[dest];
 	thisclient->items[dest] = tmpitm;
 
 	thisclient->UpdateInventory( dest, slot );
@@ -5125,7 +5130,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         {
             statshighget = 200;
         }
-        else if (myrange>=250&&myrange<300)
+        else if (myrange >= 250 && myrange < 300)
         {
             statshighget = 250;
         }
@@ -5133,7 +5138,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         {
             statshighget = 275;
         }
-        else if (myrange>=350)
+        else if (myrange >= 350)
         {
             statshighget = 300;
         }
@@ -5141,62 +5146,62 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         int setstatrange=(statshighget-statslowget)+1;
         item.stats = statslowget+int(setstatrange*rand()/(RAND_MAX + 1.0));
 
-        if(item.stats>300)
+        if(item.stats > 300)
         {
-            item.stats=300;
+            item.stats	= 300;
         }
 
         Log(MSG_INFO,"Craft item has a stat %i",item.stats);
-        item.appraised = 1;
+        item.appraised	= 1;
 	}
 	else
 	{
-        item.stats = 0;
-        item.appraised = 0;
+        item.stats		= 0;
+        item.appraised	= 0;
         Log(MSG_INFO,"Craft item has NO stat");
 	}
 
 
     //LMA: Craft success or failure?
-    int failure=0;
-    UINT craftID=0; //LMA: Searching skill
-    UINT craft_level=0; //LMA: Searching skill
-    item.sp_value=0;
-    item.last_sp_value=-1;
+    int failure			= 0;
+    UINT craftID		= 0; //LMA: Searching skill
+    UINT craft_level	= 0; //LMA: Searching skill
+    item.sp_value		= 0;
+    item.last_sp_value	= -1;
     switch(item.itemtype)
     {
         case 10:
         {
             //Use
-            failure=UseList.Index[item.itemnum]->craft_difficult;
-            craftID=UseList.Index[item.itemnum]->craft;
-            craft_level=UseList.Index[item.itemnum]->craftlevel;
+            failure		= UseList.Index[item.itemnum]->craft_difficult;
+            craftID		= UseList.Index[item.itemnum]->craft_skill;
+            craft_level	= UseList.Index[item.itemnum]->craft_level;
         }
         break;
         case 11:
         {
             //JEM
-            failure=JemList.Index[item.itemnum]->craft_difficult;
-            craftID=JemList.Index[item.itemnum]->craft;
-            craft_level=JemList.Index[item.itemnum]->craft_level;
+            failure		= JemList.Index[item.itemnum]->craft_difficult;
+            craftID		= JemList.Index[item.itemnum]->craft_skill;
+            craft_level	= JemList.Index[item.itemnum]->craft_level;
         }
         break;
         case 14:
         {
             //PAT
-            failure=PatList.Index[item.itemnum]->craft_difficult;
-            item.sp_value=item.lifespan*10;
-            craftID=PatList.Index[item.itemnum]->craft;
-            craft_level=PatList.Index[item.itemnum]->craft_level;
+            failure		= PatList.Index[item.itemnum]->craft_difficult;
+            item.sp_value = item.lifespan*10;
+            craftID		= PatList.Index[item.itemnum]->craft_skill;
+            craft_level	= PatList.Index[item.itemnum]->craft_level;
 
             //LMA: Let's check if it's a painting job.
-            for(char used=5; used != 13; used +=2)
+            for(char used = 5; used != 13; used += 2)
             {
                 WORD material= GETWORD((*P), used);
                 if(CheckInventorySlot(thisclient,material))
                 {
                     //PAT painting: 12::442
-                    if (thisclient->items[material].itemnum==442&&thisclient->items[material].itemtype==12)
+                    if (thisclient->items[material].itemnum == 442 && thisclient->items[material].itemtype == 12)
                     {
                         painting=true;
                         break;
@@ -5213,13 +5218,13 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
             //Equiplist.
             if(item.itemtype>=1&&item.itemtype<=9)
             {
-                failure=EquipList[item.itemtype].Index[item.itemnum]->craft_difficult;
-                craftID=EquipList[item.itemtype].Index[item.itemnum]->craft;
-                craft_level=EquipList[item.itemtype].Index[item.itemnum]->craft_level;
+                failure		= EquipList[item.itemtype].Index[item.itemnum]->craft_difficult;
+                craftID		= EquipList[item.itemtype].Index[item.itemnum]->craft_skill;
+                craft_level	= EquipList[item.itemtype].Index[item.itemnum]->craft_level;
             }
             else
             {
-                Log(MSG_HACK,"Incorrect Itemtype in craft %i, player %s",item.itemtype,thisclient->CharInfo->charname);
+                Log(MSG_HACK,"Incorrect Itemtype in craft %i, player %s", item.itemtype, thisclient->CharInfo->charname);
                 return true;
             }
 
@@ -5228,7 +5233,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
     }
 
     //LMA: Searching for the good skill in player's skill list.
-    if(craftID==0||craft_level==0)
+    if(craftID == 0 || craft_level == 0)
     {
         Log(MSG_HACK,"Player %s tried to craft item %i::%i with incorrect craft values %i,%i",thisclient->CharInfo->charname,item.itemtype,item.itemnum,craftID,craft_level);
         return true;
@@ -5460,16 +5465,16 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
             int	materialnumber = 0;
             if(item.itemtype<10)
             {
-                materialnumber = EquipList[item.itemtype].Index[item.itemnum]->material;
+                materialnumber = EquipList[item.itemtype].Index[item.itemnum]->craft_recipe;
             }
             else
             {
                 switch(item.itemtype)
                 {
                     //UseList by core
-                    case 10:materialnumber = UseList.Index[item.itemnum]->material;break;
-                    case 11:materialnumber = JemList.Index[item.itemnum]->material;break;
-                    case 14:materialnumber = PatList.Index[item.itemnum]->material;break;
+                    case 10:materialnumber = UseList.Index[item.itemnum]->craft_recipe;break;
+                    case 11:materialnumber = JemList.Index[item.itemnum]->craft_recipe;break;
+                    case 14:materialnumber = PatList.Index[item.itemnum]->craft_recipe;break;
                 }
             }
 
@@ -5482,7 +5487,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
                     break;
                 }
 
-                WORD material= GETWORD((*P), used);
+                WORD material = GETWORD((*P), used);
                 if (material != 0)
                 {
                     if(!CheckInventorySlot( thisclient, material))
@@ -5551,35 +5556,35 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
 	item.socketed = 0;
 	item.gem = 0;
 
-	unsigned newslot= thisclient->GetNewItemSlot( item );
-	if (newslot !=0xffff)
+	unsigned newslot = thisclient->GetNewItemSlot( item );
+	if (newslot != 0xffff)
     {
 		//get material used lookup number
 		int	materialnumber = 0;
 		if(item.itemtype<10)
 		{
-            materialnumber = EquipList[item.itemtype].Index[item.itemnum]->material;
+            materialnumber = EquipList[item.itemtype].Index[item.itemnum]->craft_recipe;
         }
         else
         {
             switch(item.itemtype)
             {
                 //UseList by core
-                case 10:materialnumber = UseList.Index[item.itemnum]->material;break;
-                case 11:materialnumber = JemList.Index[item.itemnum]->material;break;
-                case 14:materialnumber = PatList.Index[item.itemnum]->material;break;
+                case 10:materialnumber = UseList.Index[item.itemnum]->craft_recipe;break;
+                case 11:materialnumber = JemList.Index[item.itemnum]->craft_recipe;break;
+                case 14:materialnumber = PatList.Index[item.itemnum]->craft_recipe;break;
             }
         }
 
         //LMA: We have the material number, we try to get the numbers of materials expected.
         UINT mat_needed[4];
-        int nb_mat_needed=0;
-        int nb_items_packet=0;
+        int nb_mat_needed	= 0;
+        int nb_items_packet = 0;
         for(int j=0;j<4;j++)
         {
-            mat_needed[j]=0;
+            mat_needed[j]	= 0;
 
-            if(ProductList.Index[materialnumber]->amount[j]>0)
+            if(ProductList.Index[materialnumber]->amount[j] > 0)
             {
                 nb_mat_needed++;
             }
@@ -5587,10 +5592,10 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         }
 
         //checking if we have the nb of slots expected.
-		for(char used=5; used != 13; used +=2)
+		for(char used=5; used != 13; used += 2)
         {
             WORD material= GETWORD((*P), used);
-            if (material<=0)
+            if (material <= 0)
             {
                 continue;
             }
@@ -5680,9 +5685,9 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         }
 
         //LMA: Stackable fix.
-        if (item.itemtype>=10&&item.itemtype<=12)
+        if (item.itemtype >= 10 && item.itemtype <= 12)
         {
-            item.count+=thisclient->items[newslot].count;
+            item.count += thisclient->items[newslot].count;
         }
 
 		thisclient->items[newslot] = item;
@@ -5722,7 +5727,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
         ADDWORD( pak, 0xcc);
         //LMA: end of change.
 
-        ADDDWORD(pak, BuildItemHead(item));
+        ADDDWORD(pak, BuildItemHead(&item));
 
          if (item.itemtype == 11)
          {
@@ -5731,7 +5736,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
          }
          else
          {
-             ADDDWORD(pak, BuildItemData(item));
+             ADDDWORD(pak, BuildItemData(&item));
          }
 
         ADDDWORD( pak, 0x00000000 );
@@ -5919,8 +5924,8 @@ bool CWorldServer::pakStorage( CPlayer* thisclient, CPacket* P)
            		if( thisclient->storageitems[i].itemtype !=0 )
            		{
                     ADDBYTE    ( pak, i );
-                  	ADDDWORD   ( pak, BuildItemHead( thisclient->storageitems[i] ) );
-               		ADDDWORD   ( pak, BuildItemData( thisclient->storageitems[i] ) );
+                  	ADDDWORD   ( pak, BuildItemHead( &thisclient->storageitems[i] ) );
+               		ADDDWORD   ( pak, BuildItemData( &thisclient->storageitems[i] ) );
                     ADDDWORD( pak, 0x00000000 );
                     ADDWORD ( pak, 0x0000 );
                 }
@@ -6033,20 +6038,20 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
             }
 			//End of deposit Fee.
 
-            int newslot=0;
+            int newslot = 0;
             if(newitem.itemtype>9 && newitem.itemtype<14)
             {
                 WORD count = GETWORD((*P),6);
-                if(count>thisclient->items[itemslot].count)
+                if(count > thisclient->items[itemslot].count)
                     count = thisclient->items[itemslot].count;
                 newitem.count = count;
 
                 newslot = thisclient->GetNewStorageItemSlot ( newitem );
-                if(newslot==0xffff)
+                if(newslot == 0xffff)
                     return true;
 
                 thisclient->items[itemslot].count -= count;
-                if(thisclient->items[itemslot].count<=0)
+                if(thisclient->items[itemslot].count <= 0)
                     ClearItem(thisclient->items[itemslot]);
             }
             else
@@ -6062,10 +6067,10 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
             //Log(MSG_INFO,"New (?) slot for deposit: %i",newslot);
 
             //LMA: New code (stackables?)
-            if (thisclient->storageitems[newslot].itemnum!=0)
+            if (thisclient->storageitems[newslot].itemnum != 0)
             {
                //Log(MSG_INFO,"it should be a stackable in slot: %i, from %i (+%i)",newslot,thisclient->storageitems[newslot].count,newitem.count);
-               newitem.count+=thisclient->storageitems[newslot].count;
+               newitem.count += thisclient->storageitems[newslot].count;
                //Log(MSG_INFO,"so new=%i",newitem.count);
             }
             else
@@ -6103,8 +6108,8 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
            		if( thisclient->storageitems[i].itemtype !=0 )
            		{
                     ADDBYTE    ( pak, i );
-                  	ADDDWORD   ( pak, BuildItemHead( thisclient->storageitems[i] ) );
-               		ADDDWORD   ( pak, BuildItemData( thisclient->storageitems[i] ) );
+                  	ADDDWORD   ( pak, BuildItemHead( &thisclient->storageitems[i] ) );
+               		ADDDWORD   ( pak, BuildItemData( &thisclient->storageitems[i] ) );
                     ADDDWORD( pak, 0x00000000 );
                     ADDWORD ( pak, 0x0000 );
                 }
@@ -6139,14 +6144,14 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
 
             //CItem newitem =  newitem = thisclient->storageitems[storageslot];
             CItem newitem = thisclient->storageitems[storageslot];
-            if(newitem.itemtype>9 && newitem.itemtype<14)
+            if(newitem.itemtype > 9 && newitem.itemtype < 14)
             {
-                WORD count = GETWORD((*P),6);
-                if( count>thisclient->storageitems[storageslot].count )
+                WORD count = GETWORD((*P), 6);
+                if( count > thisclient->storageitems[storageslot].count )
                     count = thisclient->storageitems[storageslot].count;
                 newitem.count = count;
                 thisclient->storageitems[storageslot].count -= count;
-                if(thisclient->storageitems[storageslot].count<=0)
+                if(thisclient->storageitems[storageslot].count <= 0)
                     ClearItem(thisclient->storageitems[storageslot]);
             }
             else
@@ -6163,10 +6168,10 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
             }
 
             int amount = 0;
-            if(thisclient->items[newslot].count>0)
+            if(thisclient->items[newslot].count > 0)
             {
               int amount = thisclient->items[newslot].count;
-			  newitem.count+=amount;
+			  newitem.count += amount;
             }
             if( newitem.count > 999 )
             {
@@ -6209,8 +6214,8 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
             */
             //The above code doesn't work since the change from 0x07ae to 0x07c8 so we have to force teh storage and inventory windows to update
 
-            if(thisclient->storageitems[storageslot].itemnum==0)
-                thisclient->nstorageitems--;
+            if(thisclient->storageitems[storageslot].itemnum == 0)
+                thisclient->nstorageitems --;
 
             //LMA: need to save the storage item...
             SaveSlotStorage(thisclient,storageslot);
@@ -6223,11 +6228,11 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
             {
            		if( thisclient->storageitems[i].itemtype !=0 )
            		{
-                    ADDBYTE    ( pak, i );
-                  	ADDDWORD   ( pak, BuildItemHead( thisclient->storageitems[i] ) );
-               		ADDDWORD   ( pak, BuildItemData( thisclient->storageitems[i] ) );
-                    ADDDWORD( pak, 0x00000000 );
-                    ADDWORD ( pak, 0x0000 );
+                    ADDBYTE		( pak, i );
+                  	ADDDWORD	( pak, BuildItemHead( &thisclient->storageitems[i] ) );
+               		ADDDWORD	( pak, BuildItemData( &thisclient->storageitems[i] ) );
+                    ADDDWORD	( pak, 0x00000000 );
+                    ADDWORD		( pak, 0x0000 );
                 }
             }
             ADDQWORD( pak, thisclient->CharInfo->Storage_Zulies );
@@ -6319,7 +6324,7 @@ bool CWorldServer::pakOpenShop( CPlayer* thisclient, CPacket* P )
     BYTE nbuying = GETBYTE((*P),1);
     if(nselling>30 || nbuying>30)
         return true;
-    int nchar = ((nselling + nbuying) * (12+lma_offset) ) + nselling + nbuying + 2;
+    int nchar = ((nselling + nbuying) * (12 + lma_offset) ) + nselling + nbuying + 2;
     strncpy(thisclient->Shop->name ,(char*)&(*P).Buffer[nchar] , P->Size-nchar );
 
     Log(MSG_INFO,"[Create] Begin Shop %s:",thisclient->Shop->name);
@@ -6332,7 +6337,7 @@ bool CWorldServer::pakOpenShop( CPlayer* thisclient, CPacket* P )
         if(!CheckInventorySlot( thisclient, slot))
             return false;
         thisclient->Shop->SellingList[i].slot = slot;
-        if( thisclient->items[slot].itemtype>9 && thisclient->items[slot].itemtype<14 )
+        if( thisclient->items[slot].itemtype > 9 && thisclient->items[slot].itemtype < 14 )
         {
             int itemCount = GETWORD((*P),n+5);
             if (thisclient->items[slot].count < itemCount)
@@ -6341,10 +6346,10 @@ bool CWorldServer::pakOpenShop( CPlayer* thisclient, CPacket* P )
         }
         else
             thisclient->Shop->SellingList[i].count = 1;
-        thisclient->Shop->SellingList[i].price = GETDWORD((*P),n+9+lma_offset);
+        thisclient->Shop->SellingList[i].price = GETDWORD((*P),n + 9 + lma_offset);
 
         //LMA Log:
-        Log(MSG_INFO,"[S-%i/%i], Item (%i:%i), slot %i, Nb %i, Price %i",i+1,nselling,thisclient->items[slot].itemtype,thisclient->items[slot].itemnum,slot,thisclient->Shop->SellingList[i].count,thisclient->Shop->SellingList[i].price);
+        Log(MSG_INFO,"[S-%i/%i], Item (%i:%i), slot %i, Nb %i, Price %i", i + 1, nselling ,thisclient->items[slot].itemtype, thisclient->items[slot].itemnum, slot, thisclient->Shop->SellingList[i].count, thisclient->Shop->SellingList[i].price);
     }
     for(int i=0;i<nbuying;i++)
     {
@@ -6412,22 +6417,22 @@ bool CWorldServer::pakShowShop( CPlayer* thisclient, CPacket* P )
         CItem thisitem =  otherclient->items[otherclient->Shop->SellingList[i].slot];
         thisitem.count = otherclient->Shop->SellingList[i].count;
         ADDBYTE     ( pak, i );
-        ADDDWORD    ( pak, BuildItemHead( thisitem ) );
-        ADDDWORD    ( pak, BuildItemData( thisitem ) );
-        ADDDWORD( pak, 0x00000000 );
-        ADDWORD ( pak, 0x0000 );
-       ADDDWORD    ( pak, otherclient->Shop->SellingList[i].price );
+        ADDDWORD    ( pak, BuildItemHead( &thisitem ) );
+        ADDDWORD    ( pak, BuildItemData( &thisitem ) );
+        ADDDWORD	( pak, 0x00000000 );
+        ADDWORD		( pak, 0x0000 );
+        ADDDWORD    ( pak, otherclient->Shop->SellingList[i].price );
     }
     for(unsigned int i = 0; i<30;i++)
     {
-        if(otherclient->Shop->BuyingList[i].count>0)
+        if(otherclient->Shop->BuyingList[i].count > 0)
         {
             CItem thisitem = otherclient->Shop->BuyingList[i].item;
             ADDBYTE     ( pak, i );
-            ADDDWORD    ( pak, BuildItemHead( thisitem ) );
-            ADDDWORD    ( pak, BuildItemData( thisitem ) );
-        ADDDWORD( pak, 0x00000000 );
-        ADDWORD ( pak, 0x0000 );
+            ADDDWORD    ( pak, BuildItemHead( &thisitem ) );
+            ADDDWORD    ( pak, BuildItemData( &thisitem ) );
+			ADDDWORD	( pak, 0x00000000 );
+			ADDWORD		( pak, 0x0000 );
             ADDDWORD    ( pak, otherclient->Shop->BuyingList[i].price );
         }
     }
@@ -6475,13 +6480,13 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
             CItem newitem =  otherclient->items[invslot];
 
             //LMA: some checks on the item sold.
-            if(newitem.itemtype==0||newitem.itemtype==0||newitem.count==0)
+            if(newitem.itemtype == 0 || newitem.itemtype == 0 || newitem.count == 0)
             {
-                Log(MSG_HACK,"%s tried to buy wrong item %u::%u from %s",thisclient->CharInfo->charname,newitem.itemtype,newitem.itemnum,otherclient->CharInfo->charname);
+                Log(MSG_HACK,"%s tried to buy wrong item %u::%u from %s", thisclient->CharInfo->charname, newitem.itemtype, newitem.itemnum, otherclient->CharInfo->charname);
                 return true;
             }
 
-            if(otherclient->items[invslot].itemtype>9&&otherclient->items[invslot].itemtype<14)
+            if(otherclient->items[invslot].itemtype > 9 && otherclient->items[invslot].itemtype < 14)
             {
                 count = GETWORD((*P),8);
             }
@@ -6503,7 +6508,7 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
             if( thisclient->CharInfo->Zulies<(otherclient->Shop->SellingList[slot].price*count) )
                 return true;
             unsigned int newslot = thisclient->GetNewItemSlot ( newitem );
-            if(newslot==0xffff)
+            if(newslot == 0xffff)
                 return true;
 
             //LMA: check for hacks...
@@ -6537,7 +6542,7 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
                 }
                 else
                 {
-                    otherclient->Shop->SellingList[slot].count=otherclient->items[invslot].count;
+                    otherclient->Shop->SellingList[slot].count = otherclient->items[invslot].count;
                 }
 
                 if(otherclient->Shop->SellingList[slot].count<=0)
@@ -6549,8 +6554,8 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
                 }
                 else
                 {
-                   ADDDWORD ( pak, BuildItemHead( otherclient->items[invslot] ));
-                   ADDDWORD ( pak, BuildItemData( otherclient->items[invslot] ));
+                   ADDDWORD ( pak, BuildItemHead( &otherclient->items[invslot] ));
+                   ADDDWORD ( pak, BuildItemData( &otherclient->items[invslot] ));
                    ADDDWORD( pak, 0x00000000 );
                    ADDWORD ( pak, 0x0000 );
                 }
@@ -6560,9 +6565,9 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
                 return true;
             }
 
-            if(otherclient->items[invslot].itemtype>9&&otherclient->items[invslot].itemtype<14)
+            if(otherclient->items[invslot].itemtype > 9 && otherclient->items[invslot].itemtype < 14)
             {
-                if(otherclient->items[invslot].count<=count)
+                if(otherclient->items[invslot].count <= count)
                 {
                      ClearItem(otherclient->items[invslot])
                      otherclient->Shop->SellingList[slot].slot = 0;
@@ -6581,7 +6586,7 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
                     {
                         otherclient->Shop->SellingList[slot].count -= count;
                     }
-                    otherclient->items[invslot].count-=count;
+                    otherclient->items[invslot].count -= count;
                 }
             }
             else
@@ -6600,8 +6605,8 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
             ADDQWORD   ( pak, thisclient->CharInfo->Zulies );
             ADDBYTE    ( pak, 0x01 ); //buy action
             ADDBYTE    ( pak, newslot );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[newslot] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[newslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[newslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[newslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             thisclient->client->SendPacket( &pak );
@@ -6611,8 +6616,8 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
             ADDQWORD   ( pak, otherclient->CharInfo->Zulies );
             ADDBYTE    ( pak, 0x01 ); //buy action
             ADDBYTE    ( pak, invslot );
-            ADDDWORD   ( pak, BuildItemHead( otherclient->items[invslot] ) );
-            ADDDWORD   ( pak, BuildItemData( otherclient->items[invslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &otherclient->items[invslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &otherclient->items[invslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             otherclient->client->SendPacket( &pak );
@@ -6636,8 +6641,8 @@ bool CWorldServer::pakBuyShop( CPlayer* thisclient, CPacket* P )
             }
             else
             {
-               ADDDWORD ( pak, BuildItemHead( otherclient->items[invslot] ));
-               ADDDWORD ( pak, BuildItemData( otherclient->items[invslot] ));
+               ADDDWORD ( pak, BuildItemHead( &otherclient->items[invslot] ));
+               ADDDWORD ( pak, BuildItemData( &otherclient->items[invslot] ));
                ADDDWORD( pak, 0x00000000 );
                ADDWORD ( pak, 0x0000 );
             }
@@ -6687,19 +6692,19 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
             CItem newitem =  thisclient->items[invslot];
 
             //LMA: some checks, is the item sent by seller is the one expected by buyer?
-            if(thisclient->items[invslot].itemtype==0||thisclient->items[invslot].itemtype==0||thisclient->items[invslot].count==0)
+            if(thisclient->items[invslot].itemtype == 0 || thisclient->items[invslot].itemtype == 0 || thisclient->items[invslot].count == 0)
             {
-                Log(MSG_HACK,"%s tried to sell wrong item %u::%u to %s",thisclient->CharInfo->charname,thisclient->items[invslot].itemtype,thisclient->items[invslot].itemnum,otherclient->CharInfo->charname);
+                Log(MSG_HACK,"%s tried to sell wrong item %u::%u to %s", thisclient->CharInfo->charname, thisclient->items[invslot].itemtype, thisclient->items[invslot].itemnum,otherclient->CharInfo->charname);
                 return true;
             }
 
-            if((thisclient->items[invslot].itemtype!=otherclient->Shop->BuyingList[slot].item.itemtype)||(thisclient->items[invslot].itemnum!=otherclient->Shop->BuyingList[slot].item.itemnum))
+            if((thisclient->items[invslot].itemtype != otherclient->Shop->BuyingList[slot].item.itemtype) || (thisclient->items[invslot].itemnum != otherclient->Shop->BuyingList[slot].item.itemnum))
             {
-                Log(MSG_HACK,"%s tried to sell %u::%u to %s who was expecting %u::%u",thisclient->CharInfo->charname,thisclient->items[invslot].itemtype,thisclient->items[invslot].itemnum,otherclient->CharInfo->charname,otherclient->Shop->BuyingList[slot].item.itemtype,otherclient->Shop->BuyingList[slot].item.itemnum);
+                Log(MSG_HACK,"%s tried to sell %u::%u to %s who was expecting %u::%u",thisclient->CharInfo->charname,thisclient->items[invslot].itemtype,thisclient->items[invslot].itemnum,otherclient->CharInfo->charname, otherclient->Shop->BuyingList[slot].item.itemtype, otherclient->Shop->BuyingList[slot].item.itemnum);
                 return true;
             }
 
-            if(thisclient->items[invslot].itemtype>9 && thisclient->items[invslot].itemtype<14)
+            if(thisclient->items[invslot].itemtype > 9 && thisclient->items[invslot].itemtype < 14)
             {
                 count = GETWORD((*P),9);
             }
@@ -6732,10 +6737,10 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
 
             thisclient->CharInfo->Zulies += (otherclient->Shop->BuyingList[slot].price*count);
             otherclient->CharInfo->Zulies -= (otherclient->Shop->BuyingList[slot].price*count);
-            if(thisclient->items[invslot].itemtype>9 &&
+            if(thisclient->items[invslot].itemtype > 9 &&
                     thisclient->items[invslot].itemtype<14)
             {
-                if(thisclient->items[invslot].count<=count)
+                if(thisclient->items[invslot].count <= count)
                 {
                     ClearItem( thisclient->items[invslot] );
                     if(count>=otherclient->Shop->BuyingList[slot].count)
@@ -6763,7 +6768,7 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
                     {
                         otherclient->Shop->BuyingList[slot].count -= count;
                     }
-                    thisclient->items[invslot].count-=count;
+                    thisclient->items[invslot].count -= count;
                 }
             }
             else
@@ -6784,8 +6789,8 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
             ADDQWORD   ( pak, thisclient->CharInfo->Zulies );
             ADDBYTE    ( pak, 0x01 );
             ADDBYTE    ( pak, invslot );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[invslot] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[invslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[invslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[invslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             thisclient->client->SendPacket( &pak );
@@ -6795,8 +6800,8 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
             ADDQWORD   ( pak, otherclient->CharInfo->Zulies );
             ADDBYTE    ( pak, 0x01 );
             ADDBYTE    ( pak, newslot );
-            ADDDWORD   ( pak, BuildItemHead( otherclient->items[newslot] ) );
-            ADDDWORD   ( pak, BuildItemData( otherclient->items[newslot] ) );
+            ADDDWORD   ( pak, BuildItemHead (&otherclient->items[newslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &otherclient->items[newslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             otherclient->client->SendPacket( &pak );
@@ -6813,8 +6818,8 @@ bool CWorldServer::pakSellShop( CPlayer* thisclient, CPacket* P )
             ADDBYTE    ( pak, 0x07 );
             ADDBYTE    ( pak, 0x01 );
             ADDBYTE    ( pak, slot );
-            ADDDWORD   ( pak, BuildItemHead( thisitem ) );
-            ADDDWORD   ( pak, BuildItemData( thisitem ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisitem ) );
+            ADDDWORD   ( pak, BuildItemData( &thisitem ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             SendToVisible( &pak, otherclient );
@@ -6900,20 +6905,20 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 return true;
             }
             thisclient->items[destslot].gem = thisclient->items[srcslot].itemnum;
-            thisclient->items[srcslot].count--;
-            if(thisclient->items[srcslot].count<1)
+            thisclient->items[srcslot].count --;
+            if(thisclient->items[srcslot].count < 1)
                 ClearItem( thisclient->items[srcslot] );
             BEGINPACKET( pak, 0x7bc );
             ADDBYTE    ( pak, 0x01 );//gemming success
             ADDBYTE    ( pak, 0x02 );
             ADDBYTE    ( pak, destslot );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[destslot] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[destslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[destslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[destslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             ADDBYTE    ( pak, srcslot );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[srcslot] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[srcslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[srcslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[srcslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             thisclient->client->SendPacket( &pak );
@@ -6983,7 +6988,18 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
 
         case 0x05://Refine
         {
-            #ifdef REFINENEW
+			BYTE itemslot = GETBYTE ((*P), 3);
+			BYTE mat1slot = GETBYTE ((*P), 4);
+			BYTE mat2slot = GETBYTE ((*P), 5);
+			BYTE mat3slot = GETBYTE ((*P), 6);
+			BYTE mat4slot = GETBYTE ((*P), 7);
+			WORD mat1count = GETWORD ((*P), 8);
+			WORD mat2count = GETWORD ((*P), 10);
+			WORD mat3count = GETWORD ((*P), 12);
+			WORD mat4count = GETWORD ((*P), 14);
+			return doRefineItem (thisclient, itemslot, mat1slot, mat2slot, mat3slot, mat4slot, mat1count, mat2count, mat3count, mat4count);
+
+				#ifdef REFINENEW
                 //LMA: Refine version after the 2010/05
                 BYTE item = GETBYTE((*P),3);
                 //BYTE material = GETBYTE((*P),4);
@@ -7025,7 +7041,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                         material_list[k]=0;
                     }
 
-                    if(material_list[k]>0&&!CheckInventorySlot( thisclient, material_list[k]))
+                    if(material_list[k] > 0 && !CheckInventorySlot( thisclient, material_list[k]))
                     {
                         Log(MSG_WARNING,"%s (refine):: wrong slot for material %i in slot %i",thisclient->CharInfo->charname,k,material_list[k]);
                         return false;
@@ -7035,17 +7051,17 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
 
 
                 //LMA: We need to get the "real" item needed for upgrade.
-                if (thisclient->items[item].itemtype==0||thisclient->items[item].itemtype>14||thisclient->items[item].itemnum==0||thisclient->items[item].itemnum>=EquipList[thisclient->items[item].itemtype].max)
+                if (thisclient->items[item].itemtype == 0 || thisclient->items[item].itemtype > 14 || thisclient->items[item].itemnum == 0 || thisclient->items[item].itemnum >= EquipList[thisclient->items[item].itemtype].max)
                 {
                     Log(MSG_HACK,"Player %s tried to refine an item with wrong values slot %u, item %u::%u",thisclient->CharInfo->charname,item,thisclient->items[item].itemtype,thisclient->items[item].itemnum);
                     return false;
                 }
 
-                UINT gradeIndex=EquipList[thisclient->items[item].itemtype].Index[thisclient->items[item].itemnum]->itemgradeID;
+                UINT gradeIndex = EquipList[thisclient->items[item].itemtype].Index[thisclient->items[item].itemnum]->refineitem;
 
-                if(gradeIndex==0||gradeIndex>=ProductList.max)
+                if(gradeIndex == 0 || gradeIndex >= ProductList.max)
                 {
-                    Log(MSG_HACK,"Player %s can't refine %u::%u, index %u",thisclient->CharInfo->charname,thisclient->items[item].itemtype,thisclient->items[item].itemnum,gradeIndex);
+                    Log(MSG_HACK,"Player %s can't refine %u::%u, index %u",thisclient->CharInfo->charname, thisclient->items[item].itemtype, thisclient->items[item].itemnum, gradeIndex);
                     return false;
                 }
 
@@ -7127,7 +7143,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 }
 
                 //catalyst (powder)
-                if(NaturalList.Index[thisclient->items[material_list[1]].itemnum]->type!=408)
+                if(NaturalList.Index[thisclient->items[material_list[1]].itemnum]->type != 408)
                 {
                     Log(MSG_WARNING,"%s (refine):: Catalyst incorrect type (12::%u, type %u!=408).",thisclient->CharInfo->charname,thisclient->items[material_list[1]].itemnum,NaturalList.Index[thisclient->items[material_list[1]].itemnum]->type);
                     return true;
@@ -7136,7 +7152,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 {
                     if(nb_material_list[1]>20)
                     {
-                        Log(MSG_WARNING,"%s (refine):: Too many Catalysts in packet %u>2.",thisclient->CharInfo->charname,nb_material_list[1]);
+                        Log(MSG_WARNING,"%s (refine):: Too many Catalysts in packet %u>2.", thisclient->CharInfo->charname, nb_material_list[1]);
                         return true;
                     }
 
@@ -7236,7 +7252,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 */
 
                 //LMA: taking the money, we need the quality.
-                if(thisclient->items[item].itemtype<=0||thisclient->items[item].itemtype>=11)
+                if(thisclient->items[item].itemtype <= 0 || thisclient->items[item].itemtype >= 11)
                 {
                     Log(MSG_WARNING,"Error, player %s tryes to refine item %u::%u (wrong itemtype)",thisclient->CharInfo->charname,thisclient->items[item].itemtype,thisclient->items[item].itemnum);
                 }
@@ -7288,7 +7304,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 }
 
                 //Extra %?
-                int max_pc = upgrade[nextlevel]*10;   //LMA: we work on 1000 so %*10
+                int max_pc = upgrade[nextlevel] * 10;   //LMA: we work on 1000 so % * 10
                 max_pc += pc_offset;
 
                 unsigned int prefine = rand()%1000;
@@ -7303,7 +7319,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 if( success )
                 {
                     //Refine is a success.
-                    thisclient->items[item].refine = nextlevel*16;
+                    thisclient->items[item].refine = nextlevel * 16;
                     ADDBYTE    ( pak, 0x10 );// 0x10 successful
                 }
                 else
@@ -7409,8 +7425,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                         nb_mats++;
                     }
 
-                    thisclient->items[material_list[k]].count-=nb_material_list[k];   //LMA: item amount
-                    if(thisclient->items[material_list[k]].count<1)
+                    thisclient->items[material_list[k]].count -= nb_material_list[k];   //LMA: item amount
+                    if(thisclient->items[material_list[k]].count < 1)
                     {
                         ClearItem( thisclient->items[material_list[k]] );
                     }
@@ -7430,20 +7446,20 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                     }
 
                     ADDBYTE    ( pak, material_list[k] );
-                    ADDDWORD   ( pak, BuildItemHead( thisclient->items[material_list[k]] ) );
-                    ADDDWORD   ( pak, BuildItemData( thisclient->items[material_list[k]] ) );
+                    ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material_list[k]] ) );
+                    ADDDWORD   ( pak, BuildItemData( &thisclient->items[material_list[k]] ) );
                     ADDDWORD( pak, 0x00000000 );    //LMA: item mall signature.
                     ADDWORD ( pak, 0x0000 );
                 }
 
                 //refined item.
                 ADDBYTE    ( pak, item );
-                ADDDWORD   ( pak, BuildItemHead( thisclient->items[item] ) );
-                ADDDWORD   ( pak, BuildItemData( thisclient->items[item] ) );
+                ADDDWORD   ( pak, BuildItemHead( &thisclient->items[item] ) );
+                ADDDWORD   ( pak, BuildItemData( &thisclient->items[item] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
 
-                //Jauge?
+                //gauge?
                 ADDBYTE    ( pak, 0x00 );
                 ADDDWORD   ( pak, 0x002f0000 );
                 ADDDWORD   ( pak, 0x00000017 );
@@ -7731,7 +7747,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 return false;
             if(!CheckInventorySlot( thisclient, material))
                 return false;
-            if( thisclient->items[material].count<=0 )
+            if( thisclient->items[material].count <= 0 )
             {
                 BEGINPACKET( pak, 0x7bc );
                 ADDBYTE    ( pak, 0x12 );
@@ -7751,7 +7767,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
 
             thisclient->items[material].count -= 1;
 
-            if( thisclient->items[material].count<=0 )
+            if( thisclient->items[material].count <= 0 )
                 ClearItem(thisclient->items[material]);
 
             //LMA: Adding some probability there :)
@@ -7765,8 +7781,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 ADDBYTE    ( pak, 0x21 );
                 ADDBYTE    ( pak, 0x01 );
                 ADDBYTE    ( pak, material);
-                ADDDWORD   ( pak, BuildItemHead( thisclient->items[material] ) );
-                ADDDWORD   ( pak, BuildItemData( thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemData( &thisclient->items[material] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
                 thisclient->client->SendPacket(&pak);
@@ -7778,13 +7794,13 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 ADDBYTE    ( pak, 0x20 );
                 ADDBYTE    ( pak, 0x02 );
                 ADDBYTE    ( pak, material);
-                ADDDWORD   ( pak, BuildItemHead( thisclient->items[material] ) );
-                ADDDWORD   ( pak, BuildItemData( thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemData( &thisclient->items[material] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
                 ADDBYTE    ( pak, item );
-                ADDDWORD   ( pak, BuildItemHead( thisclient->items[item] ) );
-                ADDDWORD   ( pak, BuildItemData( thisclient->items[item] ) );
+                ADDDWORD   ( pak, BuildItemHead( &thisclient->items[item] ) );
+                ADDDWORD   ( pak, BuildItemData( &thisclient->items[item] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
                 thisclient->client->SendPacket(&pak);
@@ -7824,7 +7840,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 return true;
             }
 
-            if (thisclient->items[material].itemnum>=UseList.max)
+            if (thisclient->items[material].itemnum >= UseList.max)
             {
                 Log(MSG_WARNING,"%s trying to separate gem with useitem %u which is >= to %u (nb max of useitem)",thisclient->CharInfo->charname,thisclient->items[material].itemnum,UseList.max);
                 return true;
@@ -7846,7 +7862,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             }
 
             //LMA: no gem on this one.
-            if(thisclient->items[item].gem==0)
+            if(thisclient->items[item].gem == 0)
             {
                 BEGINPACKET( pak, 0x7bc );
                 ADDBYTE    ( pak, 0x12 );
@@ -7855,7 +7871,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                return true;
             }
 
-            if(thisclient->items[item].gem>=JemList.max)
+            if(thisclient->items[item].gem >= JemList.max)
             {
                 Log(MSG_WARNING,"%s trying to separate gem %u which is >= to %u (nb max of jems)",thisclient->CharInfo->charname,thisclient->items[item].gem,JemList.max);
                 return true;
@@ -7886,8 +7902,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 ADDBYTE    ( pak, 0x21 );
                 ADDBYTE    ( pak, 0x01 );
                 ADDBYTE    ( pak, material);
-                ADDDWORD   ( pak, BuildItemHead( thisclient->items[material] ) );
-                ADDDWORD   ( pak, BuildItemData( thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material] ) );
+                ADDDWORD   ( pak, BuildItemData( &thisclient->items[material] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
                 thisclient->client->SendPacket(&pak);
@@ -7895,8 +7911,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             }
 
             //let's unsocket and ungem.
-            thisclient->items[item].socketed=true;
-            thisclient->items[item].gem=0;
+            thisclient->items[item].socketed = true;
+            thisclient->items[item].gem = 0;
             thisclient->UpdateInventory(item);
 
 
@@ -7905,13 +7921,13 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             ADDBYTE    ( pak, 0x06 );
             ADDBYTE    ( pak, 0x02 );
             ADDBYTE    ( pak, material);
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[material] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[material] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[material] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             ADDBYTE    ( pak, item );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[item] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[item] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[item] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[item] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             thisclient->client->SendPacket(&pak);
@@ -7927,7 +7943,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             if(!CheckInventorySlot( thisclient, material))
                 return false;
 
-            if( thisclient->items[material].count<=0 )
+            if( thisclient->items[material].count <= 0 )
             {
                 BEGINPACKET( pak, 0x7bc );
                 ADDBYTE    ( pak, 0x12 );
@@ -7946,7 +7962,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                 return true;
             }
 
-            if (thisclient->items[material].itemnum>=UseList.max)
+            if (thisclient->items[material].itemnum >= UseList.max)
             {
                 Log(MSG_WARNING,"%s trying to separate gem with useitem %u which is >= to %u (nb max of useitem)",thisclient->CharInfo->charname,thisclient->items[material].itemnum,UseList.max);
                 return true;
@@ -7969,7 +7985,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             }
 
             //LMA: no gem on this one.
-            if(thisclient->items[item].gem==0)
+            if(thisclient->items[item].gem == 0)
             {
                 BEGINPACKET( pak, 0x7bc );
                 ADDBYTE    ( pak, 0x12 );
@@ -7978,31 +7994,32 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                return true;
             }
 
-            if(thisclient->items[item].gem>=JemList.max)
+            if(thisclient->items[item].gem >= JemList.max)
             {
                 Log(MSG_WARNING,"%s trying to separate gem %u which is >= to %u (nb max of jems)",thisclient->CharInfo->charname,thisclient->items[item].gem,JemList.max);
                 return true;
             }
 
             //Ok let's try to see how it's going.
-            CItem newgem;
-            ClearItem(newgem);
-            unsigned int tempslot=0;
+            CItem* newgem = new (nothrow) CItem;
+			if (newgem == NULL) { return false; }
+            Clearitem(newgem);
+            unsigned int tempslot = 0;
 
-            newgem.count=1;
-            newgem.itemtype=11;
-            newgem.itemnum=thisclient->items[item].gem;
-            int grade_gem=newgem.itemnum%10;
-            bool degrade=false;
+            newgem->count = 1;
+            newgem->itemtype = 11;
+            newgem->itemnum = thisclient->items[item].gem;
+            int grade_gem = newgem->itemnum%10;
+            bool degrade = false;
 
             //we don't degrade the enchanted stones (itemnum>=500)
-            if(grade_gem>1&&newgem.itemnum<500)
+            if(grade_gem>1&&newgem->itemnum < 500)
             {
-                newgem.itemnum--;
+                newgem->itemnum--;
                 degrade=true;
             }
 
-            tempslot = thisclient->AddItem(newgem);
+            tempslot = thisclient->AddItem(*newgem);
             if (tempslot == 0xffff)
             {
                 //TODO: error message: no place in inventory.
@@ -8024,8 +8041,8 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             thisclient->UpdateInventory(tempslot);
 
             //let's unsocket and ungem.
-            thisclient->items[item].socketed=true;
-            thisclient->items[item].gem=0;
+            thisclient->items[item].socketed = true;
+            thisclient->items[item].gem = 0;
             thisclient->UpdateInventory(item);
 
             //Saving material.
@@ -8043,18 +8060,18 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
             ADDBYTE    ( pak, 0x05 );
             ADDBYTE    ( pak, 0x03 );
             ADDBYTE    ( pak, material);
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[material] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[material] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[material] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[material] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             ADDBYTE    ( pak, item );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[item] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[item] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[item] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[item] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
             ADDBYTE    ( pak, tempslot );
-            ADDDWORD   ( pak, BuildItemHead( thisclient->items[tempslot] ) );
-            ADDDWORD   ( pak, BuildItemData( thisclient->items[tempslot] ) );
+            ADDDWORD   ( pak, BuildItemHead( &thisclient->items[tempslot] ) );
+            ADDDWORD   ( pak, BuildItemData( &thisclient->items[tempslot] ) );
             ADDDWORD( pak, 0x00000000 );
             ADDWORD ( pak, 0x0000 );
 
@@ -8073,7 +8090,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
     BYTE slot_tool=0;
     BYTE slot = GETBYTE((*P),2);
     if(!CheckInventorySlot( thisclient, slot)) return false;
-    if(thisclient->items[slot].count<1) return true;
+    if(thisclient->items[slot].count < 1) return true;
 
     //LMA: We have NPC or tool repair, comes from different packet.
     switch( packet_type)
@@ -8137,14 +8154,14 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
             slot_tool=GETBYTE((*P),0);
             //let's check if we have a tool in stock :)
             if(!CheckInventorySlot( thisclient, slot_tool)) return false;
-            if(thisclient->items[slot_tool].count<1)
+            if(thisclient->items[slot_tool].count < 1)
             {
                 Log(MSG_HACK,"Player %s tryed to repair without tool",thisclient->CharInfo->charname);
                 return true;
             }
 
             //Is it a repair tool?
-            if(thisclient->items[slot_tool].itemnum>=UseList.max||UseList.Index[thisclient->items[slot_tool].itemnum]->type!=315)
+            if(thisclient->items[slot_tool].itemnum >= UseList.max || UseList.Index[thisclient->items[slot_tool].itemnum]->type != 315)
             {
                 Log(MSG_HACK,"Player %s tryed to repair without a good tool",thisclient->CharInfo->charname);
                 return true;
@@ -8152,7 +8169,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 
             //it's a good tool, let's take one of them.
             thisclient->items[slot_tool].count--;
-            if (thisclient->items[slot_tool].count==0)
+            if (thisclient->items[slot_tool].count == 0)
                 ClearItem( thisclient->items[slot_tool] );
 
             //Ok now the quality of the tool :)
@@ -8177,14 +8194,14 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
     thisclient->items[slot].lifespan = 100;
 
     //Still TODO: find where prices of storage and repair are and add it to the code.
-    if(packet_type==1)
+    if(packet_type == 1)
     {
         BEGINPACKET( pak, 0x7cd );
         ADDQWORD   ( pak, thisclient->CharInfo->Zulies );
         ADDBYTE    ( pak, 0x01 );
         ADDBYTE    ( pak, slot );
-        ADDDWORD   ( pak, BuildItemHead( thisclient->items[slot] ));
-        ADDDWORD   ( pak, BuildItemData( thisclient->items[slot] ));
+        ADDDWORD   ( pak, BuildItemHead( &thisclient->items[slot] ));
+        ADDDWORD   ( pak, BuildItemData( &thisclient->items[slot] ));
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
         thisclient->client->SendPacket( &pak );
@@ -8197,13 +8214,13 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
     BEGINPACKET( pak, 0x7cb );
     ADDBYTE    ( pak, 0x02 );
     ADDBYTE    ( pak, slot_tool );
-    ADDDWORD   ( pak, BuildItemHead( thisclient->items[slot_tool] ));
-    ADDDWORD   ( pak, BuildItemData( thisclient->items[slot_tool] ));
+    ADDDWORD   ( pak, BuildItemHead( &thisclient->items[slot_tool] ));
+    ADDDWORD   ( pak, BuildItemData( &thisclient->items[slot_tool] ));
     ADDDWORD( pak, 0x00000000 );
     ADDWORD ( pak, 0x0000 );
     ADDBYTE    ( pak, slot );
-    ADDDWORD   ( pak, BuildItemHead( thisclient->items[slot] ));
-    ADDDWORD   ( pak, BuildItemData( thisclient->items[slot] ));
+    ADDDWORD   ( pak, BuildItemHead( &thisclient->items[slot] ));
+    ADDDWORD   ( pak, BuildItemData( &thisclient->items[slot] ));
     ADDDWORD( pak, 0x00000000 );
     ADDWORD ( pak, 0x0000 );
     thisclient->client->SendPacket( &pak );
@@ -8357,8 +8374,8 @@ bool CWorldServer::pakRepairTool( CPlayer* thisclient, CPacket* P )
         RESETPACKET (pak, 0x7cb);
         ADDBYTE(pak, 1);
         ADDBYTE(pak,GETBYTE((*P), 0x2));
-        ADDDWORD( pak, BuildItemHead( thisclient->items[GETBYTE((*P), 0x2)]) );
-        ADDDWORD( pak, BuildItemData( thisclient->items[GETBYTE((*P), 0x2)]) );
+        ADDDWORD( pak, BuildItemHead( &thisclient->items[GETBYTE((*P), 0x2)]) );
+        ADDDWORD( pak, BuildItemData( &thisclient->items[GETBYTE((*P), 0x2)]) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
 
@@ -8368,12 +8385,12 @@ bool CWorldServer::pakRepairTool( CPlayer* thisclient, CPacket* P )
          RESETPACKET (pak, 0x7cb);
          ADDBYTE(pak, 2);
          ADDBYTE(pak,GETBYTE((*P), 0x0));
-         ADDDWORD(pak, BuildItemHead(thisclient->items[GETBYTE((*P), 0x0)]));
+         ADDDWORD(pak, BuildItemHead( &thisclient->items[GETBYTE((*P), 0x0)]));
          ADDWORD(pak, (thisclient->items[(GETBYTE((*P), 0x0))].count));//amount
          ADDWORD(pak, 0x0000);
          ADDBYTE(pak,GETBYTE((*P), 0x2));
-         ADDDWORD( pak, BuildItemHead( thisclient->items[GETBYTE((*P), 0x2)]) );
-         ADDDWORD( pak, BuildItemData( thisclient->items[GETBYTE((*P), 0x2)]) );
+         ADDDWORD( pak, BuildItemHead( &thisclient->items[GETBYTE((*P), 0x2)]) );
+         ADDDWORD( pak, BuildItemData( &thisclient->items[GETBYTE((*P), 0x2)]) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
 
@@ -8707,7 +8724,7 @@ bool CWorldServer::GiveChestItems( CPlayer* thisclient,UINT chestSlot, CChest* t
 
     //Checking the slots.
     int nb_ok=0;
-    for(int no_reward=0;no_reward<nb_items;no_reward++)
+    for(int no_reward = 0;no_reward<nb_items;no_reward++)
     {
         unsigned int tempslot = thisclient->AddItem(mychest[no_reward].item);
         if (tempslot == 0xffff)
@@ -8737,15 +8754,15 @@ bool CWorldServer::GiveChestItems( CPlayer* thisclient,UINT chestSlot, CChest* t
 
         unsigned int tempslot = mychest[no_reward].slot;
         ADDBYTE (pak, tempslot);
-        ADDDWORD(pak, BuildItemHead(thisclient->items[tempslot]));
-        ADDDWORD(pak, BuildItemData(thisclient->items[tempslot]));
+        ADDDWORD(pak, BuildItemHead(&thisclient->items[tempslot]));
+        ADDDWORD(pak, BuildItemData(&thisclient->items[tempslot]));
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
 
     ADDBYTE (pak, chestSlot);
-    ADDDWORD(pak, BuildItemHead(thisclient->items[chestSlot]));
-    ADDDWORD(pak, BuildItemData(thisclient->items[chestSlot]));
+    ADDDWORD(pak, BuildItemHead(&thisclient->items[chestSlot]));
+    ADDDWORD(pak, BuildItemData(&thisclient->items[chestSlot]));
     ADDDWORD( pak, 0x00000000 );
     ADDWORD ( pak, 0x0000 );
     thisclient->client->SendPacket( &pak );
@@ -8765,13 +8782,13 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
         return false;
 
     //Rapid search.
-    bool is_ok=false;
-    int k=0;
-    bool is_failed=true;
-    bool not_found=true;
+    bool is_ok		= false;
+    int k			= 0;
+    bool is_failed	= true;
+    bool not_found	= true;
 
-    UINT breakid=GetBreakID(thisclient->items[src].itemnum,thisclient->items[src].itemtype);
-    if (breakid==0)
+    UINT breakid = GetBreakID(thisclient->items[src].itemnum,thisclient->items[src].itemtype);
+    if (breakid == 0)
     {
         //trying the old way...
         for(int i=0;i<maxBreak;i++)
@@ -8779,13 +8796,11 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
             if(thisclient->items[src].itemnum == BreakList[i]->itemnum && thisclient->items[src].itemtype == BreakList[i]->itemtype)
             {
                 breakid = i;
-                is_failed=false;
-                not_found=false;
+                is_failed = false;
+                not_found = false;
                 break;
             }
-
         }
-
     }
     else
     {
@@ -8941,7 +8956,7 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
         unsigned int tempslot = thisclient->AddItem(mybreak[no_reward].item);
         if (tempslot == 0xffff)
         {
-            Log(MSG_WARNING,"Can not give a reward to %s (not enough place for item %u*(%i::%i) )",thisclient->CharInfo->charname,mybreak[no_reward].item.count,mybreak[no_reward].item.itemtype,mybreak[no_reward].item.itemnum);
+            Log(MSG_WARNING,"Can not give a reward to %s (not enough place for item %u*(%i::%i) )", thisclient->CharInfo->charname, mybreak[no_reward].item.count, mybreak[no_reward].item.itemtype, mybreak[no_reward].item.itemnum);
             mybreak[no_reward].is_ok=false;
         }
         else
@@ -8972,15 +8987,15 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
 
         unsigned int tempslot = mybreak[no_reward].slot;
         ADDBYTE (pak, tempslot);
-        ADDDWORD(pak, BuildItemHead(thisclient->items[tempslot]));
-        ADDDWORD(pak, BuildItemData(thisclient->items[tempslot]));
+        ADDDWORD(pak, BuildItemHead( &thisclient->items[tempslot]));
+        ADDDWORD(pak, BuildItemData( &thisclient->items[tempslot]));
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
 
   ADDBYTE    ( pak, src );
-  ADDDWORD   ( pak, BuildItemHead( thisclient->items[src] ) );
-  ADDDWORD   ( pak, BuildItemData( thisclient->items[src] ) );
+  ADDDWORD   ( pak, BuildItemHead( &thisclient->items[src] ) );
+  ADDDWORD   ( pak, BuildItemData( &thisclient->items[src] ) );
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
@@ -9086,14 +9101,14 @@ bool CWorldServer::GiveDefaultDasm( CPlayer* thisclient,UINT src, bool not_found
   ADDBYTE    ( pak, 0x07 );//disassemble success
   ADDBYTE    ( pak, 0x02 );//number of items to follow
   ADDBYTE    ( pak, newslot );
-  ADDDWORD   ( pak, BuildItemHead( thisclient->items[newslot] ) );
-  ADDDWORD   ( pak, BuildItemData( thisclient->items[newslot] ) );
+  ADDDWORD   ( pak, BuildItemHead( &thisclient->items[newslot] ) );
+  ADDDWORD   ( pak, BuildItemData( &thisclient->items[newslot] ) );
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
   ADDBYTE    ( pak, src );
-  ADDDWORD   ( pak, BuildItemHead( thisclient->items[src] ) );
-  ADDDWORD   ( pak, BuildItemData( thisclient->items[src] ) );
+  ADDDWORD   ( pak, BuildItemHead( &thisclient->items[src] ) );
+  ADDDWORD   ( pak, BuildItemData( &thisclient->items[src] ) );
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
   ADDWORD    ( pak, 0x0000);
@@ -9135,8 +9150,8 @@ bool CWorldServer::pakChangeCostume( CPlayer* thisclient, CPacket* P )
 	if(!CheckInventorySlot(thisclient, destslot))
 	   return false;
 
-	if( destslot==0 ) destslot = thisclient->GetNewItemSlot( thisclient->items[srcslot] );
-	if( destslot==0xffff ) return true;
+	if( destslot == 0 ) destslot = thisclient->GetNewItemSlot( thisclient->items[srcslot] );
+	if( destslot == 0xffff ) return true;
 
 	CItem tmpitm = thisclient->items[srcslot];
 	thisclient->items[srcslot] = thisclient->items[destslot];
@@ -9172,7 +9187,7 @@ bool CWorldServer::pakChangeCostume( CPlayer* thisclient, CPacket* P )
 	ADDWORD    ( pak, thisclient->clientid );
     ADDWORD    ( pak, costume );
     ADDWORD    ( pak, thisclient->items[srcslot].itemnum );
-    ADDWORD    ( pak, BuildItemRefine( thisclient->items[srcslot] ) );
+    ADDWORD    ( pak, BuildItemRefine( &thisclient->items[srcslot] ) );
     ADDWORD    ( pak, thisclient->Stats->Move_Speed );
 	SendToVisible( &pak, thisclient );
 
@@ -9182,10 +9197,383 @@ bool CWorldServer::pakChangeCostume( CPlayer* thisclient, CPacket* P )
         ADDWORD    ( pak, thisclient->clientid );
         ADDWORD    ( pak, destslot );
         ADDWORD    ( pak, thisclient->items[destslot].itemnum );
-        ADDWORD    ( pak, BuildItemRefine( thisclient->items[destslot] ) );
+        ADDWORD    ( pak, BuildItemRefine( &thisclient->items[destslot] ) );
         ADDWORD    ( pak, thisclient->Stats->Move_Speed );
         SendToVisible( &pak, thisclient );
     }
 
 	return true;
 }
+
+bool CWorldServer::doRefineItem (CPlayer* thisclient, BYTE ItemSlot, BYTE Mat1Slot, BYTE Mat2Slot, BYTE Mat3Slot, BYTE Mat4Slot, WORD Mat1Count, WORD Mat2Count, WORD Mat3Count, WORD Mat4Count) 
+{
+#define CRAFT_INVALID_ITEM          0x08	// Item is invalid.
+#define CRAFT_NOT_ENOUGH_MONEY		0x09
+#define	CRAFT_UPGRADE_SUCCESS		0x10	// success
+#define	CRAFT_UPGRADE_FAILED		0x11	// fail
+#define	CRAFT_UPGRADE_INVALID_MAT	0x12	// Material items was wrong.
+
+	WORD nChangedItemCount = 0;
+	BYTE FailCode = 0;
+	WORD MatCount = 1;						// Item counts as 1 so we start at 1
+
+	CCraftRecipe* Recipe = new (nothrow) CCraftRecipe;
+	CItem* Item = NULL;
+	CItem* Mat1 = NULL;
+	CItem* Mat2 = NULL;
+	CItem* Mat3 = NULL;
+	CItem* Mat4 = NULL;
+
+	if (!CheckInventorySlot (thisclient, ItemSlot))
+	{
+		Log (MSG_WARNING, "%s (refine):: wrong slot for item in slot %i", thisclient->CharInfo->charname, ItemSlot);
+		FailCode = CRAFT_INVALID_ITEM;
+	}
+
+	// First restore the item; see what we're dealing with.
+	Item = Item->GetCItem (thisclient->items[ItemSlot].itemtype, thisclient->items[ItemSlot].itemnum);	// most of the time we seem to be missing stuff like refineitem so it fails. Here we import the base STB data from the EquipList to retrieve that stuff
+	//now grab the specific changeable stuff
+	Item->refine = thisclient->items[ItemSlot].refine;
+	Item->durability = thisclient->items[ItemSlot].durability;
+	Item->durabLeft = thisclient->items[ItemSlot].durabLeft;
+	Item->lifespan = thisclient->items[ItemSlot].lifespan;
+
+	if (!Item->isValid ()) FailCode = CRAFT_INVALID_ITEM;
+
+	// Check for money
+	DWORD Cost = GetItemRefinePrice (Item);
+	if (thisclient->CharInfo->Zulies - Cost < 0) FailCode = CRAFT_NOT_ENOUGH_MONEY;
+	
+	// Determine the refine level:
+	WORD currGrade = Item->refine / 16; if (currGrade > 16) currGrade = 16;					// Fix for Refine Level * 16 as we have loads of this.
+	WORD nextGrade = currGrade + 1;
+	WORD prevGrade1 = 0;
+	if (currGrade > 1)
+		prevGrade1 = currGrade - 1;
+	WORD prevGrade2 = 0;
+	if (currGrade > 2)
+		prevGrade2 = currGrade - 2;
+
+	WORD gradeIndex = Item->itemgrade;
+
+	if (nextGrade > GServer->Config.max_refine) 
+	{
+		FailCode = CRAFT_UPGRADE_FAILED;					// We can't refine higher than 9 or 15 (depending on config value);
+		char buffer[100];
+		sprintf (buffer, "You have attempted to refine beyond the server limit");
+		SendPM (thisclient, buffer);
+	}
+
+	Recipe = RecipeList.at(Item->refineitem);														// refineitem is actually a link to LIST_PRODUCT.STB. It's a recipe, not an actual item	
+
+	//FailCode = CRAFT_UPGRADE_INVALID_MAT;
+	if (!Recipe->isValid ())  FailCode = CRAFT_UPGRADE_FAILED; 
+
+	//Now we check the stuff that is in the slots that are specified in the packet
+	if (Mat1Slot != 0 && isValidSlot (thisclient, Mat1Slot))				//Mandatory item Bindrune or Talisman
+	{
+		Mat1 = Mat1->GetCItem (thisclient->items[Mat1Slot].itemtype, thisclient->items[Mat1Slot].itemnum);
+		Mat1->count = thisclient->items[Mat1Slot].count;
+		if (Mat1->count < Mat1Count) FailCode = CRAFT_UPGRADE_INVALID_MAT;	//Check if the mat count in the designated inventory slot is enough to cover the requested amount 
+		if (Mat1->usetype != 427) FailCode = CRAFT_UPGRADE_INVALID_MAT;		//Check that the mat usetype is correct. Refining Mats should all be type 427
+		Log (MSG_WARNING, "%s (refine):: mat1 in slot %i OK", thisclient->CharInfo->charname, Mat1Slot);
+		MatCount++;
+	}
+	else
+	{
+		FailCode = CRAFT_UPGRADE_INVALID_MAT;								//Invalid mat or slot so FAIL
+		Log (MSG_WARNING, "%s (refine):: mat1 Invlaid slot");
+	}
+	if (Mat2Slot != 0 && isValidSlot (thisclient, Mat2Slot))				//Mandatory item Catalyst
+	{
+		Mat2 = Mat2->GetCItem (thisclient->items[Mat2Slot].itemtype, thisclient->items[Mat2Slot].itemnum);
+		Mat2->count = thisclient->items[Mat2Slot].count;
+		if (Mat2->count < Mat2Count) FailCode = CRAFT_UPGRADE_INVALID_MAT;	//Check if the mat count in the designated inventory slot is enough to cover the requested amount
+		if (Mat2->usetype != 408) FailCode = CRAFT_UPGRADE_INVALID_MAT;		//Check that the mat usetype is correct. Catalysts should all be type 408
+		Log (MSG_WARNING, "%s (refine):: mat2 in slot %i OK", thisclient->CharInfo->charname, Mat2Slot);
+		MatCount++;
+	}
+	else
+	{
+		FailCode = CRAFT_UPGRADE_INVALID_MAT;								//Invalid Catalyst or slot so FAIL
+		Log (MSG_WARNING, "%s (refine):: mat2 Invlaid slot");
+	}
+	if (Mat3Slot != 0 && isValidSlot (thisclient, Mat3Slot))				//Optional item. no automatic fail. Venurunes go here
+	{
+		Mat3 = Mat3->GetCItem (thisclient->items[Mat3Slot].itemtype, thisclient->items[Mat3Slot].itemnum);
+		Mat3->count = thisclient->items[Mat3Slot].count;
+		if (Mat3->count < Mat3Count) FailCode = CRAFT_UPGRADE_FAILED;		//Check if the mat count in the designated inventory slot is enough to cover the requested amount
+		if (Mat3->usetype != 410) FailCode = CRAFT_UPGRADE_INVALID_MAT;		//Check that the mat usetype is correct. Refine Enhancement items should all be type 410
+		Log (MSG_WARNING, "%s (refine):: mat3 in slot %i OK", thisclient->CharInfo->charname, Mat3Slot);
+		MatCount++;
+	}
+	else
+	{
+		Log (MSG_WARNING, "%s (refine):: mat3 Invlaid slot. Not a critical fail", thisclient->CharInfo->charname);
+	}
+	if (Mat4Slot != 0 && isValidSlot (thisclient, Mat4Slot))				//Optional item. no automatic fail. Plutorunes or NeptuRunes go here
+	{
+		Mat4 = Mat4->GetCItem (thisclient->items[Mat4Slot].itemtype, thisclient->items[Mat4Slot].itemnum);
+		Mat4->count = thisclient->items[Mat4Slot].count;
+		if (Mat4->count < Mat4Count) FailCode = CRAFT_UPGRADE_FAILED;		//Check if the mat count in the designated inventory slot is enough to cover the requested amount
+		if (Mat4->usetype != 409) FailCode = CRAFT_UPGRADE_INVALID_MAT;	//Check that the mat usetype is correct. Refine Protection items should all be type 409
+		Log (MSG_WARNING, "%s (refine):: mat4 in slot %i failed", thisclient->CharInfo->charname, Mat4Slot);
+		MatCount++;
+	}
+	else
+	{
+		Log (MSG_WARNING, "%s (refine):: mat4 Invlaid slot. Not a critical fail", thisclient->CharInfo->charname);
+	}
+	
+	if( FailCode == 0) 
+	{
+		// Validate the ingredients:
+		bool bOk = Recipe->CheckIngredients (Mat1, Mat2, Mat3, Mat4);			// Note that the actual recipe only includes the Bindrune / Talisman. Catalysts are not included so they will not be checked here.
+
+		if (bOk)	// We know what kind of refine item is needed now so we can start working on refining the item
+		{
+			// We can refine; get the success Chance;
+			uint16 Chance = GetItemRefineProb (Item);
+			DWORD Cost = GetItemRefinePrice (Item);
+
+			thisclient->CharInfo->Zulies -= Cost;
+			// Take the money either way.
+			BEGINPACKET (pak, 0x71d);
+			ADDQWORD (pak, thisclient->CharInfo->Zulies);
+			thisclient->client->SendPacket (&pak);
+
+			//Adjust the success chance by means of catalysts
+			//The bonus given by a catalyst is 1/10 of it's quality
+			Chance = Chance * 10;							// we seem to be locked into uint variables and we really need a float here so I'm multiplying it all by 10 so it's chances in 1000 rather than 100
+			Chance += Mat2->quality * Mat2Count;			// Now we don't need decimal places ^_^. Use the quality of the powder or lisent  and the number used to adjust success chance
+			if (Mat3 != NULL)
+				if (Mat3->usetype == 410) Chance += (Mat3->refine * 10);						//Venurunes have a refine bonus value (also Arua and Hebarn fates. All type 410 )
+			if (Mat4 != NULL)
+				if (Mat4->usetype == 409 && Mat4->refine != 0) Chance += (Mat4->refine * 10);	//Some type 409s also have a refine bonus (Nepturune) but not all though (plutorunes) so we have to test for it
+
+			// Let's see if we have success.
+			bool bSuccess = (Rose::Support::Random (1, 1000) <= Chance);						//Randomize from 1 to 1000 so we correct for the 10X multiplication above
+
+			if(thisclient->Session->codedebug)
+			{ 
+				bSuccess = true;			//for testing. use /debugmode to force it true but ONLY for thisclient
+			}
+			if (bSuccess)		//we succeeded
+			{
+				// Fix the Item:
+				WORD nDuraAdd = Rose::Support::Random (0, WORD (((gradeIndex + 1) *1.5f) + 1.5f));
+				thisclient->items[ItemSlot].refine = nextGrade * 16;
+				thisclient->items[ItemSlot].lifespan = 100;
+				thisclient->items[ItemSlot].durability += nDuraAdd;
+
+				// Cap Dura at 120;
+				if (thisclient->items[ItemSlot].durability > 120) thisclient->items[ItemSlot].durability = 120;
+
+				//Log (MSG_INFO, "Refine item %s Success, New Refine: %i, New Dura:%i", gItem->toString ().c_str (), nextGrade, thisclient->items[ItemSlot].durability);
+
+				// Decrement the items because we still pay the cost.
+				if (Mat1 != NULL) thisclient->items[Mat1Slot].Decrement (Mat1Count);
+				if (Mat2 != NULL) thisclient->items[Mat2Slot].Decrement (Mat2Count);
+				if (Mat3 != NULL) thisclient->items[Mat3Slot].Decrement (Mat3Count);
+				if (Mat4 != NULL) thisclient->items[Mat4Slot].Decrement (Mat4Count);
+				
+				FailCode = CRAFT_UPGRADE_SUCCESS;
+				nChangedItemCount =  MatCount;	
+
+				// Send back the  item, and all changed materials.
+				RESETPACKET (pak, 0x7bc);
+				ADDBYTE		(pak, CRAFT_UPGRADE_SUCCESS);
+				ADDBYTE		(pak, 1 + MatCount);
+
+				if (MatCount > 1)
+				{
+					ADDBYTE		(pak, Mat1Slot);
+					ADDDWORD	(pak, BuildItemHead ( &thisclient->items[Mat1Slot]));
+					ADDDWORD	(pak, BuildItemData ( &thisclient->items[Mat1Slot]));
+					ADDDWORD	(pak, 0x00000000);
+					ADDWORD		(pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat1Slot]);
+				}
+
+				if (MatCount > 2)
+				{
+					ADDBYTE		(pak, Mat2Slot);
+					ADDDWORD	(pak, BuildItemHead ( &thisclient->items[Mat2Slot]));
+					ADDDWORD	(pak, BuildItemData ( &thisclient->items[Mat2Slot]));
+					ADDDWORD	(pak, 0x00000000);
+					ADDWORD		(pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat2Slot]);
+				}
+
+				if (MatCount > 3)
+				{
+					ADDBYTE		(pak, Mat3Slot);
+					ADDDWORD	(pak, BuildItemHead ( &thisclient->items[Mat3Slot]));
+					ADDDWORD	(pak, BuildItemData ( &thisclient->items[Mat3Slot]));
+					ADDDWORD	(pak, 0x00000000);
+					ADDWORD		(pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat3Slot]);
+				}
+
+				if (MatCount > 4)
+				{
+					ADDBYTE		(pak, Mat4Slot);
+					ADDDWORD	(pak, BuildItemHead ( &thisclient->items[Mat4Slot]));
+					ADDDWORD	(pak, BuildItemData ( &thisclient->items[Mat4Slot]));
+					ADDDWORD	(pak, 0x00000000);
+					ADDWORD		(pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat4Slot]);
+				}
+				ADDBYTE (pak, ItemSlot);
+				ADDDWORD (pak, BuildItemHead (&thisclient->items[ItemSlot]));
+				ADDDWORD (pak, BuildItemData (&thisclient->items[ItemSlot]));
+				ADDDWORD (pak, 0x00000000);
+				ADDWORD (pak, 0x0000);
+
+				//Gauge
+				ADDBYTE (pak, 0x00);
+				ADDDWORD (pak, 0x002f0000);
+				ADDDWORD (pak, 0x00000017);
+				ADDWORD (pak, 0x0000);
+				thisclient->client->SendPacket (&pak);
+				return true;
+			}
+			else 
+			{
+				/// In case of Failure we need to manually update the money (server side) and items (Server + Client Side).
+				/// We already took the money so just handle the items here
+				// Decrement the items.
+				if (Mat1 != NULL) thisclient->items[Mat1Slot].Decrement (Mat1Count);
+				if (Mat2 != NULL) thisclient->items[Mat2Slot].Decrement (Mat2Count);
+				if (Mat3 != NULL) thisclient->items[Mat3Slot].Decrement (Mat3Count);
+				if (Mat4 != NULL) thisclient->items[Mat4Slot].Decrement (Mat4Count);
+				//Now we determine if we should downgrade or destroy the item
+				if (nextGrade < 6)						// degrade 1 unless protected by Plutorune
+				{ 
+					if(Mat4 == NULL)					//degrade 1 if there's nothing in the pluto/nepturune slot
+					{ 
+						thisclient->items[ItemSlot].refine = prevGrade1 * 16;
+					}
+				}
+				if (nextGrade > 5 && nextGrade < 11)	// Destroy item unless protected by Plutorune but still degrades 1
+				{
+					if (Mat4 == NULL)					//destroy item if there's nothing in the pluto/nepturune slot
+					{
+						thisclient->items[ItemSlot].Clear ();
+					}
+					else
+					{
+						thisclient->items[ItemSlot].refine = prevGrade1 * 16;	// down 1
+					}
+				}
+				if (nextGrade > 10 && nextGrade < 16)	// Destroy item unless protected by Plutorune but still degrades 2
+				{
+					if (Mat4 == NULL)					//destroy item if there's nothing in the pluto/nepturune slot
+					{
+						thisclient->items[ItemSlot].Clear ();
+					}
+					else
+					{
+						thisclient->items[ItemSlot].refine = prevGrade2 * 16;	// down 2
+					}
+				}
+
+				RESETPACKET (pak, 0x7bc);
+				ADDBYTE		(pak, CRAFT_UPGRADE_FAILED);
+				ADDBYTE		(pak, 1 + MatCount);
+
+				if (MatCount > 1)
+				{
+					ADDBYTE (pak, Mat1Slot);
+					ADDDWORD (pak, BuildItemHead (&thisclient->items[Mat1Slot]));
+					ADDDWORD (pak, BuildItemData (&thisclient->items[Mat1Slot]));
+					ADDDWORD (pak, 0x00000000);
+					ADDWORD (pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat1Slot]);
+				}
+
+				if (MatCount > 2)
+				{
+					ADDBYTE (pak, Mat2Slot);
+					ADDDWORD (pak, BuildItemHead (&thisclient->items[Mat2Slot]));
+					ADDDWORD (pak, BuildItemData (&thisclient->items[Mat2Slot]));
+					ADDDWORD (pak, 0x00000000);
+					ADDWORD (pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat2Slot]);
+				}
+
+				if (MatCount > 3)
+				{
+					ADDBYTE (pak, Mat3Slot);
+					ADDDWORD (pak, BuildItemHead (&thisclient->items[Mat3Slot]));
+					ADDDWORD (pak, BuildItemData (&thisclient->items[Mat3Slot]));
+					ADDDWORD (pak, 0x00000000);
+					ADDWORD (pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat3Slot]);
+				}
+
+				if (MatCount > 4)
+				{
+					ADDBYTE (pak, Mat4Slot);
+					ADDDWORD (pak, BuildItemHead (&thisclient->items[Mat4Slot]));
+					ADDDWORD (pak, BuildItemData (&thisclient->items[Mat4Slot]));
+					ADDDWORD (pak, 0x00000000);
+					ADDWORD (pak, 0x0000);
+					//pak.addItem (thisclient->items[Mat4Slot]);
+				}
+				ADDBYTE (pak, ItemSlot);
+				ADDDWORD (pak, BuildItemHead (&thisclient->items[ItemSlot]));
+				ADDDWORD (pak, BuildItemData (&thisclient->items[ItemSlot]));
+				ADDDWORD (pak, 0x00000000);
+				ADDWORD (pak, 0x0000);
+
+				
+
+				/*CPacket pak (0x7bc);
+				pak.addBYTE (CRAFT_UPGRADE_FAILED);
+				pak.addBYTE (2);
+
+				pak.addBYTE (ItemSlot);
+				pak.addItem (thisclient->items[ItemSlot]);
+
+				pak.addBYTE (MatSlot);
+				pak.addItem (thisclient->items[MatSlot]);*/
+
+				thisclient->client->SendPacket (&pak);
+				return true;
+			}
+		}
+		else 
+		{
+			// We don't have the materials it takes to complete the refine.
+			// Send out the failure code;
+			BEGINPACKET (pak, 0x7bc);
+			ADDBYTE		(pak, CRAFT_UPGRADE_INVALID_MAT);
+			ADDBYTE		(pak, 1);		// Item + the changed material.
+			ADDBYTE (pak, ItemSlot);
+			ADDDWORD (pak, BuildItemHead (&thisclient->items[ItemSlot]));
+			ADDDWORD (pak, BuildItemData (&thisclient->items[ItemSlot]));
+			ADDDWORD (pak, 0x00000000);
+			ADDWORD (pak, 0x0000);
+			thisclient->client->SendPacket (&pak);
+		}
+		return true;
+	}
+	else 
+	{
+
+		// Some other error has occured. Maybe we attempted to refine beyond the config limit
+		BEGINPACKET (pak, 0x7bc);
+		ADDBYTE		(pak, FailCode);
+		ADDBYTE		(pak, 1);		// Item + the changed material.
+		ADDBYTE (pak, ItemSlot);
+		ADDDWORD (pak, BuildItemHead (&thisclient->items[ItemSlot]));
+		ADDDWORD (pak, BuildItemData (&thisclient->items[ItemSlot]));
+		ADDDWORD (pak, 0x00000000);
+		ADDWORD (pak, 0x0000);
+		thisclient->client->SendPacket (&pak);
+		return true;
+	}
+	return true;
+}
+

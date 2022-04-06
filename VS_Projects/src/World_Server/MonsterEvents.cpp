@@ -171,16 +171,16 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
         lastDegenTime = clock();
         if (Stats->HP < 1||ownerclient == NULL||ownerclient->IsDead())//orphan check
         {
-            //LMA: We update the jauge, only if it was a skill summon
+            //LMA: We update the gauge, only if it was a skill summon
             if(ownerclient != NULL&&monster->owner_user_id>0)
             {
-                ownerclient->cur_jauge-=GServer->NPCData[monster->montype]->tab1;
-                if(ownerclient->cur_jauge<=0)
+                ownerclient->cur_gauge-=GServer->NPCData[monster->montype]->tab1;
+                if(ownerclient->cur_gauge<=0)
                 {
-                    ownerclient->cur_jauge=0;
+                    ownerclient->cur_gauge=0;
                 }
 
-                Log(MSG_INFO,"summon died (took %u), jauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,ownerclient->cur_jauge,ownerclient->summon_jauge);
+                Log(MSG_INFO,"summon died (took %u), gauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,ownerclient->cur_gauge,ownerclient->summon_gauge);
             }
             else
             {
@@ -190,13 +190,13 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
                     CPlayer* tempplayer=GServer->GetClientByUserID(monster->owner_user_id);
                     if(tempplayer!=NULL)
                     {
-                        tempplayer->cur_jauge-=GServer->NPCData[monster->montype]->tab1;
-                        if(tempplayer->cur_jauge<=0)
+                        tempplayer->cur_gauge-=GServer->NPCData[monster->montype]->tab1;
+                        if(tempplayer->cur_gauge<=0)
                         {
-                            tempplayer->cur_jauge=0;
+                            tempplayer->cur_gauge=0;
                         }
 
-                        Log(MSG_INFO,"summon died (owner found by userid) (took %u), jauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,tempplayer->cur_jauge,tempplayer->summon_jauge);
+                        Log(MSG_INFO,"summon died (owner found by userid) (took %u), gauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,tempplayer->cur_gauge,tempplayer->summon_gauge);
                     }
 
                 }
@@ -232,16 +232,16 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
     else if (Stats->HP < 1)
     {
         CPlayer* ownerclient = monster->GetOwner( );
-        //LMA: We update the jauge (only for skill summons)
+        //LMA: We update the gauge (only for skill summons)
         if(ownerclient != NULL&&monster->owner_user_id>0)
         {
-            ownerclient->cur_jauge-=GServer->NPCData[monster->montype]->tab1;
-            if(ownerclient->cur_jauge<=0)
+            ownerclient->cur_gauge-=GServer->NPCData[monster->montype]->tab1;
+            if(ownerclient->cur_gauge<=0)
             {
-                ownerclient->cur_jauge=0;
+                ownerclient->cur_gauge=0;
             }
 
-            Log(MSG_INFO,"summon died (took %u), jauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,ownerclient->cur_jauge,ownerclient->summon_jauge);
+            Log(MSG_INFO,"summon died (took %u), gauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,ownerclient->cur_gauge,ownerclient->summon_gauge);
         }
         else
         {
@@ -251,13 +251,13 @@ bool CMonster::SummonUpdate(CMonster* monster, CMap* map, UINT j)
                 CPlayer* tempplayer=GServer->GetClientByUserID(monster->owner_user_id);
                 if(tempplayer!=NULL)
                 {
-                    tempplayer->cur_jauge-=GServer->NPCData[monster->montype]->tab1;
-                    if(tempplayer->cur_jauge<=0)
+                    tempplayer->cur_gauge-=GServer->NPCData[monster->montype]->tab1;
+                    if(tempplayer->cur_gauge<=0)
                     {
-                        tempplayer->cur_jauge=0;
+                        tempplayer->cur_gauge=0;
                     }
 
-                    Log(MSG_INFO,"summon died (owner found by userid 2) (took %u), jauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,tempplayer->cur_jauge,tempplayer->summon_jauge);
+                    Log(MSG_INFO,"summon died (owner found by userid 2) (took %u), gauge is now %i/%i",GServer->NPCData[monster->montype]->tab1,tempplayer->cur_gauge,tempplayer->summon_gauge);
                 }
 
             }

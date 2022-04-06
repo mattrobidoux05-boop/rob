@@ -183,19 +183,19 @@ bool CWorldServer::DoSkillScript( CCharacter* character, CSkills* thisskill )
             //fPoint position = RandInCircle( character->Position->current, 5 );
             fPoint position = RandInCircle( character->Position->current, 0 );
 
-            //LMA: We must first check that the player can spawn this monster (summon jauge).
+            //LMA: We must first check that the player can spawn this monster (summon gauge).
             if(character->IsPlayer())
             {
                 CPlayer* tempplayer=(CPlayer*) character;
-                if (tempplayer->cur_jauge>=tempplayer->summon_jauge)
+                if (tempplayer->cur_gauge>=tempplayer->summon_gauge)
                 {
-                    Log(MSG_WARNING,"Player %s tries to summon %i but his jauge is full (%i>=%i)",tempplayer->CharInfo->charname,thisskill->svalue1,tempplayer->cur_jauge,tempplayer->summon_jauge);
+                    Log(MSG_WARNING,"Player %s tries to summon %i but his gauge is full (%i>=%i)",tempplayer->CharInfo->charname,thisskill->svalue1,tempplayer->cur_gauge,tempplayer->summon_gauge);
                     return false;
                 }
 
-                if((GServer->NPCData[thisskill->svalue1]->tab1+tempplayer->cur_jauge)>tempplayer->summon_jauge)
+                if((GServer->NPCData[thisskill->svalue1]->tab1+tempplayer->cur_gauge)>tempplayer->summon_gauge)
                 {
-                    Log(MSG_WARNING,"Player %s tries to summon %i but won't have enough jauge (%i+%u>%i)",tempplayer->CharInfo->charname,thisskill->svalue1,tempplayer->cur_jauge,GServer->NPCData[thisskill->svalue1]->tab1,tempplayer->summon_jauge);
+                    Log(MSG_WARNING,"Player %s tries to summon %i but won't have enough gauge (%i+%u>%i)",tempplayer->CharInfo->charname,thisskill->svalue1,tempplayer->cur_gauge,GServer->NPCData[thisskill->svalue1]->tab1,tempplayer->summon_gauge);
                     return false;
                 }
 
@@ -205,13 +205,13 @@ bool CWorldServer::DoSkillScript( CCharacter* character, CSkills* thisskill )
             CMonster* thismonster=map->AddMonster( thisskill->svalue1, position, character->clientid );
             if (thismonster!=NULL)
             {
-                //LMA: updating summon jauge.
+                //LMA: updating summon gauge.
                 if(character->IsPlayer())
                 {
                     CPlayer* tempplayer=(CPlayer*) character;
-                    tempplayer->cur_jauge+=GServer->NPCData[thisskill->svalue1]->tab1;
+                    tempplayer->cur_gauge+=GServer->NPCData[thisskill->svalue1]->tab1;
                     thismonster->owner_user_id=tempplayer->Session->userid;
-                    Log(MSG_INFO,"new jauge value %i/%i",tempplayer->cur_jauge,tempplayer->summon_jauge);
+                    Log(MSG_INFO,"new gauge value %i/%i",tempplayer->cur_gauge,tempplayer->summon_gauge);
                 }
 
                thismonster->skillid=thisskill->id;
@@ -504,7 +504,6 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
     newdrop->droptime = time(NULL);
     newdrop->owner = thismon->MonsterDrop->firsthit;
     newdrop->thisparty = thismon->thisparty;
-    ClearItem(newdrop->item);
 
     CPlayer* thisclient = GServer->GetClientByCID(thismon->MonsterDrop->firsthit);
     if(thisclient == NULL)
@@ -524,13 +523,13 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
     if (thisclient->bonusgraydrop!=0)
     {
         Log(MSG_INFO,"Gray medal detected");
-        leveldif=20.0;
+        leveldif = 20.0;
     }
 
     float droprate = (float)GServer->Config.DROP_RATE + charm;  //basic server rate + extra for player charm
     float dropchance = (droprate + (droprate * 0.01 * leveldif));
     //Log(MSG_INFO,"charm %.2f, leveldif %.2f, droprate %.2f, dropchance %.2f",charm,leveldif,droprate,dropchance);
-    if(dropchance < 10) dropchance = 10; //always a small chance of a drop even when the mob is more than 20 levels beneath your own
+    if(dropchance < 20) dropchance = 20; //always a small chance of a drop even when the mob is more than 20 levels beneath your own
     //Log(MSG_INFO,"dropchance %.2f",dropchance);
     if(thismon->thisnpc->level == 1)
     {
@@ -688,11 +687,14 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
     // randomize the item from the shortlist. items get equal chance
     n = GServer->RandNumber(0, maxitems);
 	tmpDrop = ShortList.at ( n );
-    newdrop->item.itemnum = tmpDrop->itemnum;
-    newdrop->item.itemtype = tmpDrop->itemtype;
+    
+	newdrop->item = new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
+	Clearitem (newdrop->item);
+	newdrop->item = newdrop->item->GetCItem (tmpDrop->itemtype, tmpDrop->itemnum);	// get data for the base version of the item
     newdrop->type = 2;
+	//Now that we have initialized the drop item we can populate the rest of it
 
-    newdrop->item.lifespan = 10 + rand()%80;
+    newdrop->item->lifespan = 10 + rand()%80;
     float dmod = 0; //random number from 0 to 100 made up of 4 sub numbers to keep
     //the average value near to 50
     for(int i=0; i<4; i++)
@@ -700,48 +702,48 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
         float r1 = rand()%20;
         dmod += r1;
     }
-    newdrop->item.durability = 10 + (int)dmod;
-    if( newdrop->item.itemtype == 8 || newdrop->item.itemtype == 9 )
+    newdrop->item->durability = 10 + (int)dmod;
+    if( newdrop->item->itemtype == 8 || newdrop->item->itemtype == 9 )
     {
         //This probability is now configurable from WorldServer.conf
         int psocked = rand()%101; //Probability of finding a socketed item
         if( psocked < Config.SlotChance) //default should be around 5% needs to be rare
         {
-            newdrop->item.socketed = true;
+            newdrop->item->socketed = true;
         }
         else
         {
-             newdrop->item.socketed = false;
+             newdrop->item->socketed = false;
         }
     }
     else
     {
-        newdrop->item.socketed = false;
+        newdrop->item->socketed = false;
     }
-    newdrop->item.appraised = false;
-    newdrop->item.stats = 0;
-    newdrop->item.count = 1;
+    newdrop->item->appraised = false;
+    newdrop->item->stats = 0;
+    newdrop->item->count = 1;
 
     //chamod = a modifier based on the character's CHA stat. Increases the number of drops
     int chamod = (int)floor((thisclient->Attr->Cha +thisclient->Attr->Echa) / 20);
     if(chamod <0) chamod = 0;
     int basedrop = 6 + chamod; //Base number of items to be dropped. add CHA to increase this.
-    if( newdrop->item.itemtype == 10 || newdrop->item.itemtype == 12 )
+    if( newdrop->item->itemtype == 10 || newdrop->item->itemtype == 12 )
     {
-        newdrop->item.count = RandNumber(0, basedrop);
-        if(thismon->thisnpc->level == 1 && newdrop->item.count > 6) newdrop->item.count = 6; //limit the drop rate of items from level 1 event mobs
-        if(newdrop->item.count==0)
-            newdrop->item.count = 1;
+        newdrop->item->count = RandNumber(0, basedrop);
+        if(thismon->thisnpc->level == 1 && newdrop->item->count > 6) newdrop->item->count = 6; //limit the drop rate of items from level 1 event mobs
+        if(newdrop->item->count==0)
+            newdrop->item->count = 1;
         // Skillbooks & Chests
-        if(newdrop->item.itemtype == 10)
+        if(newdrop->item->itemtype == 10)
         {
-            if((newdrop->item.itemnum >=441 && newdrop->item.itemnum <= 888) ||
-               (newdrop->item.itemnum >=247 && newdrop->item.itemnum <= 249) ||
-               (newdrop->item.itemnum >=270 && newdrop->item.itemnum <= 275) ||
-               (newdrop->item.itemnum >=1001 && newdrop->item.itemnum <= 1028) ||
-               (newdrop->item.itemnum >=1110 && newdrop->item.itemnum <= 1178) ||
-               (newdrop->item.itemnum >=1080 && newdrop->item.itemnum <= 1090) )
-                newdrop->item.count = 1;   // just one skill book or chest per drop
+            if((newdrop->item->itemnum >=441 && newdrop->item->itemnum <= 888) ||
+               (newdrop->item->itemnum >=247 && newdrop->item->itemnum <= 249) ||
+               (newdrop->item->itemnum >=270 && newdrop->item->itemnum <= 275) ||
+               (newdrop->item->itemnum >=1001 && newdrop->item->itemnum <= 1028) ||
+               (newdrop->item->itemnum >=1110 && newdrop->item->itemnum <= 1178) ||
+               (newdrop->item->itemnum >=1080 && newdrop->item->itemnum <= 1090) )
+                newdrop->item->count = 1;   // just one skill book or chest per drop
         /*
         441-888    Skills
         247-249    Christmas Presents
@@ -754,19 +756,19 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
         */
         }
         // Gem Drops
-        if(newdrop->item.itemtype == 11)
-            newdrop->item.count = 1;   // just one gem per drop
+        if(newdrop->item->itemtype == 11)
+            newdrop->item->count = 1;   // just one gem per drop
 
-        if(newdrop->item.itemtype == 12)
+        if(newdrop->item->itemtype == 12)
         {
-            if(newdrop->item.itemnum > 300 && newdrop->item.itemnum < 360) //bullets get a lot higher count.
+            if(newdrop->item->itemnum > 300 && newdrop->item->itemnum < 360) //bullets get a lot higher count.
             {
-                newdrop->item.count *= 10;
-                newdrop->item.count += 10;
+                newdrop->item->count *= 10;
+                newdrop->item->count += 10;
             }
         }
     }
-    else if( newdrop->item.itemtype >1 && newdrop->item.itemtype !=7 && newdrop->item.itemtype < 10)
+    else if( newdrop->item->itemtype >1 && newdrop->item->itemtype !=7 && newdrop->item->itemtype < 10)
     {
         // check to see if the item will be refined
         int prefine = rand()%100; //Probability of finding a refined item
@@ -774,14 +776,14 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
         {
             int refinelevel = rand()%101;  //which level of refine do we actually get
             if( refinelevel < 5)        //default 5%
-                newdrop->item.refine = 3 * 16;
+                newdrop->item->refine = 3 * 16;
             else if( refinelevel < 11 )   //10%
-                newdrop->item.refine = 2 * 16;
+                newdrop->item->refine = 2 * 16;
             else                          // 90%
-                newdrop->item.refine = 16;
+                newdrop->item->refine = 16;
         }
         else //99%
-            newdrop->item.refine = 0;
+            newdrop->item->refine = 0;
 
         // will the item be a blue?
         int blue = 0;
@@ -805,7 +807,7 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
             {
                 p--;
                 int bluenum = RandNumber( 1, p);
-                newdrop->item.itemnum = tmpDrop->alt[ bluenum ];
+                newdrop->item->itemnum = tmpDrop->alt[ bluenum ];
                 pstats = 1; //make sure we get stats for this item
             }
             /*else
@@ -814,7 +816,7 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
             }*/
         }
         //Uniques count as blues.
-        if(newdrop->item.itemnum > 900)pstats = 1; //make sure we get stats for this unique item
+        if(newdrop->item->itemnum > 900)pstats = 1; //make sure we get stats for this unique item
         if( pstats < Config.StatChance)
         {   // default 5%
             //PY stats
@@ -823,18 +825,18 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
             if (thisclient->bonusstatdrop!=1)
             {
                 Log(MSG_INFO,"Better stats should come in this drop");
-                newdrop->item.stats = GetExtraStats( 100 );
+                newdrop->item->stats = GetExtraStats( 100 );
             }
             else
             {
-                newdrop->item.stats = GetExtraStats( 0 );
+                newdrop->item->stats = GetExtraStats( 0 );
             }
 
             //newdrop->item.stats = rand()%300;
         }
 
     }
-    newdrop->item.gem = 0;
+    newdrop->item->gem = 0;
 
     //Log(MSG_INFO,"drop %i* (%i:%i)",newdrop->amount,newdrop->type,newdrop->item);
     return newdrop;
@@ -878,7 +880,8 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     newdrop->droptime = time(NULL);
     newdrop->owner = thismon->MonsterDrop->firsthit;
     newdrop->thisparty = thismon->thisparty;
-    ClearItem(newdrop->item);
+	//newdrop->item = new (nothrow) CItem;
+    //Clearitem(newdrop->item);
 
     CPlayer* thisclient = GServer->GetClientByCID(thismon->MonsterDrop->firsthit);
     if(thisclient == NULL)
@@ -900,7 +903,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     if (thisclient->bonusgraydrop!=0)
     {
         Log(MSG_INFO,"GetPYDropAnd:: Gray medal detected");
-        leveldif=20.0;
+        leveldif = 20.0;
     }
 
     //basic server rate + extra for player charm
@@ -911,7 +914,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     if(dropchance < 0)
     {
         //always a small chance of a drop even when the mob is more than 20 levels beneath your own
-        dropchance = 2;
+        dropchance = 20;
     }
 
     Log(MSG_INFO,"dropchance %.2f",dropchance);
@@ -1188,14 +1191,16 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
         Log(MSG_WARNING,"GetPYDropAnd:: overflow detected");
         n=0;
     }
-
-    newdrop->item.itemnum = MyMonsterDrops.at(n).item;
-    newdrop->item.itemtype = MyMonsterDrops.at(n).type;
+	newdrop->item = new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
+	Clearitem (newdrop->item);
+	newdrop->item = newdrop->item->GetCItem (MyMonsterDrops.at (n).type, MyMonsterDrops.at (n).item);	// get data for the base version of the item
+    //newdrop->item->itemnum = MyMonsterDrops.at(n).item;
+    //newdrop->item->itemtype = MyMonsterDrops.at(n).type;
     newdrop->type = 2;
 
-    Log(MSG_INFO,"GetPYDropAnd:: chosen item is offset %i, %i::%i",n,newdrop->item.itemtype,newdrop->item.itemnum);
+    Log(MSG_INFO,"GetPYDropAnd:: chosen item is offset %i, %i::%i", n, newdrop->item->itemtype, newdrop->item->itemnum);
 
-    newdrop->item.lifespan = 10 + rand()%80;
+    newdrop->item->lifespan = 10 + rand()%80;
     float dmod = 0; //random number from 0 to 100 made up of 4 sub numbers to keep
     //the average value near to 50
     for(int i=0; i<4; i++)
@@ -1203,59 +1208,59 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
         float r1 = rand()%20;
         dmod += r1;
     }
-    newdrop->item.durability = 10 + (int)dmod;
-    if( newdrop->item.itemtype == 8 || newdrop->item.itemtype == 9 )
+    newdrop->item->durability = 10 + (int)dmod;
+    if( newdrop->item->itemtype == 8 || newdrop->item->itemtype == 9 )
     {
         //This probability is now configurable from WorldServer.conf
         int psocked = rand()%101; //Probability of finding a socketed item
         if( psocked < Config.SlotChance) //default should be around 5% needs to be rare
         {
-            newdrop->item.socketed = true;
+            newdrop->item->socketed = true;
         }
         else
         {
-             newdrop->item.socketed = false;
+             newdrop->item->socketed = false;
         }
     }
     else
     {
-        newdrop->item.socketed = false;
+        newdrop->item->socketed = false;
     }
-    newdrop->item.appraised = false;
-    newdrop->item.stats = 0;
-    newdrop->item.count = 1;
+    newdrop->item->appraised = false;
+    newdrop->item->stats = 0;
+    newdrop->item->count = 1;
 
     //chamod = a modifier based on the character's CHA stat. Increases the number of drops
     int chamod = (int)floor(thisclient->Attr->Cha / 20);
     if(chamod <0) chamod = 0;
     int basedrop = 6 + chamod + thisclient->Stats->Drop_Amount; //Base number of items to be dropped. add CHA to increase this.
 
-    if( newdrop->item.itemtype == 10 || newdrop->item.itemtype == 12 )
+    if( newdrop->item->itemtype == 10 || newdrop->item->itemtype == 12 )
     {
-        newdrop->item.count = RandNumber(0, basedrop);
-        if(thismon->thisnpc->level == 1 && newdrop->item.count > 6) newdrop->item.count = 6; //limit the drop rate of items from level 1 event mobs
-        if(newdrop->item.count==0)
-            newdrop->item.count = 1;
+        newdrop->item->count = RandNumber(0, basedrop);
+        if(thismon->thisnpc->level == 1 && newdrop->item->count > 6) newdrop->item->count = 6; //limit the drop rate of items from level 1 event mobs
+        if(newdrop->item->count==0)
+            newdrop->item->count = 1;
         // Skillbooks & Chests
-        if(newdrop->item.itemtype == 10)
+        if(newdrop->item->itemtype == 10)
         {
              if (
                    //(newdrop->item.itemnum >=70 && newdrop->item.itemnum <= 72) ||     //not in break list
-                   (newdrop->item.itemnum >=75 && newdrop->item.itemnum <= 78) ||
-                   (newdrop->item.itemnum >=247 && newdrop->item.itemnum <= 249) ||
-                   (newdrop->item.itemnum >=256 && newdrop->item.itemnum <= 258) ||
-                   (newdrop->item.itemnum >=270 && newdrop->item.itemnum <= 276) ||
-                   (newdrop->item.itemnum >=341 && newdrop->item.itemnum <= 347) ||
-                   (newdrop->item.itemnum >=441 && newdrop->item.itemnum <= 889) ||
+                   (newdrop->item->itemnum >=75 && newdrop->item->itemnum <= 78) ||
+                   (newdrop->item->itemnum >=247 && newdrop->item->itemnum <= 249) ||
+                   (newdrop->item->itemnum >=256 && newdrop->item->itemnum <= 258) ||
+                   (newdrop->item->itemnum >=270 && newdrop->item->itemnum <= 276) ||
+                   (newdrop->item->itemnum >=341 && newdrop->item->itemnum <= 347) ||
+                   (newdrop->item->itemnum >=441 && newdrop->item->itemnum <= 889) ||
                    //(newdrop->item.itemnum >=905 && newdrop->item.itemnum <= 907) ||   //not in break list
-                   (newdrop->item.itemnum >=946) || (newdrop->item.itemnum >=996 && newdrop->item.itemnum <= 1000) ||
-                   (newdrop->item.itemnum >=1001 && newdrop->item.itemnum <= 1028) ||
-                   (newdrop->item.itemnum >=1080 && newdrop->item.itemnum <= 1082) ||
-                   (newdrop->item.itemnum >=1110 && newdrop->item.itemnum <= 1178) ||
-                   (newdrop->item.itemnum >=1200 && newdrop->item.itemnum <= 1220)
+                   (newdrop->item->itemnum >=946) || (newdrop->item->itemnum >=996 && newdrop->item->itemnum <= 1000) ||
+                   (newdrop->item->itemnum >=1001 && newdrop->item->itemnum <= 1028) ||
+                   (newdrop->item->itemnum >=1080 && newdrop->item->itemnum <= 1082) ||
+                   (newdrop->item->itemnum >=1110 && newdrop->item->itemnum <= 1178) ||
+                   (newdrop->item->itemnum >=1200 && newdrop->item->itemnum <= 1220)
                 )
             {
-                newdrop->item.count = 1;   // just one skill book or chest per drop
+                newdrop->item->count = 1;   // just one skill book or chest per drop
             }
 
             /*
@@ -1278,23 +1283,23 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
         }
 
         // Gem Drops
-        if(newdrop->item.itemtype == 11)
+        if(newdrop->item->itemtype == 11)
         {
-            newdrop->item.count = 1;   // just one gem per drop
+            newdrop->item->count = 1;   // just one gem per drop
         }
 
-        if(newdrop->item.itemtype == 12)
+        if(newdrop->item->itemtype == 12)
         {
-            if(newdrop->item.itemnum > 300 && newdrop->item.itemnum < 360) //bullets get a lot higher count.
+            if(newdrop->item->itemnum > 300 && newdrop->item->itemnum < 360) //bullets get a lot higher count.
             {
-                newdrop->item.count *= 10;
-                newdrop->item.count += 10;
+                newdrop->item->count *= 10;
+                newdrop->item->count += 10;
             }
 
         }
 
     }
-    else if( newdrop->item.itemtype >1 && newdrop->item.itemtype !=7 && newdrop->item.itemtype < 10)
+    else if( newdrop->item->itemtype >1 && newdrop->item->itemtype !=7 && newdrop->item->itemtype < 10)
     {
         // check to see if the item will be refined
         int prefine = rand()%100; //Probability of finding a refined item
@@ -1302,14 +1307,14 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
         {
             int refinelevel = rand()%101;  //which level of refine do we actually get
             if( refinelevel < 5)        //default 5%
-                newdrop->item.refine = 3 * 16;
+                newdrop->item->refine = 3 * 16;
             else if( refinelevel < 11 )   //10%
-                newdrop->item.refine = 2 * 16;
+                newdrop->item->refine = 2 * 16;
             else                          // 90%
-                newdrop->item.refine = 16;
+                newdrop->item->refine = 16;
         }
         else //99%
-            newdrop->item.refine = 0;
+            newdrop->item->refine = 0;
 
         // will the item be a blue?
         int blue = 0;
@@ -1343,7 +1348,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
                     //Log(MSG_WARNING,"GetPYDropAnd:: overflow trapped in blue");
                 }
 
-                newdrop->item.itemnum = MyMonsterDrops.at(n).alternate[bluenum];
+                newdrop->item->itemnum = MyMonsterDrops.at(n).alternate[bluenum];
                 //Log(MSG_INFO,"GetPYDropAnd:: Alt drop offset %i, %i::%i",bluenum,newdrop->item.itemtype,newdrop->item.itemnum);
                 pstats = 1; //make sure we get stats for this item
             }
@@ -1351,7 +1356,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
         }
 
         //Uniques count as blues.
-        if(newdrop->item.itemnum > 900)pstats = 1; //make sure we get stats for this unique item
+        if(newdrop->item->itemnum > 900)pstats = 1; //make sure we get stats for this unique item
         if( pstats < Config.StatChance)
         {   // default 5%
             //PY stats
@@ -1360,11 +1365,11 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
             if (thisclient->bonusstatdrop!=1)
             {
                 //Log(MSG_INFO,"GetPYDropAnd:: Better stats (medal) should come in this drop");
-                newdrop->item.stats = GetExtraStats( 100 );
+                newdrop->item->stats = GetExtraStats( 100 );
             }
             else
             {
-                newdrop->item.stats = GetExtraStats( 0 );
+                newdrop->item->stats = GetExtraStats( 0 );
             }
 
             //newdrop->item.stats = rand()%300;
@@ -1372,7 +1377,7 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
 
     }
 
-    newdrop->item.gem = 0;
+    newdrop->item->gem = 0;
     //LMA: Forcing the vector freeing the memory.
     //MyMonsterDrops.clear();
     vector<CDropInfoAnd>().swap(MyMonsterDrops);
@@ -1939,3 +1944,4 @@ void CWorldServer::RefreshFairy( )
 
     return;
 }
+

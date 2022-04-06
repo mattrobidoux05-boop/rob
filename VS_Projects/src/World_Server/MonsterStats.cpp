@@ -277,15 +277,17 @@ unsigned long long CMonster::GetMaxHP( )
     unsigned long long MaxHP = 0;
     MaxHP = (unsigned long long ) thisnpc->hp;
 
-    if(owner==0)
+    if(owner == 0)
     {
         MaxHP = MaxHP * ((unsigned long long) thisnpc->level);
     }
 
-    if(MaxHP==0)
+    ///PY. OMFG! This is a whole new level of STUPID. shp comes from column 42 in the STB. It's the NPC Model Z offset used in the graphics engine
+	// Let's all go around setting our maximum HP to the Z offset value. Sounds like a great idea. *face palm*
+	/*if(MaxHP == 0)
     {
-        MaxHP = (unsigned long long) thisnpc->shp;
-    }
+        MaxHP = (unsigned long long) thisnpc->shp;			
+    }*/
 
     return MaxHP;
 }
@@ -297,18 +299,19 @@ bool CMonster::ForceMaxHP( )
     MaxHP = (unsigned long long ) thisnpc->hp;
     MaxHP = MaxHP * ((unsigned long long) thisnpc->level);
 
-    if(MaxHP==0)
+    ///NO... Just NO! We most definitely DO NOT set maxHP to the value of the graphics Z Offset
+	/*if(MaxHP==0)
     {
         MaxHP = (unsigned long long) thisnpc->shp;
-    }
+    }*/
 
-    if(MaxHP>MAXHPMOB)
+    if(MaxHP > MAXHPMOB)
     {
-        MaxHP=(unsigned long long) MAXHPMOB;
+        MaxHP = (unsigned long long) MAXHPMOB;
     }
 
-    Stats->MaxHP=MaxHP;
-    Stats->HP=MaxHP;
+    Stats->MaxHP = MaxHP;
+    Stats->HP = MaxHP;
 
     return true;
 }
@@ -355,10 +358,10 @@ bool CMonster::SetStats(bool all)
 
     if(!IsSummon())//Tomiz : Check Monster lvl if is not a Summon(the one from job, setup to fix normal atk formula because summon got lvl <= 100 in STB)
     {
-        Stats->Level=thisnpc->level;
+        Stats->Level = thisnpc->level;
     }
 
-    if (all||Stats->Attack_Power==0)
+    if (all || Stats->Attack_Power == 0)
     {
     	Stats->Attack_Power = GetAttackPower();
     }

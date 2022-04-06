@@ -21,66 +21,66 @@
 #include "worldserver.h"
 
 // Build Item Head
-unsigned CWorldServer::BuildItemHead( CItem thisitem )
+unsigned CWorldServer::BuildItemHead( CItem* thisitem )
 {
 	//if (thisitem.count==0) return 0;
-	if (thisitem.count==0||thisitem.itemnum==0||thisitem.itemtype==0) return 0;
-    return ( ( thisitem.itemnum & 0x7ffffff ) << 5 ) | ( thisitem.itemtype & 0x1f );
+	if (thisitem->count == 0 || thisitem->itemnum == 0 || thisitem->itemtype == 0) return 0;
+    return ( ( thisitem->itemnum & 0x7ffffff ) << 5 ) | ( thisitem->itemtype & 0x1f );
 }
 
 // Build Item Data
-unsigned CWorldServer::BuildItemData( CItem thisitem )
+unsigned CWorldServer::BuildItemData( CItem* thisitem )
 {
 	//if (thisitem.count==0) return 0;
-	if (thisitem.count==0||thisitem.itemnum==0||thisitem.itemtype==0) return 0;
-	if ( thisitem.itemtype >= 10 && thisitem.itemtype <= 13 )
+	if (thisitem->count == 0 || thisitem->itemnum == 0 || thisitem->itemtype == 0) return 0;
+	if ( thisitem->itemtype >= 10 && thisitem->itemtype <= 13 )
     {
-		return thisitem.count;
+		return thisitem->count;
 	}
     else
     {
-		unsigned part1 = (thisitem.refine>>4) << 28;
-		unsigned part2 = (thisitem.appraised?1:0) << 27;
-		unsigned part3 = (thisitem.socketed?1:0) << 26;
+		unsigned part1 = (thisitem->refine >> 4) << 28;
+		unsigned part2 = (thisitem->appraised?1:0) << 27;
+		unsigned part3 = (thisitem->socketed?1:0) << 26;
 
 		//LMA: special lifespan for PAT, trying to fix a weird bug at loading.
 		unsigned part4 = 0;
-		if(thisitem.itemtype==14)
+		if(thisitem->itemtype == 14)
 		{
-		    if (thisitem.sp_value==0&&thisitem.lifespan>0)
+		    if (thisitem->sp_value == 0 && thisitem->lifespan > 0)
 		    {
-		        thisitem.sp_value=thisitem.lifespan*10;
+		        thisitem->sp_value = thisitem->lifespan * 10;
 		    }
 
-		    if(thisitem.sp_value<0||thisitem.sp_value>1000)
+		    if(thisitem->sp_value < 0 || thisitem->sp_value > 1000)
 		    {
-		        thisitem.sp_value=thisitem.lifespan*10;
+		        thisitem->sp_value = thisitem->lifespan * 10;
 		    }
 
-		    if(thisitem.sp_value%10==0&&thisitem.sp_value<1000)
+		    if(thisitem->sp_value % 10 == 0 && thisitem->sp_value < 1000)
 		    {
-		        part4 = (thisitem.sp_value+1) << 16;
+		        part4 = (thisitem->sp_value + 1) << 16;
 		    }
 		    else
 		    {
-		        part4 = (thisitem.sp_value) << 16;
+		        part4 = (thisitem->sp_value) << 16;
 		    }
 
 		}
 		else
 		{
-		    part4 = (thisitem.lifespan*10) << 16;
+		    part4 = (thisitem->lifespan * 10) << 16;
 		}
 
-		unsigned part5 = thisitem.durability << 9;
-		unsigned part6 = thisitem.stats;
-		unsigned part7 = thisitem.gem;
+		unsigned part5 = thisitem->durability << 9;
+		unsigned part6 = thisitem->stats;
+		unsigned part7 = thisitem->gem;
 
 		//LMA: fix (we can't have gems and extra stats at the same time).
 		//blue stuff can have stats but they are in their STB, NOT as extra stats!
-		if(part7!=0)
+		if(part7 != 0)
 		{
-		    part6=0;
+		    part6 = 0;
 		}
 
 		return part1 | part2 | part3 | part4 | part5 | part6 | part7;
@@ -130,31 +130,31 @@ CItem CWorldServer::GetItemByHeadAndData( unsigned head, unsigned data )
 }
 
 //----Build Item Show
-unsigned CWorldServer::BuildItemShow(CItem thisitem)
+unsigned CWorldServer::BuildItemShow(CItem* thisitem)
 {
-    if (thisitem.gem == 0)
+    if (thisitem->gem == 0)
     {
-        unsigned part1 = thisitem.refine*0x10000;
-        unsigned part2 = thisitem.itemnum;
-        return  part2|part1;
+        unsigned part1 = thisitem->refine * 0x10000;
+        unsigned part2 = thisitem->itemnum;
+        return  part2 | part1;
     }
     else
     {
-        unsigned part1 = thisitem.refine*0x10000;
-        unsigned part2 = thisitem.itemnum;
-        unsigned part3 = (0xd0000)+(((thisitem.gem-320)*0x400));
-        return  part3|part2|part1;
+        unsigned part1 = thisitem->refine * 0x10000;
+        unsigned part2 = thisitem->itemnum;
+        unsigned part3 = (0xd0000) + (((thisitem->gem-320) * 0x400));
+        return  part3 | part2 | part1;
     }
 }
 
 //----Build Item refine
-unsigned CWorldServer::BuildItemRefine(CItem thisitem)
+unsigned CWorldServer::BuildItemRefine(CItem* thisitem)
 {
-	if (thisitem.gem == 0)
-		return ((thisitem.refine)*256);
+	if (thisitem->gem == 0)
+		return ((thisitem->refine) * 256);
 	else
 	{
-		return (0xd00+(thisitem.gem-320)*4)+((thisitem.refine)*256);
+		return (0xd00 + (thisitem->gem - 320) * 4) + ((thisitem->refine) * 256);
 	}
 }
 
@@ -1031,41 +1031,41 @@ char* CWorldServer::GetSTLQuestByID(UINT idorg)
 //LMA: We get an item prefix (STL)
 char* CWorldServer::GetSTLItemPrefix(int family,UINT idorg)
 {
-    UINT id=0;
+    UINT id = 0;
 
 
-    if(family<=0||family>=15)
+    if(family <= 0 || family >= 15)
     {
         return STLNameList[1];
     }
 
     //no prefix for them.
-    if(family>=10||family==7)
+    if(family >= 10 || family == 7)
     {
         return (char*) "";
     }
 
-    if(family>=1&&family<=9)
+    if(family >= 1 && family <= 9)
     {
-        if(idorg>=EquipList[family].max)
+        if(idorg >= EquipList[family].max)
         {
             Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
             return STLNameList[1];
         }
 
-        id=EquipList[family].Index[idorg]->STLPrefix;
+        id = EquipList[family].Index[idorg]->STLPrefix;
     }
 
-    if(id==0)
+    if(id == 0 || id == 31)
     {
         return (char*) "";
     }
 
-    UINT idu=16*100000+id;
+    UINT idu = 16 * 100000 + id;
 
-    if(STLNameList.find(idu)==STLNameList.end())
+    if(STLNameList.find(idu) == STLNameList.end())
     {
-        Log(MSG_INFO,"[STL] itemprefix %i not found, object %i:%i",id,family,idorg);
+        Log(MSG_INFO,"[STL] itemprefix %i not found, object %i:%i", id, family, idorg);
         return STLNameList[0];
     }
 
@@ -1079,36 +1079,36 @@ char* CWorldServer::GetSTLItemPrefix(int family,UINT idorg)
 //We get an ID here, NOT the STL value !
 char* CWorldServer::GetSTLObjNameByID(UINT family, UINT idorg,bool comment)
 {
-    UINT id=0;
+    UINT id = 0;
 
-    if(family<=0||family>=15)
+    if(family <= 0 || family >= 15)
     {
         return STLNameList[1];
     }
 
-    if(family>=1&&family<=9)
+    if(family >= 1 && family <= 9)
     {
-        if(idorg>=EquipList[family].max)
+        if(idorg >= EquipList[family].max)
         {
             Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
             return STLNameList[1];
         }
 
-        id=EquipList[family].Index[idorg]->STLId;
+        id = EquipList[family].Index[idorg]->STLId;
     }
 
-    if(family==10)
+    if(family == 10)
     {
-        if(idorg>=UseList.max)
+        if(idorg >= UseList.max)
         {
             Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
             return STLNameList[1];
         }
 
-        id=UseList.Index[idorg]->STLId;
+        id = UseList.Index[idorg]->STLId;
     }
 
-    if(family==11)
+    if(family == 11)
     {
         if(idorg>=JemList.max)
         {
@@ -1119,45 +1119,45 @@ char* CWorldServer::GetSTLObjNameByID(UINT family, UINT idorg,bool comment)
         id=JemList.Index[idorg]->STLId;
     }
 
-    if(family==12)
+    if(family == 12)
     {
-        if(idorg>=NaturalList.max)
+        if(idorg >= NaturalList.max)
+        {
+            Log(MSG_WARNING,"STLObject, incorrect object %i:%i", family, idorg);
+            return STLNameList[1];
+        }
+
+        id = NaturalList.Index[idorg]->STLId;
+    }
+
+    if(family == 13)
+    {
+        if(idorg >= maxQuestItems)
+        {
+            Log(MSG_WARNING,"STLObject, incorrect object %i:%i", family, idorg);
+            return STLNameList[1];
+        }
+
+        id = QuestItemData[idorg]->STLId;
+    }
+
+    if(family == 14)
+    {
+        if(idorg >= PatList.max)
         {
             Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
             return STLNameList[1];
         }
 
-        id=NaturalList.Index[idorg]->STLId;
+        id = PatList.Index[idorg]->STLId;
     }
 
-    if(family==13)
-    {
-        if(idorg>=maxQuestItems)
-        {
-            Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
-            return STLNameList[1];
-        }
-
-        id=QuestItemData[idorg]->STLId;
-    }
-
-    if(family==14)
-    {
-        if(idorg>=PatList.max)
-        {
-            Log(MSG_WARNING,"STLObject, incorrect object %i:%i",family,idorg);
-            return STLNameList[1];
-        }
-
-        id=PatList.Index[idorg]->STLId;
-    }
-
-    if(id==0)
+    if(id == 0)
     {
         return STLNameList[0];
     }
 
-    UINT idu=family*100000+id;
+    UINT idu = family * 100000 + id;
 
     if(comment)
     {
@@ -1176,7 +1176,7 @@ char* CWorldServer::GetSTLObjNameByID(UINT family, UINT idorg,bool comment)
     }
     else
     {
-        if(STLNameList.find(idu)==STLNameList.end())
+        if(STLNameList.find(idu) == STLNameList.end())
         {
             Log(MSG_INFO,"[STL] object %i:%i not found",family,id);
             return STLNameList[0];
@@ -1422,7 +1422,7 @@ CNPCData* CWorldServer::GetNPCDataByID( unsigned int id )
 // Get Consumible Item Info
 CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
 {
-    if(thisclient->items[slot].count<1)
+    if(thisclient->items[slot].count < 1)
     {
         return NULL;
     }
@@ -1466,37 +1466,37 @@ CUseInfo* CWorldServer::GetUseItemInfo(CPlayer* thisclient, unsigned int slot )
         case 312://Food
         {
             useitem->usescript = 1;
-            useitem->usetype = UseList.Index[useitem->itemnum]->affected_Stat;
-            useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
-            useitem->cooldown_type=UseList.Index[useitem->itemnum]->cooldown_type;
-            useitem->cooldown = UseList.Index[useitem->itemnum]->cooldown;
+            useitem->usetype		= UseList.Index[useitem->itemnum]->affected_Stat;
+            useitem->usevalue		= UseList.Index[useitem->itemnum]->affected_Amount;
+            useitem->cooldown_type	= UseList.Index[useitem->itemnum]->cooldown_type;
+            useitem->cooldown		= UseList.Index[useitem->itemnum]->cooldown;
         }
         break;
         case 313://Magic Item [scrolls/summons/fireworks/etc]
         {
             // scrolls [maxhp,attackpower up, ... ]
             //Arua Blessing added (944, thanks to PY)
-            if( (useitem->itemnum>79 && useitem->itemnum<93) ||
-                (useitem->itemnum>300 && useitem->itemnum<320) ||
-                (useitem->itemnum>330 && useitem->itemnum<340) ||
+            if( (useitem->itemnum > 79 && useitem->itemnum < 93) ||
+                (useitem->itemnum > 300 && useitem->itemnum < 320) ||
+                (useitem->itemnum >330 && useitem->itemnum < 340) ||
                  useitem->itemnum == 944 ||
-                (useitem->itemnum>960 && useitem->itemnum<967) ||
-                (useitem->itemnum>1040 && useitem->itemnum<1047) ||
+                (useitem->itemnum > 960 && useitem->itemnum < 967) ||
+                (useitem->itemnum > 1040 && useitem->itemnum < 1047) ||
                  useitem->itemnum == 1305 )
-            {
-                useitem->usescript = 7;
-                useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
-                useitem->usevalue = 0;
-            }
+			{
+				useitem->usescript = 7;
+				useitem->usetype = UseList.Index[useitem->itemnum]->affected_Amount;
+				useitem->usevalue = 0;
+			}
 
-            else // cherry berrys
-            if( (useitem->itemnum >= 981 && useitem->itemnum <= 988) ||
-                (useitem->itemnum >= 1035 && useitem->itemnum <= 1039))
-            {
-                useitem->usescript = 0;
-                useitem->usetype = UseList.Index[useitem->itemnum]->required_Stat; // don't really need this as it is zero
-                useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
-            }
+			else // cherry berrys
+			if( (useitem->itemnum >= 981 && useitem->itemnum <= 988) ||
+				(useitem->itemnum >= 1035 && useitem->itemnum <= 1039))
+			{
+				useitem->usescript = 0;
+				useitem->usetype = UseList.Index[useitem->itemnum]->required_Stat; // don't really need this as it is zero
+				useitem->usevalue = UseList.Index[useitem->itemnum]->affected_Amount;
+			}
 
             else //Return Scrolls
             if( (useitem->itemnum>349 && useitem->itemnum<355) ||
@@ -2064,20 +2064,20 @@ bool CWorldServer::CheckInventorySlot( CPlayer* thisclient, int slot )
 //LMA: returns a "type" from an item in a slot.
 UINT CWorldServer::ReturnItemType( CPlayer* thisclient, int slot )
 {
-    UINT type=0;
-    int material=slot;
+    UINT type = 0;
+    int material = slot;
 
-    if(slot>=MAX_INVENTORY || slot<0||thisclient->items[material].itemtype==0||thisclient->items[material].itemnum==0)
+    if(slot >= MAX_INVENTORY || slot < 0 || thisclient->items[material].itemtype == 0 || thisclient->items[material].itemnum == 0)
     {
-        Log(MSG_WARNING,"Incorrect data in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
+        Log(MSG_WARNING,"Incorrect data in ReturnItemType slot %i, item %u::%u", thisclient->items[material].itemtype, thisclient->items[material].itemnum);
         return 0;
     }
 
-    if(thisclient->items[material].itemtype>=1&&thisclient->items[material].itemtype<=9)
+    if(thisclient->items[material].itemtype >= 1 && thisclient->items[material].itemtype <= 9)
     {
-        if(thisclient->items[material].itemnum>=EquipList[thisclient->items[material].itemtype].max)
+        if(thisclient->items[material].itemnum >= EquipList[thisclient->items[material].itemtype].max)
         {
-            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
+            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u", thisclient->items[material].itemtype, thisclient->items[material].itemnum);
             return 0;
         }
 
@@ -2093,39 +2093,39 @@ UINT CWorldServer::ReturnItemType( CPlayer* thisclient, int slot )
 
         type=UseList.Index[thisclient->items[material].itemnum]->type;
     }
-    else if(thisclient->items[material].itemtype==11)
+    else if(thisclient->items[material].itemtype == 11)
     {
-        if(thisclient->items[material].itemnum>=JemList.max)
+        if(thisclient->items[material].itemnum >= JemList.max)
         {
-            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
+            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype, thisclient->items[material].itemnum);
             return 0;
         }
 
-        type=JemList.Index[thisclient->items[material].itemnum]->type;
+        type = JemList.Index[thisclient->items[material].itemnum]->type;
     }
-    else if(thisclient->items[material].itemtype==12)
+    else if(thisclient->items[material].itemtype == 12)
     {
-        if(thisclient->items[material].itemnum>=NaturalList.max)
+        if(thisclient->items[material].itemnum >= NaturalList.max)
         {
-            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
+            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u", thisclient->items[material].itemtype, thisclient->items[material].itemnum);
             return 0;
         }
 
-        type=NaturalList.Index[thisclient->items[material].itemnum]->type;
+        type = NaturalList.Index[thisclient->items[material].itemnum]->type;
     }
-    else if(thisclient->items[material].itemtype==14)
+    else if(thisclient->items[material].itemtype == 14)
     {
-        if(thisclient->items[material].itemnum>=PatList.max)
+        if(thisclient->items[material].itemnum >= PatList.max)
         {
-            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
+            Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u", thisclient->items[material].itemtype, thisclient->items[material].itemnum);
             return 0;
         }
 
-        type=PatList.Index[thisclient->items[material].itemnum]->type;
+        type = PatList.Index[thisclient->items[material].itemnum]->type;
     }
     else
     {
-        Log(MSG_WARNING,"ReturnItemType, not coded for itemtype %i",thisclient->items[material].itemtype);
+        Log(MSG_WARNING,"ReturnItemType, not coded for itemtype %i", thisclient->items[material].itemtype);
     }
 
 
@@ -2421,16 +2421,16 @@ bool CWorldServer::GetAllStorage( CPlayer* thisclient)
             continue;
         }
 
-        thisclient->storageitems[itemnum].itemnum = atoi(row[0]);
-        thisclient->storageitems[itemnum].itemtype = atoi(row[1]);
-        thisclient->storageitems[itemnum].refine = atoi(row[2]);
-        thisclient->storageitems[itemnum].durability = atoi(row[3]);
-        thisclient->storageitems[itemnum].lifespan = atoi(row[4]);
-        thisclient->storageitems[itemnum].count = atoi(row[6]);
-        thisclient->storageitems[itemnum].stats = atoi(row[7]);
-        thisclient->storageitems[itemnum].socketed = (atoi(row[8])==1)?true:false;
-        thisclient->storageitems[itemnum].appraised = (atoi(row[9])==1)?true:false;
-        thisclient->storageitems[itemnum].gem = atoi(row[10]);
+        thisclient->storageitems[itemnum].itemnum		= atoi(row[0]);
+        thisclient->storageitems[itemnum].itemtype		= atoi(row[1]);
+        thisclient->storageitems[itemnum].refine		= atoi(row[2]);
+        thisclient->storageitems[itemnum].durability	= atoi(row[3]);
+        thisclient->storageitems[itemnum].lifespan		= atoi(row[4]);
+        thisclient->storageitems[itemnum].count			= atoi(row[6]);
+        thisclient->storageitems[itemnum].stats			= atoi(row[7]);
+        thisclient->storageitems[itemnum].socketed		= (atoi(row[8]) == 1)?true:false;
+        thisclient->storageitems[itemnum].appraised		= (atoi(row[9]) == 1)?true:false;
+        thisclient->storageitems[itemnum].gem			= atoi(row[10]);
     }
     GServer->DB->QFree( );
 
@@ -2543,8 +2543,8 @@ bool CWorldServer::GetSlotStorage( CPlayer* thisclient,UINT slotnum)
 //LMA: Saving one slot in storage
 bool CWorldServer::SaveSlotStorage( CPlayer* thisclient,UINT slotnum)
 {
-    UINT i=0;
-    i=slotnum;
+    UINT i = 0;
+    i = slotnum;
 
     //New version (MySQL 4.1+)
     if (thisclient->storageitems[i].count > 0)
@@ -2556,7 +2556,7 @@ bool CWorldServer::SaveSlotStorage( CPlayer* thisclient,UINT slotnum)
     }
     else
     {
-        GServer->DB->QExecute("DELETE FROM storage WHERE owner=%i AND slotnum=%i", thisclient->Session->userid,i);
+        GServer->DB->QExecute("DELETE FROM storage WHERE owner=%i AND slotnum=%i", thisclient->Session->userid, i);
     }
 
 
@@ -2697,14 +2697,14 @@ void CWorldServer::ReturnItemMallList(CPlayer* thisclient)
      //there's no void between two objects ;)
      for(int i=0;i<thisclient->nsitemmallitems;i++)
      {
-         ADDDWORD   ( pak, BuildItemHead( thisclient->itemmallitems[i] ) );
-         ADDDWORD   ( pak, BuildItemData( thisclient->itemmallitems[i] ) );
+         ADDDWORD   ( pak, BuildItemHead( &thisclient->itemmallitems[i] ) );
+         ADDDWORD   ( pak, BuildItemData( &thisclient->itemmallitems[i] ) );
          ADDWORD    ( pak, 0x0000 );
          ADDWORD    ( pak, 0x0000 );
          ADDWORD    ( pak, 0x0000 );
          ADDBYTE    ( pak, 0x00);
 
-         Log(MSG_INFO,"We send item in slot %i/%i: %i * %i:%i",i,thisclient->nsitemmallitems,thisclient->itemmallitems[i].count,thisclient->itemmallitems[i].itemtype,thisclient->itemmallitems[i].itemnum);
+         Log(MSG_INFO,"We send item in slot %i/%i: %i * %i:%i",i,thisclient->nsitemmallitems, thisclient->itemmallitems[i].count, thisclient->itemmallitems[i].itemtype, thisclient->itemmallitems[i].itemnum);
      }
 
      thisclient->client->SendPacket( &pak );
@@ -2750,16 +2750,16 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
 
     row = mysql_fetch_row(result);
     //little refresh :)
-	thisclient->itemmallitems[slot].itemnum = atoi(row[0]);
-	thisclient->itemmallitems[slot].itemtype = atoi(row[1]);
-	thisclient->itemmallitems[slot].refine = atoi(row[2]);
-	thisclient->itemmallitems[slot].durability = atoi(row[3]);
-	thisclient->itemmallitems[slot].lifespan = atoi(row[4]);
-	thisclient->itemmallitems[slot].count = atoi(row[6]);
-	thisclient->itemmallitems[slot].stats = atoi(row[7]);
-	thisclient->itemmallitems[slot].socketed = (atoi(row[8])==1)?true:false;
-	thisclient->itemmallitems[slot].appraised = (atoi(row[9])==1)?true:false;
-	thisclient->itemmallitems[slot].gem = atoi(row[10]);
+	thisclient->itemmallitems[slot].itemnum		= atoi(row[0]);
+	thisclient->itemmallitems[slot].itemtype		= atoi(row[1]);
+	thisclient->itemmallitems[slot].refine			= atoi(row[2]);
+	thisclient->itemmallitems[slot].durability		= atoi(row[3]);
+	thisclient->itemmallitems[slot].lifespan		= atoi(row[4]);
+	thisclient->itemmallitems[slot].count			= atoi(row[6]);
+	thisclient->itemmallitems[slot].stats			= atoi(row[7]);
+	thisclient->itemmallitems[slot].socketed		= (atoi(row[8])==1)?true:false;
+	thisclient->itemmallitems[slot].appraised		= (atoi(row[9])==1)?true:false;
+	thisclient->itemmallitems[slot].gem			= atoi(row[10]);
 
     Log(MSG_INFO,"%s takes %i * %i:%i from item mall",thisclient->CharInfo->charname,qty,thisclient->itemmallitems[slot].itemtype,thisclient->itemmallitems[slot].itemnum);
 
@@ -2780,7 +2780,7 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
         newitem.count = count;
         thisclient->itemmallitems[slot].count -= count; //reduce count in storage
 
-        if(thisclient->itemmallitems[slot].count<=0)
+        if(thisclient->itemmallitems[slot].count <= 0)
             ClearItem(thisclient->itemmallitems[slot]);
     }
     else
@@ -2797,10 +2797,10 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
     }
 
     int amount = 0;
-    if(thisclient->items[newslot].count>0)
+    if(thisclient->items[newslot].count > 0)
     {
       int amount = thisclient->items[newslot].count;
-	  newitem.count+=amount;
+	  newitem.count += amount;
     }
     if( newitem.count > 999 )
     {
@@ -2816,14 +2816,14 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
         {
             thisclient->itemmallitems[slot] = thisclient->items[newslot];
             thisclient->items[newslot].count = amount;
-            return ;
+            return;
         }
         thisclient->items[newslot2] = newitem;
         thisclient->UpdateInventory( newslot2 );
     }
 
     if (thisclient->items[newslot].itemnum > 0)
-       Log(MSG_INFO,"Slot in inventory: %i, exist already: %i * %i:%i",newslot,thisclient->items[newslot].count,thisclient->items[newslot].itemtype,thisclient->items[newslot].itemnum);
+       Log(MSG_INFO,"Slot in inventory: %i, exist already: %i * %i:%i", newslot, thisclient->items[newslot].count, thisclient->items[newslot].itemtype, thisclient->items[newslot].itemnum);
     else
         Log(MSG_INFO,"Slot in inventory: %i, does not exist already.",newslot);
 
@@ -2832,8 +2832,8 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
     ADDBYTE    ( pak, 0x04 );
     ADDBYTE    ( pak, slot );
     ADDBYTE    ( pak, newslot );
-   	ADDDWORD   ( pak, BuildItemHead( thisclient->items[newslot] ) );
-	ADDDWORD   ( pak, BuildItemData( thisclient->items[newslot] ) );
+   	ADDDWORD   ( pak, BuildItemHead( &thisclient->items[newslot] ) );
+	ADDDWORD   ( pak, BuildItemData( &thisclient->items[newslot] ) );
 	//signature
     ADDBYTE    (pak,0xbb);
     ADDBYTE    (pak,0xfb);
@@ -2842,8 +2842,8 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
     ADDWORD    (pak,0x0000);
     //End of item signature.
     ADDBYTE    ( pak, slot );
-    ADDDWORD   ( pak, BuildItemHead( thisclient->itemmallitems[slot] ) );
-    ADDDWORD   ( pak, BuildItemData( thisclient->itemmallitems[slot] ) );
+    ADDDWORD   ( pak, BuildItemHead( &thisclient->itemmallitems[slot] ) );
+    ADDDWORD   ( pak, BuildItemData( &thisclient->itemmallitems[slot] ) );
 	//signature
     ADDBYTE    (pak,0x00);
     ADDBYTE    (pak,0x00);
@@ -2867,7 +2867,7 @@ void CWorldServer::TakeItemMallList(CPlayer* thisclient,int qty,int slot)
     thisclient->client->SendPacket( &pak );
     //should be ok now :)
     if(thisclient->itemmallitems[slot].itemnum==0)
-       thisclient->nsitemmallitems--;
+       thisclient->nsitemmallitems --;
 
     //Saving :)
     SaveSlotMall(thisclient,slot);
@@ -2899,15 +2899,15 @@ void CWorldServer::SendToAllInMap( CPacket* pak, int mapid)
 //1 returns itemnum.
 UINT CWorldServer::gi(UINT itemvalue, short type)
 {
-    UINT itemtype=0;
-    UINT itemnum=0;
+    UINT itemtype = 0;
+    UINT itemnum = 0;
 
 
-    itemtype= itemvalue/1000;
-    if (itemtype>=1&&itemtype<=14)
+    itemtype = itemvalue / 1000;
+    if (itemtype >= 1 && itemtype <= 14)
     {
-        itemnum=itemvalue % 1000;
-        if(type==0)
+        itemnum = itemvalue % 1000;
+        if(type == 0)
         {
             return itemtype;
         }
@@ -2915,13 +2915,13 @@ UINT CWorldServer::gi(UINT itemvalue, short type)
         return itemnum;
     }
 
-    if(itemtype==0)
+    if(itemtype == 0)
     {
-        itemtype=itemvalue/100;
-        if (itemtype>=1&&itemtype<=14)
+        itemtype = itemvalue / 100;
+        if (itemtype >= 1 && itemtype <= 14)
         {
-            itemnum=itemvalue % 100;
-            if(type==0)
+            itemnum = itemvalue % 100;
+            if(type == 0)
             {
                 return itemtype;
             }
@@ -2929,23 +2929,22 @@ UINT CWorldServer::gi(UINT itemvalue, short type)
             return itemnum;
         }
 
-        if(itemtype==0)
+        if(itemtype == 0)
         {
-            itemtype=itemvalue/10;
-            if (itemtype>=1&&itemtype<=14)
+            itemtype = itemvalue / 10;
+            if (itemtype >= 1 && itemtype <= 14)
             {
-                itemnum=itemvalue % 10;
-                if(type==0)
+                itemnum = itemvalue % 10;
+                if(type == 0)
                 {
                     return itemtype;
                 }
 
                 return itemnum;
             }
-
         }
 
-        if(itemtype==0)
+        if(itemtype == 0)
         {
             //Log(MSG_WARNING,"Impossible to get an item from %u",itemvalue);
             return 0;
@@ -2953,56 +2952,40 @@ UINT CWorldServer::gi(UINT itemvalue, short type)
 
     }
 
-    /*itemtype= itemvalue/10000;
-    if (itemtype>=1&&itemtype<=14)
+    itemtype= itemvalue / 100000;
+    if (itemtype >= 1 && itemtype <= 14)
     {
-        itemnum=itemvalue % 10000;
-        if(type==0)
+        itemnum = itemvalue % 100000;
+        if(type == 0)
         {
             return itemtype;
         }
-
-        return itemnum;
-    }*/
-
-    itemtype= itemvalue/100000;
-    if (itemtype>=1&&itemtype<=14)
-    {
-        itemnum=itemvalue % 100000;
-        if(type==0)
-        {
-            return itemtype;
-        }
-
         return itemnum;
     }
 
 
     //LMA: who wants to be a milionnaire? ^_^
-    itemtype= itemvalue/1000000;
-    if (itemtype>=1&&itemtype<=14)
+    itemtype = itemvalue / 1000000;
+    if (itemtype >= 1 && itemtype <= 14)
     {
-        itemnum=itemvalue % 1000000;
-        if(type==0)
+        itemnum = itemvalue % 1000000;
+        if(type == 0)
         {
             return itemtype;
         }
-
         return itemnum;
     }
 
-    Log(MSG_WARNING,"Impossible to get an item from %u",itemvalue);
-
-
+    Log(MSG_WARNING,"Impossible to get an item from %u", itemvalue);
     return 0;
 }
 
 //LMA: We get the exact Clan Points amount through mysql database
 UINT CWorldServer::getClanPoints(int clanid)
 {
-    UINT nb_points=0;
+    UINT nb_points = 0;
 
-    MYSQL_RES *result = GServer->DB->QStore("SELECT cp FROM list_clan where id=%i", clanid);
+    MYSQL_RES *result = GServer->DB->QStore("SELECT cp FROM list_clan where id = %i", clanid);
     if(result==NULL) return 0;
     if(mysql_num_rows(result)!=1)
     {
@@ -3108,13 +3091,13 @@ UINT CWorldServer::GetTimerFromAIP(dword script_id, bool is_npc)
         my_timer = AipListTimer[script_id];
         if(my_timer == 0)
         {
-            Log(MSG_WARNING,"Timer is 0 for script %i!",script_id);
+            //Log(MSG_WARNING,"Timer is 0 for script %i!",script_id);
         }
 
     }
     else
     {
-        Log(MSG_WARNING,"No timer for script %i!",script_id);
+        //Log(MSG_WARNING,"No timer for script %i!",script_id);
     }
 
     if(my_timer == 0)
@@ -3142,20 +3125,20 @@ UINT CWorldServer::GetTimerFromAIP(dword script_id, bool is_npc)
 //LMA: Sending the breakid from an itemnum and itemtype.
 UINT CWorldServer::GetBreakID(UINT itemnum,UINT itemtype)
 {
-    UINT breakid=0;
+    UINT breakid = 0;
 
-    if(itemtype<=0||itemtype==7||itemtype>=10)
+    if(itemtype <= 0 || itemtype == 7 || itemtype >= 10)
     {
         return 0;
     }
 
-    if (itemnum>=EquipList[itemtype].max)
+    if (itemnum >= EquipList[itemtype].max)
     {
         Log(MSG_WARNING,"Wrong itemnum %u > %u, (itemtype %u)",itemnum,EquipList[itemtype].max,itemtype);
         return 0;
     }
 
-    breakid=EquipList[itemtype].Index[itemnum]->breakid;
+    breakid = EquipList[itemtype].Index[itemnum]->breakid;
 
     //some checks.
    if (breakid!=0)
@@ -3344,5 +3327,196 @@ bool CWorldServer::CheckEscapeMySQL(const char* data,int nb_car_max,bool check_s
 
 
     return true;
+}
+
+uint16 CWorldServer::GetItemRefineProb (CItem* thisItem) 
+{
+	//PY gonna use the list_upgrade STB table
+	if (thisItem == NULL)	  return 0;
+	uint16 iRet = 0;
+	uint16 UpgradeIndex = ((thisItem->refine) / 16) + 1;	// Item->refine is refine level * 16 so we have to divide by 16 to get it to the right index value
+
+	
+	if (thisItem->itemtype == 8)		//It's a weapon so use talisman chance
+		iRet = UpGradeList[UpgradeIndex].TaliSuccess;		//+1 because it's the level that we want to go to. 1 point higher than present level
+	else
+		iRet = UpGradeList[UpgradeIndex].BindSuccess;
+
+	return iRet;
+}
+
+uint32 CWorldServer::GetItemRefinePrice (CItem* thisItem) {
+	WORD currRefine = 0;
+	DWORD nCost = 0;
+	WORD Quality = 0;
+
+	if (!thisItem) return 0;
+	//CGameItem* gItem = GameData->Item (thisItem);
+
+	if (!thisItem->isValid ()) {
+		Log (MSG_HACK, "Invalid Item");
+		return 0;
+	}
+
+	currRefine = thisItem->refine; if (currRefine >= 16) currRefine = currRefine / 16;
+	Quality = thisItem->quality;
+
+	/// From Client; return (int)( iGrade+1 * (iGrade + 2) * ITEM_QUALITY( GetTYPE(), GetItemNO() )  * (ITEM_QUALITY(GetTYPE(), GetItemNO()) + 20 ) * 0.2f );
+	nCost = (DWORD)(currRefine) * (currRefine + 1) * Quality * (Quality + 20) * 0.20f;
+	int a = 0;
+	return nCost;
+}
+
+// Check if a slot is valid (to prevent crash)
+bool CWorldServer::isValidSlot (CPlayer* thisclient, int slot) {
+	if (slot >= MAX_INVENTORY || slot < 0) {
+		Log (MSG_HACK, "Invalid Inventory slot %i from %s", slot, thisclient->Session->username);
+		return false;
+	}
+	return true;
+}
+
+CItem* CCraftRecipe::GetItemFromID (uint32 itemId)
+{
+	uint16 itemType = 0;
+	uint16 itemNum = 0;
+	CItem* thisItem = NULL;
+
+	return thisItem;
+}
+
+CItem* CItem::GetCItem (BYTE itemtype, DWORD itemid)
+{
+	//method by which we can take any existing item in any of the other item lists and convert it to the relevent CItem
+	CItem* thisitem = new (nothrow) CItem;
+	thisitem->count = 1;		//We always return 1 from here since this is reading directly from the STB data. If you want the item count you will have to get it from player->items[]
+	switch (itemtype)
+	{
+	case 1:		//mask
+	case 2:		//hat
+	case 3:		//body
+	case 4:		//glove
+	case 5:		//shoe
+	case 6:		//back
+	case 7:		//Jewelry
+	case 8:		//weapon
+	case 9:		//subweapon
+	{
+		CEquip* tempItem = new (nothrow) CEquip;
+		tempItem = GServer->EquipList[itemtype].Index[itemid];
+		thisitem->craftskill = tempItem->craft_skill;
+		thisitem->craftlevel = tempItem->craft_level;
+		thisitem->craftdiff = tempItem->craft_difficult;
+		thisitem->craftrecipe = tempItem->craft_recipe;
+		thisitem->usetype = tempItem->type;
+		thisitem->quality = tempItem->quality;
+		thisitem->breakid = tempItem->breakid;
+		thisitem->restriction = tempItem->restriction;
+		thisitem->dodge = tempItem->dodge;
+		thisitem->durability = tempItem->durability;
+		thisitem->refineitem = tempItem->refineitem;
+		thisitem->itemgrade = tempItem->itemgrade;
+
+		break;
+	}
+	case 10:	//Useitem
+	{
+		CUseData* tempItem = new (nothrow) CUseData;
+		tempItem = GServer->UseList.Index[itemid];
+		thisitem->craftskill = tempItem->craft_skill;
+		thisitem->craftlevel = tempItem->craft_level;
+		thisitem->craftdiff = tempItem->craft_difficult;
+		thisitem->craftrecipe = tempItem->craft_recipe;
+		thisitem->usetype = tempItem->type;
+		thisitem->quality = tempItem->quality;
+		thisitem->restriction = tempItem->restriction;
+		break;
+	}
+	case 11:		//Gem
+	{
+		CJemData* tempItem = new (nothrow) CJemData;
+		tempItem = GServer->JemList.Index[itemid];
+		thisitem->craftskill = tempItem->craft_skill;
+		thisitem->craftlevel = tempItem->craft_level;
+		thisitem->craftdiff = tempItem->craft_difficult;
+		thisitem->craftrecipe = tempItem->craft_recipe;
+		thisitem->usetype = tempItem->type;
+		thisitem->quality = tempItem->quality;
+		thisitem->restriction = tempItem->restriction;
+		break;
+	}
+	case 12:	//Natural
+	{
+		CNaturalData* tempItem = new (nothrow) CNaturalData;
+		tempItem = GServer->NaturalList.Index[itemid];
+		thisitem->craftskill = tempItem->craft_skill;
+		thisitem->craftlevel = tempItem->craft_level;
+		thisitem->craftdiff = tempItem->craft_difficult;
+		thisitem->craftrecipe = tempItem->craft_recipe;
+		thisitem->usetype = tempItem->type;
+		thisitem->quality = tempItem->quality;
+		thisitem->refine = tempItem->refine_bonus;
+		thisitem->restriction = tempItem->restriction;
+		break;
+	}
+	case 14:	//PAT (carts and castlegear)
+		CPatData* tempItem = new (nothrow) CPatData;
+		tempItem = GServer->PatList.Index[itemid];
+		thisitem->craftskill = tempItem->craft_skill;
+		thisitem->craftlevel = tempItem->craft_level;
+		thisitem->craftdiff = tempItem->craft_difficult;
+		thisitem->craftrecipe = tempItem->craft_recipe;
+		thisitem->usetype = tempItem->type;
+		thisitem->quality = tempItem->quality;
+		thisitem->restriction = tempItem->restriction;
+		break;
+	}
+	thisitem->itemtype = itemtype;
+	thisitem->itemnum = itemid;
+	
+	return thisitem;
+}
+
+void CItem::Decrement (int amount) 
+{
+	/// Decrement the item count, it will be destroyed if count reaches 0;
+	if (amount >= this->count) 
+	{
+		this->count = 0;
+	}
+	else 
+	{
+		this->count -= amount;
+	}
+
+	if (this->count == 0) 
+	{
+		// Auto-Clear the item.
+		this->Clear ();
+	}
+}
+
+void CItem::Increment (int amount) 
+{
+	/// Safely increment the item count.
+	// FK: While making sure it will never exceed max StackCount (999) or 1 (if the item is not stackable.);
+	if (this->isStackable ()) 
+	{
+		if (this->count + amount > this->MAX_STACK_SIZE) 
+		{
+			this->count = this->MAX_STACK_SIZE;
+		}
+		else 
+		{
+			this->count += amount;
+		}
+	}
+	else 
+	{
+		if (amount >= 1) 
+		{
+			this->count = 1;
+		}
+	}
 }
 

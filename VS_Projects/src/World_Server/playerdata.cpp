@@ -473,11 +473,11 @@ bool CPlayer::loaddata( )
     //LMA: reset inventory.
     for(int i=0;i<MAX_INVENTORY;i++)
     {
-        items[i].sig_data=-1;
-        items[i].sig_head=-1;
-        items[i].sig_gem=-1;
-        items[i].sp_value=0;
-        items[i].last_sp_value=0;
+        items[i].sig_data		=- 1;
+        items[i].sig_head		=- 1;
+        items[i].sig_gem		=- 1;
+        items[i].sp_value		= 0;
+        items[i].last_sp_value	= 0;
     }
 
 	GServer->DB->QFree( );
@@ -493,9 +493,9 @@ bool CPlayer::loaddata( )
     pc_up=0;
     pc_craft_talent=0;
 
-    //LMA: summon jauge:
-    summon_jauge=50;
-    cur_jauge=0;
+    //LMA: summon gauge:
+    summon_gauge=50;
+    cur_gauge=0;
 
     for (int i=0;i<MAX_ALL_SKILL;i++)
     {
@@ -523,10 +523,10 @@ bool CPlayer::loaddata( )
                 continue;
             }
 
-            //LMA: summon jauge.
+            //LMA: summon gauge.
             if (cskills[i].thisskill->buff[j]==62)
             {
-                summon_jauge+=cskills[i].thisskill->value1[j];
+                summon_gauge+=cskills[i].thisskill->value1[j];
                 continue;
             }
 
@@ -544,42 +544,51 @@ bool CPlayer::loaddata( )
 
     Log(MSG_INFO,"%s:: craft talent %%bonus is %i",CharInfo->charname,pc_craft_talent);
 
-    //Log(MSG_INFO,"%s:: summon jauge %i",CharInfo->charname,summon_jauge);
+    //Log(MSG_INFO,"%s:: summon gauge %i",CharInfo->charname,summon_gauge);
 
-	result = GServer->DB->QStore("SELECT itemnum, itemtype, refine, durability, lifespan, slotnum, count, stats, socketed, appraised, gem, sp_value FROM items WHERE owner = %i", CharInfo->charid);
-    if(result==NULL) return false;
+	result = GServer->DB->QStore("SELECT itemnum, itemtype, refine, durability, lifespan, slotnum, count, stats, socketed, appraised, gem, sp_value, restriction, usetype FROM items WHERE owner = %i", CharInfo->charid);
+    if(result == NULL) return false;
 	while(row = mysql_fetch_row(result))
     {
-        if(!GServer->IsValidItem( atoi(row[1]), atoi(row[0]) ) || atoi(row[6])==0)
+        if(!GServer->IsValidItem( atoi(row[1]), atoi(row[0]) ) || atoi(row[6]) == 0)
         {
             Log(MSG_WARNING, "char %s have a invalid or empty item in inventory: %i-%i [%i], this item will be deleted", CharInfo->charname, atoi(row[1]), atoi(row[0]), atoi(row[6]) );
             continue;
         }
 
-		UINT itemnum = atoi(row[5]);
-		items[itemnum].itemnum = atoi(row[0]);
-		items[itemnum].itemtype = atoi(row[1]);
-		items[itemnum].refine = atoi(row[2]);
-		items[itemnum].durability = atoi(row[3]);
-		items[itemnum].lifespan = atoi(row[4]);
-		items[itemnum].count = atoi(row[6]);
-		items[itemnum].stats = atoi(row[7]);
-		items[itemnum].socketed = (atoi(row[8])==1)?true:false;
-		items[itemnum].appraised = (atoi(row[9])==1)?true:false;
-		items[itemnum].gem = atoi(row[10])>3999?0:atoi(row[10]);
-		items[itemnum].sp_value = atoi(row[11]);
+		UINT slot = atoi(row[5]);		//PY first we read the slot number of the item
+		items[slot].itemnum			= atoi (row[0]);
+		items[slot].itemtype		= atoi (row[1]);
+		items[slot].refine			= atoi (row[2]);
+		items[slot].durability		= atoi (row[3]);
+		items[slot].lifespan		= atoi (row[4]);
+		items[slot].count			= atoi (row[6]);
+		items[slot].stats			= atoi (row[7]);
+		items[slot].socketed		= (atoi (row[8]) == 1)?true:false;
+		items[slot].appraised		= (atoi (row[9]) == 1)?true:false;
+		items[slot].gem				= atoi (row[10]) > 3999? 0: atoi(row[10]);
+		items[slot].sp_value		= atoi (row[11]);
+		items[slot].restriction		= atoi (row[12]);		//PY added restriction 2022
+		items[slot].usetype			= atoi (row[13]);		//PY added type 2022
+		// Code to catch and convert older items that do not include valid values for the new fields
+		CItem* TestItem = new (nothrow) CItem;								//cast a temporary CItem object
+		TestItem = TestItem->GetCItem(items[slot].itemtype, items[slot].itemnum);		//grab values from the STBs
+		items[slot].restriction = TestItem->restriction;
+		items[slot].itemgrade = TestItem->itemgrade;
+		items[slot].usetype = TestItem->usetype;
+		//end catch and fix code
 
 		//LMA: checking the count too :(
-        if((items[itemnum].itemtype<10||items[itemnum].itemtype>12)&&items[itemnum].count!=1)
+        if((items[slot].itemtype < 10 || items[slot].itemtype > 12) && items[slot].count != 1)
         {
-            Log(MSG_WARNING,"%s:: Wrong item quantity in slot %i, %u*(%u::%u), reseting it to 1.",CharInfo->charname,itemnum,items[itemnum].count,items[itemnum].itemtype,items[itemnum].itemnum);
-            items[itemnum].count=1;
+            Log(MSG_WARNING,"%s:: Wrong item quantity in slot %i, %u*(%u::%u), reseting it to 1.",CharInfo->charname, slot,items[slot].count,items[slot].itemtype,items[slot].itemnum);
+            items[slot].count=1;
         }
 
-		CalculateSignature(itemnum);  //Calculate signature.
+		CalculateSignature(slot);  //Calculate signature.
 
         //LMA: up to refine 15 now (2010/05)...
-        switch (items[itemnum].refine)
+        switch (items[slot].refine)
         {
             case 0:
             case 16:
@@ -605,8 +614,8 @@ bool CPlayer::loaddata( )
             break;
             default:
             {
-                Log(MSG_WARNING,"Invalid refine %i for item (%i:%i) for %s",items[itemnum].refine,items[itemnum].itemtype,items[itemnum].itemnum,CharInfo->charname);
-                items[itemnum].refine=0;
+                Log(MSG_WARNING,"Invalid refine %i for item (%i:%i) for %s",items[slot].refine,items[slot].itemtype,items[slot].itemnum,CharInfo->charname);
+                items[slot].refine=0;
             }
             break;
 
@@ -620,22 +629,22 @@ bool CPlayer::loaddata( )
 	nstorageitems = mysql_num_rows(result);
 	while(row = mysql_fetch_row(result))
     {
-        if(!GServer->IsValidItem( atoi(row[1]), atoi(row[0]) ) || atoi(row[6])==0)
+        if(!GServer->IsValidItem( atoi(row[1]), atoi(row[0]) ) || atoi(row[6]) == 0)
         {
             Log(MSG_WARNING, "char %s have a invalid or empty item in storage: %i%i [%i], this item will be deleted", CharInfo->charname, atoi(row[1]), atoi(row[0]), atoi(row[6]) );
             continue;
         }
-		UINT itemnum = atoi(row[5]);
-		storageitems[itemnum].itemnum = atoi(row[0]);
-		storageitems[itemnum].itemtype = atoi(row[1]);
-		storageitems[itemnum].refine = atoi(row[2]);
-		storageitems[itemnum].durability = atoi(row[3]);
-		storageitems[itemnum].lifespan = atoi(row[4]);
-		storageitems[itemnum].count = atoi(row[6]);
-		storageitems[itemnum].stats = atoi(row[7]);
-		storageitems[itemnum].socketed = (atoi(row[8])==1)?true:false;
-		storageitems[itemnum].appraised = (atoi(row[9])==1)?true:false;
-		storageitems[itemnum].gem = atoi(row[10]);
+		UINT slot = atoi(row[5]);						//read the slot
+		storageitems[slot].itemnum		= atoi(row[0]);
+		storageitems[slot].itemtype	= atoi(row[1]);
+		storageitems[slot].refine		= atoi(row[2]);
+		storageitems[slot].durability	= atoi(row[3]);
+		storageitems[slot].lifespan	= atoi(row[4]);
+		storageitems[slot].count		= atoi(row[6]);
+		storageitems[slot].stats		= atoi(row[7]);
+		storageitems[slot].socketed	= (atoi(row[8]) == 1)?true:false;
+		storageitems[slot].appraised	= (atoi(row[9]) == 1)?true:false;
+		storageitems[slot].gem			= atoi(row[10]);
 	}
 	GServer->DB->QFree( );
 
@@ -726,45 +735,45 @@ void CPlayer::CalculateSignature( int slot )
         return;
      }
 
-     res_head=(long int)pow(2,5)*items[slot].itemnum+items[slot].itemtype;
+     res_head=(long int)pow(2,5) * items[slot].itemnum + items[slot].itemtype;
 
      if( items[slot].itemtype >= 10 && items[slot].itemtype <= 13 )
      {
-         res_data=items[slot].count;
+         res_data = items[slot].count;
      }
      else
      {
-        res_data=items[slot].stats;
+        res_data = items[slot].stats;
         if(items[slot].socketed)
         		res_data+=(long int)pow(2,26);
         if(items[slot].appraised)
 		        res_data+=(long int)pow(2,27);
 
-        res_data+=(long int)pow(2,16)*(items[slot].lifespan*10);
-		res_data+=(long int)pow(2,9)*items[slot].durability;
-		res_data+=(long int)pow(2,28)*items[slot].refine;
+        res_data += (long int)pow(2,16) * (items[slot].lifespan*10);
+		res_data += (long int)pow(2,9) * items[slot].durability;
+		res_data += (long int)pow(2,28) * items[slot].refine;
      }
 
-     items[slot].sig_head=res_head;
-     items[slot].sig_data=res_data;
-     items[slot].sig_gem=items[slot].gem;
+     items[slot].sig_head = res_head;
+     items[slot].sig_data = res_data;
+     items[slot].sig_gem = items[slot].gem;
 
      //Special PAT case
-     if(items[slot].itemtype == 14&&items[slot].sp_value<=0&&items[slot].lifespan>0)
+     if(items[slot].itemtype == 14 && items[slot].sp_value <= 0 && items[slot].lifespan>0)
      {
-        items[slot].sp_value=10*items[slot].lifespan;
-        items[slot].last_sp_value=-1;
+        items[slot].sp_value=10 * items[slot].lifespan;
+        items[slot].last_sp_value =- 1;
      }
      else
      {
-         items[slot].last_sp_value=items[slot].sp_value;
+         items[slot].last_sp_value = items[slot].sp_value;
      }
 
-     if(items[slot].last_sp_value>1000)
+     if(items[slot].last_sp_value > 1000)
      {
         Log(MSG_INFO,"ERROR sp_value %s:: Previous value %i (sp_value %i, lifespan %u) for item %u::%u slot %i",CharInfo->charname,items[slot].last_sp_value,items[slot].sp_value,items[slot].lifespan,items[slot].itemtype,items[slot].itemnum,slot);
-        items[slot].sp_value=items[slot].lifespan*10;
-        items[slot].last_sp_value=-1;
+        items[slot].sp_value = items[slot].lifespan * 10;
+        items[slot].last_sp_value =- 1;
         //GServer->DB->QExecuteUpdate("UPDATE items SET sp_value=%i WHERE owner=%i",items[slot].sp_value,CharInfo->charid);
      }
 
@@ -779,57 +788,57 @@ void CPlayer::CalculateSignature( int slot )
 //2=do nothing
 int CPlayer::CheckSignature( int slot )
 {
-     long int res_head=-1;
-     long int res_data=-1;
+     long int res_head =- 1;
+     long int res_data =- 1;
      int res=1;
 
 
-     if(items[slot].itemnum==0)
+     if(items[slot].itemnum == 0)
      {
-        items[slot].sig_head=0;
-        items[slot].sig_data=0;
-        items[slot].sig_gem=0;
+        items[slot].sig_head = 0;
+        items[slot].sig_data = 0;
+        items[slot].sig_gem = 0;
         return 0;
      }
 
      //res_head=(long int)pow(2,5)*items[slot].itemnum+items[slot].itemtype;
-     res_head=(long int)GServer->BuildItemHead(items[slot]);
+     res_head=(long int)GServer->BuildItemHead( &items[slot]);
 
      if( items[slot].itemtype >= 10 && items[slot].itemtype <= 13 )
      {
-         res_data=items[slot].count;
+         res_data = items[slot].count;
          //Log(MSG_INFO,"item: %i(%i*[%i:%i]), data: (%i:%i)",slot,items[slot].count,items[slot].itemtype,items[slot].itemnum,res_data,items[slot].sig_data,res_head,items[slot].sig_head);
-         if ((items[slot].sig_head==res_head)&&(items[slot].sig_data==res_data))
+         if ((items[slot].sig_head==res_head) && (items[slot].sig_data == res_data))
             return 2;
      }
      else
      {
-         res_data=(long int)GServer->BuildItemData(items[slot]);
+         res_data=(long int)GServer->BuildItemData( &items[slot]);
 		//Log(MSG_INFO,"Signature slot %i: %i*(%i::%i), data: (%li:%li), head(%li:%li)",slot,items[slot].count,items[slot].itemtype,items[slot].itemnum,res_data,items[slot].sig_data,res_head,items[slot].sig_head);
 
         //special PAT handling
 		if(items[slot].itemtype == 14)
 		{
-             if(items[slot].sp_value<=0&&items[slot].lifespan>0)
+             if(items[slot].sp_value <= 0 && items[slot].lifespan>0)
              {
-                items[slot].sp_value=10*items[slot].lifespan;
+                items[slot].sp_value = 10 * items[slot].lifespan;
                 items[slot].last_sp_value=-1;
              }
 
-            if ((items[slot].sig_head==res_head)&&(items[slot].sig_data==res_data)&&(items[slot].sig_gem==items[slot].gem)&&(items[slot].last_sp_value==items[slot].sp_value))
+            if ((items[slot].sig_head==res_head) && (items[slot].sig_data == res_data) && (items[slot].sig_gem == items[slot].gem) && (items[slot].last_sp_value == items[slot].sp_value))
                return 2;
         }
         else
         {
-            if ((items[slot].sig_head==res_head)&&(items[slot].sig_data==res_data)&&(items[slot].sig_gem==items[slot].gem))
+            if ((items[slot].sig_head == res_head) & (items[slot].sig_data==res_data) && (items[slot].sig_gem == items[slot].gem))
                return 2;
         }
      }
 
-     items[slot].sig_head=res_head;
-     items[slot].sig_data=res_data;
-     items[slot].sig_gem=items[slot].gem;
-     items[slot].last_sp_value=items[slot].sp_value;
+     items[slot].sig_head = res_head;
+     items[slot].sig_data = res_data;
+     items[slot].sig_gem = items[slot].gem;
+     items[slot].last_sp_value = items[slot].sp_value;
 
 
      return res;
@@ -883,13 +892,13 @@ void CPlayer::savedata( )
 
         //Medal of Retrieval
         int temp_graydrop=bonusgraydrop;
-        time_t temp_timer_graydrop=timergraydrop;
-        if(once_graydrop)  {temp_graydrop=0; temp_timer_graydrop=0;}
+        time_t temp_timer_graydrop = timergraydrop;
+        if(once_graydrop)  {temp_graydrop = 0; temp_timer_graydrop = 0;}
 
 		
 		//LMA: new save.
         //GServer->DB->QExecute("UPDATE characters SET classid=%i,level=%i,zuly=%i,curHp=%i,curMp=%i,str=%i,con=%i,dex=%i,_int=%i,cha=%i,sen=%i,exp=%i,skillp=%i,statp=%i, stamina=%i,quickbar='%s',respawnid=%i,clanid=%i,clan_rank=%i, townid=%i, rewardpoints=%i, bonusxp=%i, timerxp=%i, shoptype=%i, timershop=%i, unionid=%i, unionfame=%i, union01=%i, union02=%i, union03=%i, union04=%i, union05=%i WHERE id=%i",
-        GServer->DB->QExecute("UPDATE characters SET classid=%i,level=%i,zuly=%I64i,curHp=%i,curMp=%i,str=%i,con=%i,dex=%i,_int=%i,cha=%i,sen=%i,exp=%i,skillp=%i,statp=%i, stamina=%i, quickbar='%s', respawnid=%i, clanid=%i, clan_rank=%i, townid=%i, rewardpoints=%i, bonusxp=%i, timerxp=%I64i, shoptype=%i, timershop=%I64i, unionid=%i, unionfame=%i, union01=%i, union02=%i, union03=%i, union04=%i, union05=%i, bonusddrop=%i, timerddrop=%I64i, bonusstatdrop=%i, timerstatdrop=%I64i, bonusgraydrop=%i, timergraydrop=%I64i WHERE id=%i",
+        GServer->DB->QExecute("UPDATE characters SET classid=%i, level=%i, zuly=%I64i, curHp=%i, curMp=%i, str=%i, con=%i, dex=%i, _int=%i, cha=%i, sen=%i, exp=%i, skillp=%i, statp=%i, stamina=%i, quickbar='%s', respawnid=%i, clanid=%i, clan_rank=%i, townid=%i, rewardpoints=%i, bonusxp=%i, timerxp=%I64i, shoptype=%i, timershop=%I64i, unionid=%i, unionfame=%i, union01=%i, union02=%i, union03=%i, union04=%i, union05=%i, bonusddrop=%i, timerddrop=%I64i, bonusstatdrop=%i, timerstatdrop=%I64i, bonusgraydrop=%i, timergraydrop=%I64i WHERE id=%i",
 
                     CharInfo->Job,Stats->Level, CharInfo->Zulies, (UINT) hp, (UINT) Stats->MP,
                     Attr->Str,Attr->Con,Attr->Dex,Attr->Int,Attr->Cha,Attr->Sen,
@@ -909,7 +918,7 @@ void CPlayer::savedata( )
     	for(UINT i=0;i<MAX_INVENTORY;i++)
         {
             //Already deleted
-            if ((items[i].itemnum==0)&&(items[i].sig_data==-1))
+            if ((items[i].itemnum == 0) && (items[i].sig_data == -1))
                continue;
             res_check=CheckSignature(i);
             //not changed
@@ -920,23 +929,23 @@ void CPlayer::savedata( )
             {
                 //delete item.
                 GServer->DB->QExecute("DELETE FROM items WHERE owner=%i and slotnum=%i", CharInfo->charid,i);
-                items[i].sig_data=-1;
-                items[i].sig_head=-1;
-                items[i].sig_gem=-1;
-                items[i].sp_value=-1;
-                items[i].last_sp_value=-1;
+                items[i].sig_data = -1;
+                items[i].sig_head = -1;
+                items[i].sig_gem = -1;
+                items[i].sp_value = -1;
+                items[i].last_sp_value = -1;
                 nb_delete++;
                 continue;
             }
 
             nb_saved++;
             sp_item_value=0;
-            if(items[i].itemtype==14)
-              sp_item_value=items[i].sp_value;
-            GServer->DB->QExecute("INSERT INTO items (owner,slotnum,itemnum,itemtype,refine,durability,lifespan,count,stats,socketed,appraised,gem,sp_value) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i) ON DUPLICATE KEY UPDATE owner=VALUES(owner),itemnum=VALUES(itemnum),itemtype=VALUES(itemtype),refine=VALUES(refine),durability=VALUES(durability),lifespan=VALUES(lifespan),slotnum=VALUES(slotnum),count=VALUES(count),stats=VALUES(stats),socketed=VALUES(socketed),appraised=VALUES(appraised),gem=VALUES(gem),sp_value=VALUES(sp_value)",
+            if(items[i].itemtype == 14)
+              sp_item_value = items[i].sp_value;
+            GServer->DB->QExecute("INSERT INTO items (owner, slotnum, itemnum, itemtype, refine, durability, lifespan, count, stats, socketed, appraised, gem, sp_value, restriction, usetype) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i) ON DUPLICATE KEY UPDATE owner=VALUES(owner),itemnum=VALUES(itemnum),itemtype=VALUES(itemtype),refine=VALUES(refine),durability=VALUES(durability),lifespan=VALUES(lifespan),slotnum=VALUES(slotnum),count=VALUES(count),stats=VALUES(stats),socketed=VALUES(socketed),appraised=VALUES(appraised),gem=VALUES(gem),sp_value=VALUES(sp_value)",
     								CharInfo->charid, i, items[i].itemnum, items[i].itemtype,items[i].refine, items[i].durability,
     								items[i].lifespan, items[i].count, items[i].stats, (items[i].socketed?1:0),
-    								(items[i].appraised?1:0),items[i].gem,sp_item_value );
+    								(items[i].appraised?1:0), items[i].gem, sp_item_value, items[i].restriction, items[i].usetype );
     	}
 
 		//QSD Save
@@ -1012,7 +1021,7 @@ void CPlayer::saveskills( )
            sprintf(&slevel[strlen(slevel)], ",%i",cskills[i].level);
         }
 
-        //LMA: % dealer rebate and summon jauge and craft talent.
+        //LMA: % dealer rebate and summon gauge and craft talent.
         if (cskills[i].thisskill!=NULL)
         {
             for(int j=0;j<3;j++)
@@ -1034,7 +1043,7 @@ void CPlayer::saveskills( )
                     continue;
                 }
 
-                //LMA: summon jauge.
+                //LMA: summon gauge.
                 if (cskills[i].thisskill->buff[j]==62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
@@ -1083,7 +1092,7 @@ void CPlayer::saveskills( )
                     continue;
                 }
 
-                //LMA: summon jauge.
+                //LMA: summon gauge.
                 if (cskills[i].thisskill->buff[j]==62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
@@ -1132,7 +1141,7 @@ void CPlayer::saveskills( )
                     continue;
                 }
 
-                //LMA: summon jauge.
+                //LMA: summon gauge.
                 if (cskills[i].thisskill->buff[j]==62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
@@ -1181,7 +1190,7 @@ void CPlayer::saveskills( )
                     continue;
                 }
 
-                //LMA: summon jauge.
+                //LMA: summon gauge.
                 if (cskills[i].thisskill->buff[j]==62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
@@ -1224,7 +1233,7 @@ void CPlayer::saveskills( )
                     continue;
                 }
 
-                //LMA: summon jauge.
+                //LMA: summon gauge.
                 if (cskills[i].thisskill->buff[j]==62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
@@ -1239,8 +1248,8 @@ void CPlayer::saveskills( )
 
     pc_rebate=pc_temp;
     pc_up=pc_union;
-    summon_jauge=50+val_summon;
-    Log(MSG_INFO,"%s:: New jauge is %i",CharInfo->charname,summon_jauge);
+    summon_gauge=50+val_summon;
+    Log(MSG_INFO,"%s:: New gauge is %i",CharInfo->charname,summon_gauge);
 
     //LMA: Saving Skills Data for a player.
     GServer->DB->QExecute("UPDATE characters SET class_skills='%s',class_skills_level='%s',basic_skills='%s',driving_skills='%s',unique_skills='%s',mileage_skills='%s',unique_skills_level='%s',mileage_skills_level='%s' WHERE id=%i",

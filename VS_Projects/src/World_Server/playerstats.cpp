@@ -41,15 +41,15 @@ unsigned int CPlayer::GetDodge( )
         {
             continue;
         }
-        if(items[i].count>0)
+        if(items[i].count > 0)
         {
-            if(items[i].itemtype>9)
+            if(items[i].itemtype > 9)
             {
                 Log(MSG_WARNING, "Char %s have equipped invalid item: %i,%i", CharInfo->charname, items[i].itemtype, items[i].itemnum);
                 continue;
             }
 
-            if(items[i].itemtype== MASK || items[i].itemtype==JEWEL || items[i].itemtype==WEAPON || items[i].count<1)
+            if(items[i].itemtype == MASK || items[i].itemtype == JEWEL || items[i].itemtype == WEAPON || items[i].count < 1)
             {
                 Log(MSG_WARNING, "Char %s have equipped some item who shouldn't add dodge in slot %i", CharInfo->charname, i);
                 continue;
@@ -1389,7 +1389,7 @@ unsigned int CPlayer::GetAttackPower( )
                 {
                     bullets = GServer->NaturalList.Index[items[133].itemnum]->quality * 0.8;
                 }
-                attack += (UINT)floor( (Attr->Dex + Attr->Edex)*0.40 + (Attr->Con + Attr->Econ)*0.50 + (Attr->Sen + Attr->Esen)*0.10 + bullets + weaponatk * levelfactor );
+                attack += (UINT)floor( (Attr->Dex + Attr->Edex) * 0.40 + (Attr->Con + Attr->Econ)*0.50 + (Attr->Sen + Attr->Esen)*0.10 + bullets + weaponatk * levelfactor );
                 // Terr0risT - This should fix the attack power for this weapon. Check with "/mystat 2".
 
                 for(UINT i=0;i<MAX_ALL_SKILL;i++)//Passive Skills
@@ -2447,26 +2447,26 @@ unsigned int CPlayer::GetDefense( )
     defense += itemdef;
     defense += vdefense;//Apply Passive Skill Value
 
-    if(items[8].count>0)//Defense From Shield Pasive Skill
+    if(items[8].count > 0)//Defense From Shield Pasive Skill
     {
         for(UINT i=0;i<MAX_ALL_SKILL;i++)
         {
             //Some skills are not worthy to search in
-            if(cskills[i].id==0&&i<60)
+            if(cskills[i].id == 0 && i < 60)
             {
                 i=89;
                 continue;
             }
-            if(cskills[i].id==0&&(i>60&&i<120))
+            if(cskills[i].id == 0 && (i > 60 && i < 120))
             {
                 i=119;
                 continue;
             }
-            if(cskills[i].id==0&&i>=120)
+            if(cskills[i].id == 0 && i >= 120)
             {
                 break;
             }
-            if(cskills[i].thisskill==NULL)
+            if(cskills[i].thisskill == NULL)
             {
                 continue;
             }
@@ -3231,18 +3231,18 @@ unsigned int CPlayer::GetCartSpeed( )
         float lma_speed;
 
         //returns a value only if cart is complete.
-        if (items[135].itemnum==0||items[136].itemnum==0||items[137].itemnum==0)
+        if (items[135].itemnum == 0 || items[136].itemnum == 0 || items[137].itemnum == 0)
         {
            return 0;
         }
-        if(items[138].itemnum==0&&items[139].itemnum==0)
+        if(items[138].itemnum == 0 && items[139].itemnum == 0)
         {
            return 0;
         }
 
         for(int k=135;k<138;k++)
         {
-          mspeed+=GServer->PatList.Index[items[k].itemnum]->speed;
+          mspeed += GServer->PatList.Index[items[k].itemnum]->speed;
         }
 
     return mspeed;
@@ -3457,17 +3457,17 @@ unsigned int CPlayer::GetMoveSpeed( )
             //LMA: new way :)
             if(Fairy)
             {
-                if(GServer->PatList.Index[items[135].itemnum]->parttype!=31)
+                if(GServer->PatList.Index[items[135].itemnum]->parttype != 31)
                 {
                     //cart
                     //mspeed+=148;
-                    mspeed = (unsigned int)floor(mspeed*1.2);
+                    mspeed = (unsigned int)floor(mspeed * 1.2);
                 }
                 else
                 {
                     //CG
                     //mspeed+=101;
-                    mspeed = (unsigned int)floor(mspeed*1.2);
+                    mspeed = (unsigned int)floor(mspeed * 1.2);
                 }
 
             }
@@ -4946,7 +4946,7 @@ unsigned int CPlayer::GetBlockedDamage( ){
         }
     }
 
-    if(items[8].count>0)//Defense From Shield Pasive Skill
+    if(items[8].count > 0)//Defense From Shield Pasive Skill
     {
         for(UINT i=0;i<MAX_ALL_SKILL;i++)
         {

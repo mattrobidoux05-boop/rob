@@ -107,6 +107,7 @@ CWorldServer::~CWorldServer( )
     delete DB;
 }
 
+
 //LMA BEGIN
 //20070623, 224500
 bool CWorldServer::Ping()
@@ -450,7 +451,8 @@ bool CWorldServer::OnServerReady( )
     LoadNPCsEvents();   //LMA: loading pre defined events.
     //LoadMonsters( );            //PY: Disabled LoadMonsters in favor of....
     LoadMonstersFromIFO( );       //PY: Enabled new IFO based spawning system
-    LoadUpgrade( );
+    //LoadUpgrade( );
+	LoadRefineChances ();
     //LoadLTB();  //LMA: Loading LTB for AIP.
     LoadQuestData( );
     //LoadAipData();  //LMA: loading AIP.
@@ -718,7 +720,7 @@ void CWorldServer::LoadCommandLevels( void )
     Config.Command_Pvp = ConfigGetInt    ( "commands.ini", "pvp", 299 );
     Config.Command_RaiseCG = ConfigGetInt    ( "commands.ini", "raisecg", 299 );
     Config.Command_Rate = ConfigGetInt    ( "commands.ini", "rate", 299 );
-    Config.Command_Reborn = ConfigGetInt    ( "commands.ini", "reborn", 299 );  //Reborn by core
+    Config.Command_Reborn = ConfigGetInt    ( "commands.ini", "reborn", 99 );  //Reborn by core
     Config.Command_Refine = ConfigGetInt    ( "commands.ini", "refine", 299 );  //Refine by PurpleYouko
     Config.Command_Reload = ConfigGetInt    ( "commands.ini", "reload", 299 );
     Config.Command_ReloadQuest = ConfigGetInt    ( "commands.ini", "reloadquest", 299 );

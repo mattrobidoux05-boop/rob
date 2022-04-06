@@ -140,9 +140,11 @@
   <ItemGroup>
     <ClInclude Include="..\src\Common\config.h" />
     <ClInclude Include="..\src\Common\database\database.h" />
+    <ClInclude Include="..\src\Common\Enums.h" />
     <ClInclude Include="..\src\Common\log.h" />
     <ClInclude Include="..\src\Common\rosecrypt.hpp" />
     <ClInclude Include="..\src\Common\sockets.h" />
+    <ClInclude Include="..\src\Common\Support.h" />
     <ClInclude Include="..\src\World_Server\aip\AiActions.h" />
     <ClInclude Include="..\src\World_Server\aip\AiConditions.h" />
     <ClInclude Include="..\src\World_Server\aip\Aip.h" />
@@ -188,6 +190,7 @@
     <ClCompile Include="..\src\World_Server\charstats.cpp" />
     <ClCompile Include="..\src\World_Server\clan.cpp" />
     <ClCompile Include="..\src\World_Server\console.cpp" />
+    <ClCompile Include="..\src\World_Server\CraftRecipe.cpp" />
     <ClCompile Include="..\src\World_Server\extrafunctions.cpp" />
     <ClCompile Include="..\src\World_Server\gmcmds.cpp" />
     <ClCompile Include="..\src\World_Server\itemdata.cpp" />

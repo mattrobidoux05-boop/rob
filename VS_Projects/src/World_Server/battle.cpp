@@ -768,7 +768,7 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
             for (int k=0;k<nb_drops;k++)
             {
                 thisdrop = Enemy->GetDrop( );
-                if(thisdrop!=NULL)
+                if(thisdrop != NULL)
                 {
                     if(GServer->ServerDebug)
                         Log(MSG_INFO,"Dropping Nb %i",k);
@@ -877,26 +877,26 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
             Log(MSG_INFO,"taking fuel");
         CPlayer* plkiller=(CPlayer*) this;
 
-        if(plkiller->items[136].itemnum==0||plkiller->items[139].itemnum==0)
+        if(plkiller->items[136].itemnum == 0 || plkiller->items[139].itemnum == 0)
         {
             if(GServer->ServerDebug)
-                Log(MSG_WARNING,"%s should be riding but doesn't have a motor %i or weapon %i (normal_attack)?",plkiller->CharInfo->charname,plkiller->items[136].itemnum,plkiller->items[139].itemnum);
+                Log(MSG_WARNING,"%s should be riding but doesn't have a motor %i or weapon %i (normal_attack)?", plkiller->CharInfo->charname, plkiller->items[136].itemnum, plkiller->items[139].itemnum);
             return;
         }
 
         //We take the fuel amount.
         //Log(MSG_INFO,"lifespan before %i, sp_value %i",plkiller->items[136].lifespan,plkiller->items[136].sp_value);
-        plkiller->items[136].sp_value-=(int)plkiller->attack_fuel;
-        if(plkiller->items[136].sp_value<0)
+        plkiller->items[136].sp_value -= (int)plkiller->attack_fuel;
+        if(plkiller->items[136].sp_value < 0)
         {
             plkiller->items[136].sp_value=0;
         }
 
-        plkiller->items[136].lifespan=(int)(plkiller->items[136].sp_value/10);
+        plkiller->items[136].lifespan=(int)(plkiller->items[136].sp_value / 10);
 
-        if(plkiller->items[136].lifespan<0)
+        if(plkiller->items[136].lifespan < 0)
         {
-            plkiller->items[136].sp_value=0;
+            plkiller->items[136].sp_value = 0;
         }
 
         //Log(MSG_INFO,"lifespan after %i, sp_value %i, attack fuel %.2f",plkiller->items[136].lifespan,plkiller->items[136].sp_value,plkiller->attack_fuel);
@@ -907,12 +907,12 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
         plkiller->client->SendPacket( &pak );
 
         //We stop attack if needed
-        if(plkiller->items[136].lifespan==0)
+        if(plkiller->items[136].lifespan == 0)
         {
             BEGINPACKET( pak, 0x796 );
             ADDWORD    ( pak, plkiller->clientid );
-            ADDFLOAT   ( pak, plkiller->Position->current.x*100 );
-            ADDFLOAT   ( pak, plkiller->Position->current.y*100 );
+            ADDFLOAT   ( pak, plkiller->Position->current.x * 100 );
+            ADDFLOAT   ( pak, plkiller->Position->current.y * 100 );
             ADDWORD    ( pak, 0x0000 );
             GServer->SendToVisible( &pak, plkiller );
 

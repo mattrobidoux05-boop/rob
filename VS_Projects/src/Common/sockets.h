@@ -69,6 +69,7 @@
 #include "rosecrypt.hpp"
 #include "config.h"
 #include "database/database.h"
+#include "Enums.h"
 #pragma comment(lib, "Ws2_32.lib")
 
 // Just some defs for easier use
@@ -179,6 +180,7 @@ struct CROSEServerConfig
     UINT EXP_RATE;
     UINT DROP_RATE;
     UINT ItemDropRate;
+	UINT max_refine;
     UINT ZULY_RATE;
     UINT AUTOSAVE;
     UINT SAVETIME;

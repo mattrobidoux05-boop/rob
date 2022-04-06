@@ -785,31 +785,32 @@ AIACT(017)
     newdrop->droptime = time(NULL);
     newdrop->owner = 0;//entity->MonsterDrop->firsthit;
     newdrop->thisparty = 0;//entity->thisparty;
-    ClearItem(newdrop->item);
+    
+	Clearitem(newdrop->item);
 	newdrop->amount = 1;
 	newdrop->type = 2;
 
-	//LMA: correct way...
-	//newdrop->item.itemnum = nItem % 1000;
-	//newdrop->item.itemtype = nItem / 1000;
-	newdrop->item.itemtype = GServer->gi(nItem,0);
-	newdrop->item.itemnum = GServer->gi(nItem,1);
+	newdrop->item->itemtype = GServer->gi(nItem,0);
+	newdrop->item->itemnum = GServer->gi(nItem,1);
+	newdrop->item = new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
+	Clearitem (newdrop->item);
+	newdrop->item = newdrop->item->GetCItem (newdrop->item->itemtype, newdrop->item->itemnum);	// get data for the base version of the item
 
-	if(newdrop->item.IsStackable())
+	if(newdrop->item->IsStackable())
     {
-		newdrop->item.count = 1;
+		newdrop->item->count = 1;
 	}
     else
     {
-		newdrop->item.stats = 0;
-		newdrop->item.durability = 40;
-		newdrop->item.lifespan = 1000;
-		newdrop->item.socketed = 0;
-		newdrop->item.appraised = 1;
-		newdrop->item.refine = 0;
+		newdrop->item->stats = 0;
+		newdrop->item->durability = 40;
+		newdrop->item->lifespan = 1000;
+		newdrop->item->socketed = 0;
+		newdrop->item->appraised = 1;
+		newdrop->item->refine = 0;
 	}
-    LogDebug( "AIP DROP item type=  %i item num = %i", newdrop->item.itemtype, newdrop->item.itemnum);
-	newdrop->item.count = 1;
+    LogDebug( "AIP DROP item type=  %i item num = %i", newdrop->item->itemtype, newdrop->item->itemnum);
+	newdrop->item->count = 1;
 
 
 	CMap* map = GServer->MapList.Index[newdrop->posMap];
@@ -1453,31 +1454,31 @@ AIACT(034)
 	int nItem = data->nItemNum;
 	if (nItem == 0)return AI_FAILURE;
 	char itemtypes[15] = {4,0,0,0,0,0,0,0,0,0,1,2,2,4,3};
-    CItem thisitem;
-	thisitem.Clear();
+	UINT itemtype = GServer->gi(nItem,0);
+	UINT itemnum = GServer->gi(nItem,1);
+	CItem* thisitem = new (nothrow) CItem;
+	thisitem = thisitem->GetCItem (itemtype, itemnum);
+	//thisitem.Clear();		//PY initializes the item to set default perameters
 
-	//LMA: exact way.
-	//thisitem.itemtype = nItem / 1000;
-    //thisitem.itemnum = nItem % 1000;
-	thisitem.itemtype = GServer->gi(nItem,0);
-    thisitem.itemnum = GServer->gi(nItem,1);
+	//thisitem.itemtype = 
+    //thisitem.itemnum = 
 
-    thisitem.count = data->nCount;
-    if( itemtypes[thisitem.itemtype] == 0 )
+    thisitem->count = data->nCount;
+    if( itemtypes[thisitem->itemtype] == 0 )
     {
-		thisitem.appraised = true;
-		thisitem.lifespan = 100;
-		thisitem.gem = 0;
-		thisitem.durability = GServer->STB_ITEM[thisitem.itemtype-1].rows[thisitem.itemnum][29];
+		thisitem->appraised = true;
+		thisitem->lifespan = 100;
+		thisitem->gem = 0;
+		thisitem->durability = GServer->STB_ITEM[thisitem->itemtype-1].rows[thisitem->itemnum][29];
 	}
 
-	if (thisitem.durability==0)
+	if (thisitem->durability == 0)
 	{
-        thisitem.durability=100;
+        thisitem->durability = 100;
 	}
 
-    int thisslot = caller->AddItem( thisitem );
-    LogDebug("Item type = %i item ID = %i Count = %i Slot = %i",thisitem.itemtype,thisitem.itemnum,thisitem.count,thisslot);
+    int thisslot = caller->AddItem( *thisitem );
+    LogDebug("Item type = %i item ID = %i Count = %i Slot = %i", thisitem->itemtype, thisitem->itemnum ,thisitem->count, thisslot);
 
     //Failure.
     if (thisslot == 0xffff)
@@ -1491,13 +1492,13 @@ AIACT(034)
     }
 
     //success.
-    BEGINPACKET( pak, 0x71f);
-    ADDBYTE(pak, 0x01);
-    ADDBYTE(pak, thisslot);
-    ADDDWORD(pak, GServer->BuildItemHead ( caller->items[thisslot]) );
-    ADDDWORD(pak, GServer->BuildItemData ( caller->items[thisslot]) );
-    ADDDWORD( pak, 0x00000000 );
-    ADDWORD ( pak, 0x0000 );
+    BEGINPACKET	( pak, 0x71f);
+    ADDBYTE		( pak, 0x01);
+    ADDBYTE		( pak, thisslot);
+    ADDDWORD	( pak, GServer->BuildItemHead ( &caller->items[thisslot]) );
+    ADDDWORD	( pak, GServer->BuildItemData ( &caller->items[thisslot]) );
+    ADDDWORD	( pak, 0x00000000 );
+    ADDWORD		( pak, 0x0000 );
     caller->client->SendPacket(&pak);
 
 

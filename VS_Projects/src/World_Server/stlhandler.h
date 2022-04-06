@@ -23,7 +23,7 @@
 #define STL_ENGLISH 1
 #include "worldserver.h"
 
-
+int STLStoreDataFile (const char* filename, std::map<uint32, char*>&Text);		// FK Added to prevent direct loading to GServer (need for GameData).
 int STLStoreData(const char* filename, int family);
 
 struct language

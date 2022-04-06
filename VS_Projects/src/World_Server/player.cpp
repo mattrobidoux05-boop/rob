@@ -119,20 +119,20 @@ CPlayer::CPlayer( CClientSocket* CLIENT )
         Shop->SellingList[i].price = 0;
     }
 
-    Shop->Buying = 0;
-    Shop->Selling = 0;
-    Shop->ShopType = 0;
-    Shop->mil_shop_time=0;
+    Shop->Buying		= 0;
+    Shop->Selling		= 0;
+    Shop->ShopType		= 0;
+    Shop->mil_shop_time	= 0;
 
     //bonusxp
-    timerxp=0;
-    bonusxp=1;
-    wait_validation=0;
+    timerxp				= 0;
+    bonusxp				= 1;
+    wait_validation		= 0;
     once=false;
 
     //LMA: Exp nullfier
-    timer_no_exp=0;
-    no_exp=false;
+    timer_no_exp		= 0;
+    no_exp				= false;
 
     //bonus Medal of Fortune(id.1300/type.10)_One additional drop chance for defeating a monster is added (Double Drop -> ddrop)
     timerddrop = 0;
@@ -514,67 +514,67 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
     if(items[142].itemnum != 0)
     {
         ADDWORD    ( pak, items[142].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[142] ) );
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[142] ) );
     }else
     {
         ADDWORD    ( pak, items[2].itemnum );	         // Cap
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[2] ) ); // Cap Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[2] ) ); // Cap Refine
     }
 
     if(items[143].itemnum != 0)
     {
         ADDWORD    ( pak, items[143].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[143] ) );
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[143] ) );
     }else
     {
         ADDWORD    ( pak, items[3].itemnum );	         // Body
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[3] ) ); // Body Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[3] ) ); // Body Refine
     }
 
     if(items[144].itemnum != 0)
     {
         ADDWORD    ( pak, items[144].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[144] ) );
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[144] ) );
     }else
     {
         ADDWORD    ( pak, items[5].itemnum );	         // Gloves
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[5] ) ); // Gloves Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[5] ) ); // Gloves Refine
     }
 
     if(items[145].itemnum != 0)
     {
         ADDWORD    ( pak, items[145].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[145] ));
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[145] ));
     }else
     {
         ADDWORD    ( pak, items[6].itemnum );	         // Boots
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[6] ));	 // Boots Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[6] ));	 // Boots Refine
     }
 
     if(items[146].itemnum != 0)
     {
         ADDWORD    ( pak, items[146].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[146] ) );
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[146] ) );
     }else
     {
         ADDWORD    ( pak, items[1].itemnum );	         // Face
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[1] ) ); // Face Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[1] ) ); // Face Refine
     }
 
     if(items[147].itemnum != 0)
     {
         ADDWORD    ( pak, items[147].itemnum );
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[147] ) );
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[147] ) );
     }else
     {
         ADDWORD    ( pak, items[4].itemnum );	         // Back
-        ADDWORD    ( pak, GServer->BuildItemRefine( items[4] ) ); // Back Refine
+        ADDWORD    ( pak, GServer->BuildItemRefine( &items[4] ) ); // Back Refine
     }
 
     ADDWORD( pak, items[7].itemnum );		// WEAPON
-    ADDWORD( pak, GServer->BuildItemRefine( items[7] )  );		// WEAPON REFINE
+    ADDWORD( pak, GServer->BuildItemRefine( &items[7] )  );		// WEAPON REFINE
     ADDWORD( pak, items[8].itemnum );		// SUBWEAPON
-    ADDWORD( pak, GServer->BuildItemRefine( items[8] )  );		// SUBWEAPON REFINE
+    ADDWORD( pak, GServer->BuildItemRefine( &items[8] )  );		// SUBWEAPON REFINE
 
     //Fix from maximz
     ADDWORD( pak, ((items[132].itemnum << 5) ));//arrows
@@ -584,16 +584,16 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
     ADDWORD( pak, CharInfo->Job );
     ADDBYTE( pak, Stats->Level );
     ADDWORD( pak, items[135].itemnum);		// CART FRAME
-    ADDWORD( pak, GServer->BuildItemRefine( items[135] ) );
+    ADDWORD( pak, GServer->BuildItemRefine( &items[135] ) );
     ADDWORD( pak, items[136].itemnum );	// CART ENGINE
-    ADDWORD( pak, GServer->BuildItemRefine( items[136] )  );
+    ADDWORD( pak, GServer->BuildItemRefine( &items[136] )  );
     ADDWORD( pak, items[137].itemnum );	// CART WHEELS
-    ADDWORD( pak, GServer->BuildItemRefine( items[137] )  );
+    ADDWORD( pak, GServer->BuildItemRefine( &items[137] )  );
     ADDWORD( pak, items[138].itemnum );	// CART WEAPON
-    ADDWORD( pak, GServer->BuildItemRefine( items[138] )  );
+    ADDWORD( pak, GServer->BuildItemRefine( &items[138] )  );
     ADDWORD( pak, items[139].itemnum );	// CART ABILITY
-    ADDWORD( pak, GServer->BuildItemRefine( items[139] )  );
-	ADDWORD( pak, (Stats->HP<=0)?0x0:0xea7b );
+    ADDWORD( pak, GServer->BuildItemRefine( &items[139] )  );
+	ADDWORD( pak, (Stats->HP <= 0)?0x0:0xea7b );
 
     //LMA: new code with invisible handling
     if(Shop->open)

@@ -186,9 +186,9 @@ class CPlayer: public CCharacter
     //LMA: %craft talent (when crafting)
     int pc_craft_talent;
 
-    //LMA: summon jauge.
-    int summon_jauge;
-    int cur_jauge;
+    //LMA: summon gauge.
+    int summon_gauge;
+    int cur_gauge;
 
     //LMA: union points bonus.
     int pc_up;
@@ -283,7 +283,7 @@ class CPlayer: public CCharacter
     CParty* GetParty( );
     CLAN* GetClan( );
     unsigned int AddItem( CItem item );
-    void TakeFuel(int add_fuel=0);   //LMA: Using fuel :)
+    void TakeFuel(int add_fuel = 0);   //LMA: Using fuel :)
     void GiveCP(unsigned int points);    //LMA: Give Clan Points
     void UpdateInventory( unsigned int slot1, unsigned int slot2=0xffff, bool save=true);   //LMA: this one saves into database immediatly
 	void UpdateInventoryCostume( unsigned int slot1, unsigned int slot2=0xffff, bool save=true);

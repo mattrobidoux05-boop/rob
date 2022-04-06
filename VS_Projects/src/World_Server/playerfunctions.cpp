@@ -488,7 +488,7 @@ UINT CPlayer::GetNewItemSlot( CItem thisitem )
             slot += (tabsize*itemtab)+i;
             if(items[slot].itemnum == thisitem.itemnum && items[slot].itemtype == thisitem.itemtype)
             {
-                int totcount=thisitem.count + items[slot].count;
+                int totcount = thisitem.count + items[slot].count;
                 if(totcount<999)
                     return slot;
             }
@@ -499,10 +499,10 @@ UINT CPlayer::GetNewItemSlot( CItem thisitem )
     for(int i=0;i<30;i++)
     {
         UINT slot=12;
-        slot += (tabsize*itemtab)+i;
+        slot += (tabsize * itemtab) + i;
 		//LMA: Bug?
         //if(items[slot].itemnum==0 &items[slot].count<1)
-		if(items[slot].itemnum==0&&items[slot].count<1)
+		if(items[slot].itemnum == 0 && items[slot].count < 1)
             return slot;
     }
     return 0xffff;
@@ -757,19 +757,19 @@ void CPlayer::ReduceABC( int amount, bool do_packet )
 {
     unsigned int weapontype = 0;
     weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
-    int slot=0;
-    int reload=0;
+    int slot = 0;
+    int reload = 0;
     //printf("Reducing ABC item count /n");
 
     switch(weapontype)
     {
         case BOW:
-            if (items[132].count==0)
+            if (items[132].count == 0)
                 return;
-            items[132].count--;
-            slot=132;
+            items[132].count --;
+            slot = 132;
             //Log(MSG_INFO,"%u Arrows remain.",items[132].count);
-            if(items[132].count<=0)
+            if(items[132].count <= 0)
             {
                 reload=SearchABC(slot);
                 //ClearBattle( Battle );
@@ -777,12 +777,12 @@ void CPlayer::ReduceABC( int amount, bool do_packet )
             }
         break;
         case GUN:
-            if (items[133].count==0)
+            if (items[133].count == 0)
                 return;
-            items[133].count--;
+            items[133].count --;
             slot=133;
             //Log(MSG_INFO,"%u Bullets remain.",items[133].count);
-            if(items[133].count<=0)
+            if(items[133].count <= 0)
             {
                 reload=SearchABC(slot);
                 //ClearBattle( Battle );
@@ -790,12 +790,12 @@ void CPlayer::ReduceABC( int amount, bool do_packet )
             }
         break;
         case LAUNCHER:
-            if (items[134].count==0)
+            if (items[134].count == 0)
                 return;
-            items[134].count--;
-            slot=134;
+            items[134].count --;
+            slot = 134;
             //Log(MSG_INFO,"%u Cannons remain.",items[134].count);
-            if(items[134].count<=0)
+            if(items[134].count <= 0)
             {
                 reload=SearchABC(slot);
                 //ClearBattle( Battle );
@@ -803,12 +803,12 @@ void CPlayer::ReduceABC( int amount, bool do_packet )
             }
         break;
         case CROSSBOW:
-            if (items[132].count==0)
+            if (items[132].count == 0)
                 return;
             items[132].count--;
             slot=132;
             //Log(MSG_INFO,"%u Arrows remain.",items[132].count);
-            if(items[132].count<=0)
+            if(items[132].count <= 0)
             {
                 reload=SearchABC(slot);
                 //ClearBattle( Battle );
@@ -819,39 +819,39 @@ void CPlayer::ReduceABC( int amount, bool do_packet )
 
     if(slot>0)
     {
-    	 if(do_packet||items[slot].count==0)
+    	 if(do_packet || items[slot].count == 0)
     	 	{
 	        BEGINPACKET( pak, 0x718 );
 	        ADDBYTE( pak, 1 );
 	        ADDBYTE    ( pak, slot);
-	        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot] ) );
-	        ADDDWORD   ( pak, GServer->BuildItemData( items[slot] ) );
+	        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot] ) );
+	        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot] ) );
 	        ADDDWORD( pak, 0x00000000 );
 	        ADDWORD ( pak, 0x0000 );
 	        client->SendPacket( &pak );
 
-    	 		if(items[slot].count==0)
+    	 		if(items[slot].count == 0)
   	 			{
                     BEGINPACKET( pak, 0x7ab );
                     ADDWORD( pak, clientid );
                     ADDWORD ( pak, 0x0000 );
                     client->SendPacket( &pak );
 
-                    if(reload!=0)
+                    if(reload != 0)
                     {
                        //let's try to reload.
-                       items[slot].itemnum=items[reload].itemnum;
-                       items[slot].itemtype=items[reload].itemtype;
-                       items[slot].count=items[reload].count;
-                       items[slot].appraised=items[reload].appraised;
-                       items[slot].durability=items[reload].durability;
-                       items[slot].gem=items[reload].gem;
-                       items[slot].last_sp_value=items[reload].last_sp_value;
-                       items[slot].lifespan=items[reload].lifespan;
-                       items[slot].refine=items[reload].refine;
-                       items[slot].socketed=items[reload].socketed;
-                       items[slot].sp_value=items[reload].sp_value;
-                       items[slot].stats=items[reload].stats;
+                       items[slot].itemnum			= items[reload].itemnum;
+                       items[slot].itemtype			= items[reload].itemtype;
+                       items[slot].count			= items[reload].count;
+                       items[slot].appraised		= items[reload].appraised;
+                       items[slot].durability		= items[reload].durability;
+                       items[slot].gem				= items[reload].gem;
+                       items[slot].last_sp_value	= items[reload].last_sp_value;
+                       items[slot].lifespan			= items[reload].lifespan;
+                       items[slot].refine			= items[reload].refine;
+                       items[slot].socketed			= items[reload].socketed;
+                       items[slot].sp_value			= items[reload].sp_value;
+                       items[slot].stats			= items[reload].stats;
                        ClearItem(items[reload]);
 
                        UpdateInventory(slot,reload);
@@ -888,10 +888,10 @@ int CPlayer::SearchABC ( int slot )
 
     for (int k=12;k<132;k++)
     {
-        if (items[k].count<=0)
+        if (items[k].count <= 0)
             continue;
 
-        if (items[k].itemnum==items[slot].itemnum&&items[k].itemtype==items[slot].itemtype)
+        if (items[k].itemnum == items[slot].itemnum && items[k].itemtype == items[slot].itemtype)
         {
             return k;
         }
@@ -933,24 +933,24 @@ unsigned int CPlayer::GetCon( )
 // add item [return item slot [0xffff if couldn't add it]]
 unsigned int CPlayer::AddItem( CItem item )
 {
-    unsigned int newslot=0;
+    unsigned int newslot = 0;
     newslot = GetNewItemSlot( item );
-    if(newslot!=0xffff)
+    if(newslot != 0xffff)
     {
-        if(items[newslot].count>0)
+        if(items[newslot].count > 0)
         {
             unsigned int ntcount = item.count;
             unsigned int utcount = items[newslot].count;
-            if(ntcount+utcount>999)
+            if(ntcount + utcount>999)
             {
-                item.count = ntcount+utcount - 999;
+                item.count = ntcount + utcount - 999;
                 items[newslot].count = 999;
                 unsigned int otherslot = GetNewItemSlot( item );
-                if(otherslot!=0xffff)
+                if(otherslot != 0xffff)
                 {
-                    if(items[otherslot].count!=0) items[otherslot].count += item.count;
+                    if(items[otherslot].count != 0) items[otherslot].count += item.count;
                     else items[otherslot] = item;
-                    return newslot*1000+otherslot;
+                    return newslot * 1000 + otherslot;
                 }
                 else
                 {
@@ -958,7 +958,7 @@ unsigned int CPlayer::AddItem( CItem item )
                     return 0xffff; //not inventory space
                 }
             }
-            else items[newslot].count = ntcount+utcount;
+            else items[newslot].count = ntcount + utcount;
         }
         else items[newslot] = item;
     }
@@ -971,19 +971,19 @@ void CPlayer::SaveSlot41( unsigned int slot)
    //Update or add a slot (kinky way).
     //Log(MSG_INFO,"[Slot41] Trying to alter slot %i for player %i",slot,CharInfo->charid);
     CalculateSignature(slot);
-    int res_mysql=0;
-    int sp_item_value=0;
+    int res_mysql = 0;
+    int sp_item_value = 0;
 
 
 	if (items[slot].itemtype > 0)
     {
         //insert/update
-        if (items[slot].itemtype ==14)
-           sp_item_value=items[slot].sp_value;
-        res_mysql=GServer->DB->QExecuteUpdate("INSERT INTO items (owner,slotnum,itemnum,itemtype,refine,durability,lifespan,count,stats,socketed,appraised,gem,sp_value) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i) ON DUPLICATE KEY UPDATE owner=VALUES(owner),itemnum=VALUES(itemnum),itemtype=VALUES(itemtype),refine=VALUES(refine),durability=VALUES(durability),lifespan=VALUES(lifespan),slotnum=VALUES(slotnum),count=VALUES(count),stats=VALUES(stats),socketed=VALUES(socketed),appraised=VALUES(appraised),gem=VALUES(gem),sp_value=VALUES(sp_value)",
+        if (items[slot].itemtype == 14)
+           sp_item_value = items[slot].sp_value;
+        res_mysql=GServer->DB->QExecuteUpdate("INSERT INTO items (owner, slotnum, itemnum, itemtype, refine, durability, lifespan, count, stats, socketed, appraised, gem, sp_value, restriction, usetype) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i) ON DUPLICATE KEY UPDATE owner=VALUES(owner),itemnum=VALUES(itemnum),itemtype=VALUES(itemtype),refine=VALUES(refine),durability=VALUES(durability),lifespan=VALUES(lifespan),slotnum=VALUES(slotnum),count=VALUES(count),stats=VALUES(stats),socketed=VALUES(socketed),appraised=VALUES(appraised),gem=VALUES(gem),sp_value=VALUES(sp_value)",
     								CharInfo->charid, slot, items[slot].itemnum, items[slot].itemtype,items[slot].refine, items[slot].durability,
     								items[slot].lifespan, items[slot].count, items[slot].stats, (items[slot].socketed?1:0),
-    								(items[slot].appraised?1:0),items[slot].gem,sp_item_value );
+    								(items[slot].appraised?1:0), items[slot].gem, sp_item_value, items[slot].restriction, items[slot].usetype );
         //Log(MSG_INFO,"[Slot41] Save slot %i for player %i (res=%i)",slot,CharInfo->charid,res_mysql);
 		return;
 	}
@@ -991,76 +991,76 @@ void CPlayer::SaveSlot41( unsigned int slot)
     //delete the slot.
     GServer->DB->QExecute("DELETE FROM items WHERE owner=%i AND slotnum=%i", CharInfo->charid,slot);
     //Log(MSG_INFO,"[Slot41] Delete slot %i for player %i",slot,CharInfo->charid);
-    items[slot].sig_data=-1;
-    items[slot].sig_head=-1;
-    items[slot].sig_gem=-1;
-    items[slot].sp_value=-1;
-    items[slot].last_sp_value=-1;
+    items[slot].sig_data		=- 1;
+    items[slot].sig_head		=- 1;
+    items[slot].sig_gem		=- 1;
+    items[slot].sp_value		=- 1;
+    items[slot].last_sp_value	=- 1;
 
 
    return;
 }
 
-//LMA: saving slot in database (outdated)
-void CPlayer::SaveSlot( unsigned int slot)
-{
-    //Update or add a slot (kinky way).
-    Log(MSG_INFO,"Tryng to alter slot %i for player %i",slot,CharInfo->charid);
-    CalculateSignature(slot);
-    int res_mysql=0;
-
-	if (items[slot].itemtype > 0)
-    {
-        //insert if update failed.
-        res_mysql=GServer->DB->QExecuteUpdate("UPDATE items  SET itemnum=%i, itemtype=%i, refine=%i, durability=%i, lifespan=%i, count=%i, stats=%i, socketed=%i, appraised=%i ,gem=%i WHERE owner=%i AND slotnum=%i",
-							items[slot].itemnum, items[slot].itemtype,items[slot].refine, items[slot].durability,
-							items[slot].lifespan, items[slot].count, items[slot].stats, (items[slot].socketed?1:0),
-							(items[slot].appraised?1:0),items[slot].gem,CharInfo->charid,slot);
-
-		Log(MSG_INFO,"After Update attempt");
-        if(res_mysql==0)
-        {
-           //Slot not in database or nothing has changed.
-           Log(MSG_INFO,"Select");
-        	MYSQL_RES *result = GServer->DB->QStore("SELECT owner FROM items WHERE owner=%i AND slotnum=%i",CharInfo->charid,slot);
-        	if(result==NULL)
-            {
-               Log(MSG_WARNING,"MySQL Error in SaveSlot");
-               return;
-            }
-           Log(MSG_INFO,"After Select");
-
-        	if(mysql_num_rows(result)==0)
-        	{
-                    Log(MSG_INFO,"insert");
-               GServer->DB->QFree( );
-               GServer->DB->QExecute("INSERT INTO items (owner,itemnum,itemtype,refine,durability,lifespan,slotnum,count,stats,socketed,appraised,gem) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i)",
-    							CharInfo->charid, items[slot].itemnum, items[slot].itemtype,items[slot].refine, items[slot].durability,
-    							items[slot].lifespan, slot, items[slot].count, items[slot].stats, (items[slot].socketed?1:0),
-    							(items[slot].appraised?1:0),items[slot].gem );
-               Log(MSG_INFO,"Insert slot %i for player %i",slot,CharInfo->charid);
-               return;
-            }
-
-            GServer->DB->QFree( );
-            Log(MSG_INFO,"Same Update slot %i for player %i...",slot,CharInfo->charid);
-       }
-       else
-       {
-           Log(MSG_INFO,"Update slot %i for player %i, nb rows=%i",slot,CharInfo->charid,res_mysql);
-       }
-
-
-		return;
-	}
-
-    //delete the slot.
-    GServer->DB->QExecute("DELETE FROM items WHERE owner=%i AND slotnum=%i", CharInfo->charid,slot);
-    Log(MSG_INFO,"Delete slot %i for player %i",slot,CharInfo->charid);
-
-
-   return;
-}
+//LMA: saving slot in database (outdated)		//PY commented out because there are no function calls to this 
+//void CPlayer::SaveSlot( unsigned int slot)
+//{
+//    //Update or add a slot (kinky way).
+//    Log(MSG_INFO,"Tryng to alter slot %i for player %i",slot,CharInfo->charid);
+//    CalculateSignature(slot);
+//    int res_mysql=0;
+//
+//	if (items[slot].itemtype > 0)
+//    {
+//        //insert if update failed.
+//        res_mysql=GServer->DB->QExecuteUpdate("UPDATE items  SET itemnum=%i, itemtype=%i, refine=%i, durability=%i, lifespan=%i, count=%i, stats=%i, socketed=%i, appraised=%i ,gem=%i WHERE owner=%i AND slotnum=%i",
+//							items[slot].itemnum, items[slot].itemtype,items[slot].refine, items[slot].durability,
+//							items[slot].lifespan, items[slot].count, items[slot].stats, (items[slot].socketed?1:0),
+//							(items[slot].appraised?1:0),items[slot].gem,CharInfo->charid,slot);
+//
+//		Log(MSG_INFO,"After Update attempt");
+//        if(res_mysql==0)
+//        {
+//           //Slot not in database or nothing has changed.
+//           Log(MSG_INFO,"Select");
+//        	MYSQL_RES *result = GServer->DB->QStore("SELECT owner FROM items WHERE owner=%i AND slotnum=%i",CharInfo->charid,slot);
+//        	if(result==NULL)
+//            {
+//               Log(MSG_WARNING,"MySQL Error in SaveSlot");
+//               return;
+//            }
+//           Log(MSG_INFO,"After Select");
+//
+//        	if(mysql_num_rows(result)==0)
+//        	{
+//                    Log(MSG_INFO,"insert");
+//               GServer->DB->QFree( );
+//               GServer->DB->QExecute("INSERT INTO items (owner,itemnum,itemtype,refine,durability,lifespan,slotnum,count,stats,socketed,appraised,gem) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i)",
+//    							CharInfo->charid, items[slot].itemnum, items[slot].itemtype,items[slot].refine, items[slot].durability,
+//    							items[slot].lifespan, slot, items[slot].count, items[slot].stats, (items[slot].socketed?1:0),
+//    							(items[slot].appraised?1:0),items[slot].gem );
+//               Log(MSG_INFO,"Insert slot %i for player %i",slot,CharInfo->charid);
+//               return;
+//            }
+//
+//            GServer->DB->QFree( );
+//            Log(MSG_INFO,"Same Update slot %i for player %i...",slot,CharInfo->charid);
+//       }
+//       else
+//       {
+//           Log(MSG_INFO,"Update slot %i for player %i, nb rows=%i",slot,CharInfo->charid,res_mysql);
+//       }
+//
+//
+//		return;
+//	}
+//
+//    //delete the slot.
+//    GServer->DB->QExecute("DELETE FROM items WHERE owner=%i AND slotnum=%i", CharInfo->charid,slot);
+//    Log(MSG_INFO,"Delete slot %i for player %i",slot,CharInfo->charid);
+//
+//
+//   return;
+//}
 
 //LMA: Gives Clan Points
 void CPlayer::GiveCP(unsigned int points)
@@ -1123,38 +1123,38 @@ void CPlayer::GiveCP(unsigned int points)
 //LMA: takes player fuel (or refuels). Handles CG and Cart.
 void CPlayer::TakeFuel(int add_fuel)
 {
-    float conso_fuel=0;
-    int save_fuel=0;
+    float conso_fuel	= 0;
+    int save_fuel		= 0;
 
     //refuels.
     if(add_fuel>0)
     {
-       if(items[135].itemnum==0||items[136].itemnum==0)
+        if(items[135].itemnum == 0 || items[136].itemnum == 0)
           return;
 
-       //Log(MSG_INFO,"Refueling by %i %%, lifespan was %i",add_fuel,items[136].lifespan);
-       items[136].lifespan+=add_fuel;
-       if(items[136].lifespan>100)
-         items[136].lifespan=100;
-       items[136].sp_value=items[136].lifespan*10;
+        //Log(MSG_INFO,"Refueling by %i %%, lifespan was %i",add_fuel,items[136].lifespan);
+        items[136].lifespan += add_fuel;
+        if(items[136].lifespan > 100)
+			items[136].lifespan = 100;
+        items[136].sp_value = items[136].lifespan * 10;
        //Log(MSG_INFO,"New fuel lifespan %i",items[136].lifespan);
-       BEGINPACKET( pak,0x7ce );
-       ADDWORD    ( pak, 0x88 );
-       ADDWORD    ( pak, items[136].sp_value ); //%*10
-       client->SendPacket( &pak );
-       return;
+        BEGINPACKET( pak,0x7ce );
+        ADDWORD    ( pak, 0x88 );
+        ADDWORD    ( pak, items[136].sp_value ); //%*10
+        client->SendPacket( &pak );
+        return;
     }
 
-    if(items[135].itemnum==0||items[136].itemnum==0||last_fuel==0)
+    if(items[135].itemnum == 0 || items[136].itemnum == 0 || last_fuel == 0)
       return;
 
-    save_fuel=items[136].sp_value;
-    if(save_fuel<=0)
-       save_fuel=items[136].lifespan*10;
+    save_fuel = items[136].sp_value;
+    if(save_fuel <= 0)
+       save_fuel = items[136].lifespan * 10;
 
-    if(save_fuel==0)
+    if(save_fuel == 0)
     {
-       items[136].sp_value=0;
+       items[136].sp_value = 0;
        BEGINPACKET( pak,0x7ce );
        ADDWORD    ( pak, 0x88 ); //Slot
        ADDWORD    ( pak, 0 ); //lifespan %*10 (fuel here)
@@ -1163,7 +1163,7 @@ void CPlayer::TakeFuel(int add_fuel)
     }
 
     //LMA: new way (STB)
-    float total_fuel=(float) GServer->PatList.Index[items[135].itemnum]->jauge+ (float) GServer->PatList.Index[items[136].itemnum]->jauge;   //maximum fuel.
+    float total_fuel = (float) GServer->PatList.Index[items[135].itemnum]->gauge + (float) GServer->PatList.Index[items[136].itemnum]->gauge;   //maximum fuel.
 
     for (int k=135;k<140;k++)
     {
@@ -1177,14 +1177,14 @@ void CPlayer::TakeFuel(int add_fuel)
     attack_fuel=conso_fuel;
 
     //How much taken in the meantime?
-    float current_fuel=((float) save_fuel)*total_fuel/(10*100);
-    conso_fuel*=250*(clock()-last_fuel)/(60*1000*100);
+    float current_fuel = ((float) save_fuel) * total_fuel / (10 * 100);
+    conso_fuel *= 250 * (clock() - last_fuel) / (60 * 1000 * 100);
     //Log(MSG_INFO,"Total fuel %.2f/%.2f, conso fuel %.2f, multiplicator %i, frame %i:%i, engine %i:%i",current_fuel,total_fuel,conso_fuel,GServer->PatList.Index[items[136].itemnum]->fuelcons,GServer->PatList.Index[items[135].itemnum]->fuelcons,GServer->PatList.Index[items[135].itemnum]->maxfuel,GServer->PatList.Index[items[136].itemnum]->fuelcons,GServer->PatList.Index[items[136].itemnum]->maxfuel);
 
     //How much left?
     if(current_fuel==0)
     {
-       items[136].sp_value=0;
+       items[136].sp_value = 0;
        BEGINPACKET( pak,0x7ce );
        ADDWORD    ( pak, 0x88 ); //Slot
        ADDWORD    ( pak, 0 ); //lifespan %*10 (fuel here)
@@ -1194,13 +1194,13 @@ void CPlayer::TakeFuel(int add_fuel)
 
     current_fuel=100*(current_fuel-conso_fuel)/total_fuel;
 
-    if (current_fuel<0)
-       current_fuel=0;
-    if (current_fuel>100)
-       current_fuel=100;
-    save_fuel=(int) (current_fuel*10);
-    items[136].lifespan=(int) current_fuel;
-    items[136].sp_value=save_fuel;
+    if (current_fuel < 0)
+       current_fuel = 0;
+    if (current_fuel > 100)
+       current_fuel = 100;
+    save_fuel = (int) (current_fuel * 10);
+    items[136].lifespan = (int) current_fuel;
+    items[136].sp_value = save_fuel;
     //Log(MSG_INFO,"New lifespan %i, saved value %i",items[136].lifespan,save_fuel);
 
     //Sending Lifespan Packet for PAT
@@ -1225,16 +1225,16 @@ void CPlayer::UpdateInventory( unsigned int slot1, unsigned int slot2, bool save
     if(slot1!=0xffff)
     {
         ADDBYTE    ( pak, slot1);
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot1] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot1] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
     if(slot2!=0xffff)
     {
         ADDBYTE    ( pak, slot2 );
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot2] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot2] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
@@ -1265,16 +1265,16 @@ void CPlayer::UpdateInventoryCostume( unsigned int slot1, unsigned int slot2, bo
     if(slot1!=0xffff)
     {
         ADDBYTE    ( pak, (slot1-140));
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot1] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot1] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
     if(slot2!=0xffff)
     {
         ADDBYTE    ( pak, slot2 );
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot2] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot2] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
@@ -1303,16 +1303,16 @@ void CPlayer::UpdateInventoryNoSave( unsigned int slot1, unsigned int slot2 )
     if(slot1!=0xffff)
     {
         ADDBYTE    ( pak, slot1);
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot1] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot1] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot1] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
     if(slot2!=0xffff)
     {
         ADDBYTE    ( pak, slot2 );
-        ADDDWORD   ( pak, GServer->BuildItemHead( items[slot2] ) );
-        ADDDWORD   ( pak, GServer->BuildItemData( items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemHead( &items[slot2] ) );
+        ADDDWORD   ( pak, GServer->BuildItemData( &items[slot2] ) );
         ADDDWORD( pak, 0x00000000 );
         ADDWORD ( pak, 0x0000 );
     }
@@ -1321,12 +1321,12 @@ void CPlayer::UpdateInventoryNoSave( unsigned int slot1, unsigned int slot2 )
 
 void CPlayer::reduceItemsLifeSpan( bool attacked)
 {
-        hits=0;
+        hits = 0;
         for (int i=1; i< 9; i++) //Find check all equip slots for equiped items
         {
             if ( (i!=7 && attacked) || ( i==7 && (!attacked) ) )
             {
-             items[i].durabLeft = (items[i].durabLeft<=0 ? items[i].durability*5:items[i].durabLeft-1);
+             items[i].durabLeft = (items[i].durabLeft <= 0 ? items[i].durability * 5:items[i].durabLeft - 1);
              //Log(MSG_INFO, "DurabLeft: %i", items[i].durabLeft);
              if (items[i].durabLeft < 1)
              if (items[i].itemnum != 0 && items[i].appraised )
@@ -1494,7 +1494,7 @@ void CPlayer::RebuildItemMall()
     GServer->DB->QExecute("DELETE FROM mileage WHERE owner=%i", Session->userid);
     for(int i=0;i<MAX_ITEMMALL;i++)
     {
-      if(itemmallitems[i].itemnum==0)
+      if(itemmallitems[i].itemnum == 0)
         continue;
       if(!GServer->DB->QExecute("INSERT INTO mileage (owner,slotnum,itemnum,itemtype,refine,durability,lifespan,count,stats,socketed,appraised,gem) VALUES(%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i) ON DUPLICATE KEY UPDATE owner=VALUES(owner),slotnum=VALUES(slotnum),itemnum=VALUES(itemnum),itemtype=VALUES(itemtype),refine=VALUES(refine),durability=VALUES(durability),lifespan=VALUES(lifespan),count=VALUES(count),stats=VALUES(stats),socketed=VALUES(socketed),appraised=VALUES(appraised),gem=VALUES(gem)",
     						Session->userid, i, itemmallitems[i].itemnum, itemmallitems[i].itemtype,itemmallitems[i].refine, itemmallitems[i].durability,
@@ -1513,7 +1513,7 @@ void CPlayer::RebuildItemMall()
 //LMA: Core's code to check a shield when double weapon equiped.
 bool CPlayer::CheckDoubleEquip()
 {
-    if(items[8].itemnum==0)
+    if(items[8].itemnum == 0)
     {
         return true;
     }
@@ -1547,7 +1547,7 @@ bool CPlayer::CheckDoubleEquip()
             ADDWORD    ( pak, clientid );
             ADDWORD    ( pak, 8 );
             ADDWORD    ( pak, items[8].itemnum );
-            ADDWORD    ( pak, GServer->BuildItemRefine( items[8] ) );
+            ADDWORD    ( pak, GServer->BuildItemRefine( &items[8] ) );
             ADDWORD    ( pak, Stats->Move_Speed );
             GServer->SendToVisible( &pak, this);
             SetStats( );
@@ -2130,8 +2130,8 @@ void CPlayer::SendQuestUpdate()
             {
                 //ADDWORD( pak,  thisclient->quest.quests[i].Items[j].GetPakHeader() );
                 //ADDDWORD( pak,  thisclient->quest.quests[i].Items[j].GetPakData() );
-                ADDDWORD( pak, GServer->BuildItemHead( quest.quests[i].Items[j] ) );
-                ADDDWORD( pak, GServer->BuildItemData( quest.quests[i].Items[j] ) );
+                ADDDWORD( pak, GServer->BuildItemHead( &quest.quests[i].Items[j] ) );
+                ADDDWORD( pak, GServer->BuildItemData( &quest.quests[i].Items[j] ) );
                 ADDDWORD( pak, 0x00000000 );
                 ADDWORD ( pak, 0x0000 );
             }
@@ -2258,51 +2258,51 @@ int CPlayer::GetQuestVar(short nVarType, short nVarNO){
 //LMA: Checking if a stat is ok to equip an item.
 bool CPlayer::CheckStats(int slot, int dest_slot)
 {
-    if(slot==0||items[slot].itemtype==0||items[slot].itemnum==0)
+    if(slot == 0 || items[slot].itemtype == 0 || items[slot].itemnum == 0)
     {
         return true;
     }
 
     //Checking slots:
-    int good_slot=0;
+    int good_slot = 0;
     switch(items[slot].itemtype)
     {
         case 1:
         {
-            good_slot=1;
+            good_slot = 1;
         }
         break;
         case 2:
         {
-            good_slot=2;
+            good_slot = 2;
         }
         break;
         case 3:
         {
-            good_slot=3;
+            good_slot = 3;
         }
         break;
         case 4:
         {
-            good_slot=5;
+            good_slot = 5;
         }
         break;
         case 5:
         {
-            good_slot=6;
+            good_slot = 6;
         }
         break;
         case 6:
         {
-            good_slot=4;
+            good_slot = 4;
         }
         break;
         case 7:
         {
             //jewels 9-11
-            if (dest_slot!=9&&dest_slot!=10&&dest_slot!=11)
+            if (dest_slot != 9 && dest_slot != 10 && dest_slot != 11)
             {
-                Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i (dest slot %i) but can't be equiped (should be a jewel).",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot,dest_slot);
+                Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i (dest slot %i) but can't be equiped (should be a jewel).", CharInfo->charname, items[slot].itemtype, items[slot].itemnum,slot,dest_slot);
                 return false;
             }
 
@@ -2323,7 +2323,7 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
             //135-139
             if (dest_slot!=135&&dest_slot!=136&&dest_slot!=137&&dest_slot!=138&&dest_slot!=139)
             {
-                Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i (dest slot %i) but can't be equiped (should be a PAT).",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot,dest_slot);
+                Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i (dest slot %i) but can't be equiped (should be a PAT).", CharInfo->charname, items[slot].itemtype, items[slot].itemnum, slot, dest_slot);
                 return false;
             }
 
@@ -2332,26 +2332,26 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
         default:
         {
             //We can't equip 10, 11, 12, 13.
-            Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but can't be equiped.",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot);
+            Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but can't be equiped.", CharInfo->charname, items[slot].itemtype, items[slot].itemnum,slot);
             return false;
         }
         break;
     }
 
-    if(good_slot!=0&&(dest_slot!=good_slot))
+    if(good_slot != 0 && (dest_slot != good_slot))
     {
-        Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but can't be equiped in slot %i (asked slot %i).",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot,good_slot,dest_slot);
+        Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but can't be equiped in slot %i (asked slot %i).",CharInfo->charname, items[slot].itemtype, items[slot].itemnum, slot, good_slot, dest_slot);
         return false;
     }
 
     //Checking stats (TODO, add them all :( ):
     for(int k=0;k<2;k++)
     {
-        int cdt=0;
-        int value=0;
-        int player_value=0;
+        int cdt = 0;
+        int value = 0;
+        int player_value = 0;
 
-        if(k==0)
+        if(k == 0)
         {
             cdt=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->condition1[0];
             //int value=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->stat1[k];
@@ -2408,7 +2408,7 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
             break;
             default:
             {
-                Log(MSG_WARNING,"CheckStats:: unknown stat %i value %i for item %u::%u, index %i",cdt,value,items[slot].itemtype,items[slot].itemnum,k);
+                Log(MSG_WARNING,"CheckStats:: unknown stat %i value %i for item %u::%u, index %i", cdt, value, items[slot].itemtype, items[slot].itemnum,k);
                 value=0;
             }
             break;
@@ -2416,8 +2416,8 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
 
         if(value>player_value)
         {
-            Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but stat %i is wrong (%i>%i)",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot,cdt,value,player_value);
-            return false;
+            Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but stat %i is wrong (%i>%i)", CharInfo->charname, items[slot].itemtype, items[slot].itemnum, slot, cdt, value, player_value);
+            return false; 
         }
 
     }
@@ -2428,7 +2428,7 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
     int job_id=0;
     for (int k=0;k<3;k++)
     {
-        job_id=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[k];
+        job_id = GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[k];
         if (job_id==0)
         {
             nb_0++;
@@ -2452,7 +2452,7 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
 
     if(!is_ok)
     {
-        Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but job check failed (idx %i, %i, %i (see list_class.stb), job %i)",CharInfo->charname,items[slot].itemtype,items[slot].itemnum,slot,
+        Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but job check failed (idx %i, %i, %i (see list_class.stb), job %i)", CharInfo->charname, items[slot].itemtype, items[slot].itemnum,slot,
             GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[0],
             GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[1],
             GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[2],

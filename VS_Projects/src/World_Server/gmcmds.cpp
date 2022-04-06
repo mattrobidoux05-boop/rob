@@ -228,15 +228,15 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 
             while( row = mysql_fetch_row(result) )
             {
-                UINT itemtype=atoi(row[1]);
-                UINT itemnum=atoi(row[0]);
-                if(itemtype!=14||itemnum<=0)
+                UINT itemtype = atoi(row[1]);
+                UINT itemnum = atoi(row[0]);
+                if(itemtype != 14 || itemnum <= 0)
                        continue;
 
                 bool is_ok=false;
                 for(int k=good_slot;k<=131;k++)
                 {
-                    if (thisclient->items[k].itemnum!=0)
+                    if (thisclient->items[k].itemnum != 0)
                     {
                         continue;
                     }
@@ -272,7 +272,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 ADDWORD( pak, thisclient->clientid );
                 ADDWORD( pak, good_slot);
                 ADDWORD( pak, itemnum);  // ITEM NUM
-                ADDWORD( pak, BuildItemRefine( thisclient->items[good_slot] ));   // REFINE
+                ADDWORD( pak, BuildItemRefine( &thisclient->items[good_slot] ));   // REFINE
                 ADDWORD( pak, thisclient->Stats->Move_Speed );  // REFINE 2602
                 SendToVisible( &pak,thisclient );
             }
@@ -319,15 +319,15 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 bool is_ok=false;
                 for(int k=good_slot;k<=131;k++)
                 {
-                    if (thisclient->items[k].itemnum!=0)
+                    if (thisclient->items[k].itemnum != 0)
                     {
                         continue;
                     }
                     else
                     {
-                        good_slot=k;
+                        good_slot = k;
                         slot_list.push_back(k);
-                        is_ok=true;
+                        is_ok = true;
                         break;
                     }
 
@@ -355,7 +355,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 ADDWORD( pak, thisclient->clientid );
                 ADDWORD( pak, good_slot);
                 ADDWORD( pak, itemnum);  // ITEM NUM
-                ADDWORD( pak, BuildItemRefine( thisclient->items[good_slot] ));   // REFINE
+                ADDWORD( pak, BuildItemRefine( &thisclient->items[good_slot] ));   // REFINE
                 ADDWORD( pak, thisclient->Stats->Move_Speed );  // REFINE 2602
                 SendToVisible( &pak,thisclient );
             }
@@ -481,7 +481,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         ADDWORD( pak, thisclient->clientid );
         ADDWORD( pak, slot);
         ADDWORD( pak, id);	// ITEM NUM
-        ADDWORD( pak, BuildItemRefine(  thisclient->items[slot] ));	// REFINE
+        ADDWORD( pak, BuildItemRefine(  &thisclient->items[slot] ));	// REFINE
         ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE 2602
         SendToVisible( &pak,thisclient );
 
@@ -874,12 +874,12 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     {
          if(Config.Command_Drop > thisclient->Session->accesslevel)
             return true;
-		if ((tmp = strtok(NULL, " "))==NULL) return true; unsigned itemtype=atoi(tmp);
-		if ((tmp = strtok(NULL, " "))==NULL) return true; unsigned itemid=atoi(tmp);
+		if ((tmp = strtok(NULL, " "))==NULL) return true; unsigned itemtype = atoi(tmp);
+		if ((tmp = strtok(NULL, " "))==NULL) return true; unsigned itemid = atoi(tmp);
         Log( MSG_GMACTION, " %s : /drop %i,%i" , thisclient->CharInfo->charname, itemtype, itemid);
 
 		CDrop* thisdrop = new CDrop;
-		assert(thisdrop);
+		//assert(thisdrop);
 		thisdrop->clientid = GetNewClientID();
 		thisdrop->type = 2;
 		thisdrop->pos.x = thisclient->Position->current.x;
@@ -887,17 +887,19 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 		thisdrop->posMap = thisclient->Position->Map;
 		thisdrop->droptime = time(NULL);
 
-		ClearItem(thisdrop->item);
-		thisdrop->item.itemnum = itemid;
-		thisdrop->item.itemtype = itemtype;
-		thisdrop->item.count = 1;
-		thisdrop->item.refine = 0;
-		thisdrop->item.durability = 35;
-		thisdrop->item.lifespan = 100;
-		thisdrop->item.appraised = true;
-		thisdrop->item.socketed = false;
-		thisdrop->item.stats = 0;
-		thisdrop->item.gem = 0;
+		thisdrop->item = new (nothrow) CItem;
+		Clearitem(thisdrop->item);
+		thisdrop->item = thisdrop->item->GetCItem (itemtype, itemid);	// get data for the base version of the item
+		thisdrop->item->itemnum = itemid;
+		thisdrop->item->itemtype = itemtype;
+		thisdrop->item->count = 1;
+		thisdrop->item->refine = 0;
+		thisdrop->item->durability = 35;
+		thisdrop->item->lifespan = 100;
+		thisdrop->item->appraised = true;
+		thisdrop->item->socketed = false;
+		thisdrop->item->stats = 0;
+		thisdrop->item->gem = 0;
 
 		thisdrop->amount = 1;
 		thisdrop->owner = 0;
@@ -1811,7 +1813,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     {
         if(Config.Command_Item > thisclient->Session->accesslevel)
 	       return true;
-        UINT itemrefine, itemstats, itemls, itemsocket;
+        UINT itemrefine, itemstats, itemdura, itemsocket;
         if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemid = atoi(tmp);
         if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemtype = atoi(tmp);
         if ((tmp = strtok(NULL, " "))==NULL) return true; UINT itemamount = atoi(tmp);
@@ -1819,7 +1821,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         //LMA: new naRose's refine system (2010/05)
         if ((tmp = strtok(NULL, " "))==NULL)
         {
-            itemrefine =0;
+            itemrefine = 0;
         }
         else
         {
@@ -1831,36 +1833,36 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         }
 
         if ((tmp = strtok(NULL, " "))==NULL)
-            itemls =100;
+            itemdura = 0;					// gets set to STB value later so if it's unspecified in the command we make it 0 here
         else
-            itemls = atoi(tmp);
+            itemdura = atoi(tmp);
         if ((tmp = strtok(NULL, " "))==NULL)
-            itemsocket =0;
+            itemsocket = 0;
         else
-            itemsocket =atoi(tmp)==0?false:true;
+            itemsocket = atoi(tmp)==0?false:true;
         if ((tmp = strtok(NULL, " "))==NULL)
-            itemstats =0;
+            itemstats = 0;
         else
-            itemstats =atoi(tmp);
+            itemstats = atoi(tmp);
         // Remove below if you want GM to socket anything but Armor, Jewelery or Weapons - code by lmame
-        if(itemtype!=3&&itemtype!=7&&itemtype!=8)
+        if(itemtype != 3 && itemtype != 7 && itemtype != 8)
         {
-            itemsocket=0;
-            if (itemstats>=300)
+            itemsocket = 0;
+            if (itemstats >= 300)
             {
-                itemstats=0;
+                itemstats = 0;
             }
 
         }
 
         //LMA: check on item amount
-        if(itemtype<10||itemtype>12)
+        if(itemtype < 10 || itemtype > 12)
         {
-            itemamount=1;
+            itemamount = 1;
         }
 
         Log( MSG_GMACTION, " %s : /item %i,%i,%i,%i,%i,%i" , thisclient->CharInfo->charname, itemid, itemtype, itemamount , itemrefine , itemsocket ,itemstats);
-        return pakGMItem( thisclient , itemid , itemtype , itemamount , itemrefine , itemls, itemstats , itemsocket );
+        return pakGMItem( thisclient , itemid , itemtype , itemamount , itemrefine , itemdura, itemstats , itemsocket );
     }
     if (strcmp(command, "itemstat")==0)
     {
@@ -1914,7 +1916,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
             itemstat = 0;
         else
             itemstat = atoi(tmp);
-        thisclient->items[slot].stats= itemstat;
+        thisclient->items[slot].stats = itemstat;
         if(itemstat > 300)
             thisclient->items[slot].gem = itemstat;
         else
@@ -1924,7 +1926,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         BEGINPACKET( pak,0x7a5 );
         ADDWORD( pak, thisclient->clientid );
         ADDWORD( pak, slot );
-        ADDDWORD( pak, BuildItemShow(thisclient->items[slot])); // ITEM
+        ADDDWORD( pak, BuildItemShow( &thisclient->items[slot])); // ITEM
         ADDWORD ( pak, thisclient->Stats->Move_Speed);
         SendToVisible( &pak, thisclient );
 
@@ -2086,37 +2088,36 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
             thisclient->quest.quests[4].Switches[k]=k+1;
         }
 
-        thisclient->quest.quests[4].Items[0].refine=15;
-        thisclient->quest.quests[4].Items[0].lifespan=100;
-        thisclient->quest.quests[4].Items[0].durability=99;
-        thisclient->quest.quests[4].Items[0].socketed=true;
-        thisclient->quest.quests[4].Items[0].appraised=true;
-        thisclient->quest.quests[4].Items[0].stats=111;
-        thisclient->quest.quests[4].Items[0].gem=301;
-        thisclient->quest.quests[4].Items[0].durabLeft=98;
-        thisclient->quest.quests[4].Items[0].sig_head=1111;
-        thisclient->quest.quests[4].Items[0].sig_data=2222;
-        thisclient->quest.quests[4].Items[0].sig_gem=3333;
-        thisclient->quest.quests[4].Items[0].sp_value=444;
-        thisclient->quest.quests[4].Items[0].last_sp_value=555;
+        thisclient->quest.quests[4].Items[0].refine			= 15;
+        thisclient->quest.quests[4].Items[0].lifespan		= 100;
+        thisclient->quest.quests[4].Items[0].durability		= 99;
+        thisclient->quest.quests[4].Items[0].socketed		= true;
+        thisclient->quest.quests[4].Items[0].appraised		= true;
+        thisclient->quest.quests[4].Items[0].stats			= 111;
+        thisclient->quest.quests[4].Items[0].gem			= 301;
+        thisclient->quest.quests[4].Items[0].sig_head		= 1111;
+        thisclient->quest.quests[4].Items[0].sig_data		= 2222;
+        thisclient->quest.quests[4].Items[0].sig_gem		= 3333;
+        thisclient->quest.quests[4].Items[0].sp_value		= 444;
+        thisclient->quest.quests[4].Items[0].last_sp_value	= 555;
 
 
-        thisclient->quest.quests[4].Items[4].itemtype=2;
-        thisclient->quest.quests[4].Items[4].itemnum=222;
-        thisclient->quest.quests[4].Items[4].count=99;
-        thisclient->quest.quests[4].Items[4].refine=15;
-        thisclient->quest.quests[4].Items[4].lifespan=100;
-        thisclient->quest.quests[4].Items[4].durability=99;
-        thisclient->quest.quests[4].Items[4].socketed=true;
-        thisclient->quest.quests[4].Items[4].appraised=true;
-        thisclient->quest.quests[4].Items[4].stats=111;
-        thisclient->quest.quests[4].Items[4].gem=301;
-        thisclient->quest.quests[4].Items[4].durabLeft=98;
-        thisclient->quest.quests[4].Items[4].sig_head=1111;
-        thisclient->quest.quests[4].Items[4].sig_data=2222;
-        thisclient->quest.quests[4].Items[4].sig_gem=3333;
-        thisclient->quest.quests[4].Items[4].sp_value=444;
-        thisclient->quest.quests[4].Items[4].last_sp_value=555;
+        thisclient->quest.quests[4].Items[4].itemtype		= 2;
+        thisclient->quest.quests[4].Items[4].itemnum		= 222;
+        thisclient->quest.quests[4].Items[4].count			= 99;
+        thisclient->quest.quests[4].Items[4].refine			= 15;
+        thisclient->quest.quests[4].Items[4].lifespan		= 100;
+        thisclient->quest.quests[4].Items[4].durability		= 99;
+        thisclient->quest.quests[4].Items[4].socketed		= true;
+        thisclient->quest.quests[4].Items[4].appraised		= true;
+        thisclient->quest.quests[4].Items[4].stats			= 111;
+        thisclient->quest.quests[4].Items[4].gem			= 301;
+        thisclient->quest.quests[4].Items[4].durabLeft		= 98;
+        thisclient->quest.quests[4].Items[4].sig_head		= 1111;
+        thisclient->quest.quests[4].Items[4].sig_data		= 2222;
+        thisclient->quest.quests[4].Items[4].sig_gem		= 3333;
+        thisclient->quest.quests[4].Items[4].sp_value		= 444;
+        thisclient->quest.quests[4].Items[4].last_sp_value	= 555;
 
         for (int k=0;k<6;k++)
         {
@@ -2239,7 +2240,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         for(int i=0;i<10;i++)
         {
             if (thisclient->quest.quests[i].QuestID == 0) continue;
-            SendPM( thisclient, "Quest[%i]: %i[%i] %i[%i] %i[%i] %i[%i] %i[%i]" , thisclient->quest.quests[i].QuestID, thisclient->quest.quests[i].Items[0].itemnum, thisclient->quest.quests[i].Items[0].count, thisclient->quest.quests[i].Items[1].itemnum, thisclient->quest.quests[i].Items[1].count, thisclient->quest.quests[i].Items[2].itemnum,thisclient->quest.quests[i].Items[2].count,thisclient->quest.quests[i].Items[3].itemnum,thisclient->quest.quests[i].Items[3].count,thisclient->quest.quests[i].Items[4].itemnum,thisclient->quest.quests[i].Items[4].count);
+            SendPM( thisclient, "Quest[%i]: %i[%i] %i[%i] %i[%i] %i[%i] %i[%i]" , thisclient->quest.quests[i].QuestID, thisclient->quest.quests[i].Items[0].itemnum, thisclient->quest.quests[i].Items[0].count, thisclient->quest.quests[i].Items[1].itemnum, thisclient->quest.quests[i].Items[1].count, thisclient->quest.quests[i].Items[2].itemnum, thisclient->quest.quests[i].Items[2].count, thisclient->quest.quests[i].Items[3].itemnum, thisclient->quest.quests[i].Items[3].count, thisclient->quest.quests[i].Items[4].itemnum, thisclient->quest.quests[i].Items[4].count);
         }
 		return true;
     }
@@ -2310,12 +2311,12 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
               //quest objects.
               for (int k=0;k<5;k++)
               {
-                  if(thisclient->quest.quests[j].Items[k].itemtype==0||thisclient->quest.quests[j].Items[k].itemnum==0)
+                  if(thisclient->quest.quests[j].Items[k].itemtype == 0 || thisclient->quest.quests[j].Items[k].itemnum == 0)
                   {
                       continue;
                   }
 
-                  SendPM(thisclient,"-> Object slot %i:: %i*(%i::%i)",k,thisclient->quest.quests[j].Items[k].count,thisclient->quest.quests[j].Items[k].itemtype,thisclient->quest.quests[j].Items[k].itemnum);
+                  SendPM(thisclient,"-> Object slot %i:: %i*(%i::%i)",k, thisclient->quest.quests[j].Items[k].count, thisclient->quest.quests[j].Items[k].itemtype, thisclient->quest.quests[j].Items[k].itemnum);
               }
         }
 		return true;
@@ -3000,7 +3001,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 	    ADDWORD( pak, thisclient->clientid );
 	    ADDWORD( pak, slot);
 	    ADDWORD( pak, thisclient->items[slot].itemnum);	// ITEM NUM
-	    ADDWORD( pak, BuildItemRefine(  thisclient->items[slot] ));	// REFINE
+	    ADDWORD( pak, BuildItemRefine(  &thisclient->items[slot] ));	// REFINE
 	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE 2602
 	    SendToVisible( &pak,thisclient );
 
@@ -3360,7 +3361,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->clientid );
     	    ADDWORD( pak, 0x0002);
     	    ADDWORD( pak, hatid);	// ITEM NUM
-    	    ADDWORD( pak, BuildItemRefine( thisclient->items[2] ) );	// REFINE
+    	    ADDWORD( pak, BuildItemRefine( &thisclient->items[2] ) );	// REFINE
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE
     	    SendToVisible( &pak,thisclient );
         }
@@ -3384,7 +3385,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->clientid );
     	    ADDWORD( pak, 0x0003);
     	    ADDWORD( pak, id);	// ITEM NUM
-    	    ADDWORD( pak, BuildItemRefine( thisclient->items[3] ));	// REFINE
+    	    ADDWORD( pak, BuildItemRefine( &thisclient->items[3] ));	// REFINE
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE
     	    SendToVisible( &pak,thisclient );
         }
@@ -3408,7 +3409,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
      	    ADDWORD( pak, thisclient->clientid );
 	        ADDWORD( pak, 0x0005);
     	    ADDWORD( pak, id);	// ITEM NUM
-    	    ADDWORD( pak, BuildItemRefine( thisclient->items[5] ));	// REFINE
+    	    ADDWORD( pak, BuildItemRefine( &thisclient->items[5] ));	// REFINE
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE 2602
     	    SendToVisible( &pak,thisclient );
         }
@@ -3432,7 +3433,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->clientid );
     	    ADDWORD( pak, 0x0006);
     	    ADDWORD( pak, id);	// ITEM NUM
-    	    ADDWORD( pak, BuildItemRefine( thisclient->items[6] ));	// REFINE
+    	    ADDWORD( pak, BuildItemRefine( &thisclient->items[6] ));	// REFINE
     	    ADDWORD( pak, thisclient->Stats->Move_Speed);	// REFINE
     	    SendToVisible( &pak,thisclient );
         }
@@ -4898,24 +4899,29 @@ bool CWorldServer::pakGMMute( CPlayer* thisclient, char* name, int time)
 bool CWorldServer::pakGMItem( CPlayer* thisclient, UINT itemid, UINT itemtype, UINT itemamount, UINT itemrefine, UINT itemdura, UINT itemstats, UINT itemsocket )
 {
     CItem item;
-    item.count            = itemamount;
-    item.durability        = itemdura;
+	item = *item.GetCItem (itemtype, itemid);	// get data for the base version of the item
+	if (itemdura != 0) //getCItem sets the default value to whatever is in the STB
+	{ 
+		item.durability = itemdura; 
+	}	
+	// the rest of this stuff is not covered by default STB values
+	item.count          = itemamount;
     item.itemnum        = itemid;
-    item.itemtype        = itemtype;
-    item.lifespan        = 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
-    item.refine            = itemrefine;
-    item.stats            = itemstats;
-    item.socketed        = itemsocket;
-    item.appraised        = 1;
-    item.gem = 0;
-    item.sp_value=0;
-    item.last_sp_value=0;
+    item.itemtype       = itemtype;
+    item.lifespan       = 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
+    item.refine         = itemrefine;
+    item.stats          = itemstats;
+    item.socketed       = itemsocket;
+    item.appraised      = 1;
+    item.gem			= 0;
+    item.sp_value		= 0;
+    item.last_sp_value	= 0;
     unsigned newslot = thisclient->GetNewItemSlot( item );
 
     //LMA: PAT:
-    if (itemtype==14)
+    if (itemtype == 14)
     {
-        item.sp_value=item.lifespan*10;
+        item.sp_value = item.lifespan * 10;
     }
 
     if (newslot != 0xffff)
@@ -4946,21 +4952,23 @@ bool CWorldServer::pakGMItem( CPlayer* thisclient, UINT itemid, UINT itemtype, U
 // LMA: We give an item from a Quest...
 bool CWorldServer::pakGMItemQuest( CPlayer* thisclient, UINT itemid, UINT itemtype, UINT itemamount, UINT itemrefine, UINT itemls, UINT itemstats, UINT itemsocket, char buffer2[200] )
 {
-    CItem item;
-    item.count            = itemamount;
-    item.durability        = 40;
-    item.itemnum        = itemid;
-    item.itemtype        = itemtype;
-    item.lifespan        = 100;  // changed from items to 100, no need for lifespan on a item that is spawned - rl2171
-    item.refine            = itemrefine;
-    item.stats            = itemstats;
-    item.socketed        = itemsocket;
-    item.appraised        = 1;
-    item.gem = 0;
-    unsigned newslot = thisclient->GetNewItemSlot( item );
+    CItem* item = new (nothrow) CItem;
+	if (item == NULL)
+		return false;
+    item->count				= itemamount;
+    item->durability		= 40;
+    item->itemnum			= itemid;
+    item->itemtype			= itemtype;
+    item->lifespan			= 100;  // changed from items to 100, no need for lifespan on a item that is spawned - rl2171
+    item->refine			= itemrefine;
+    item->stats				= itemstats;
+    item->socketed			= itemsocket;
+    item->appraised			= 1;
+    item->gem = 0;
+    unsigned newslot = thisclient->GetNewItemSlot( *item );
     if (newslot != 0xffff)
     {
-        thisclient->items[newslot] = item;
+        thisclient->items[newslot] = *item;
         thisclient->UpdateInventory( newslot );
         char buffer[200];
         sprintf( buffer, "%s", buffer2);
@@ -5035,7 +5043,7 @@ bool CWorldServer::pakGMReborn(CPlayer* thisclient)
         return true;
     }
 
-     if(thisclient->Stats->Level < GServer->Config.MaxLevel) //Level 260 can be changed to any level you want
+     if(thisclient->Stats->Level < GServer->Config.MaxLevel) //Level 260 can be changed to any level you want in list_config
      {
         GServer->SendPM(thisclient, "You have to be lvl %i to reborn !", GServer->Config.MaxLevel);
      }
@@ -5077,7 +5085,7 @@ bool CWorldServer::pakGMReborn(CPlayer* thisclient)
             ADDWORD    ( pak, thisclient->clientid );
             ADDWORD    ( pak, j );
             ADDWORD    ( pak, thisclient->items[j].itemnum );
-            ADDWORD    ( pak, GServer->BuildItemRefine( thisclient->items[j] ) );
+            ADDWORD    ( pak, GServer->BuildItemRefine( &thisclient->items[j] ) );
             ADDWORD    ( pak, thisclient->Stats->Move_Speed );
             GServer->SendToVisible( &pak, (CCharacter*)this);
             thisclient->SetStats( );
@@ -5145,8 +5153,6 @@ bool CWorldServer::pakGMReborn(CPlayer* thisclient)
          thisclient->client->isActive = false;
          thisclient->clearquest(thisclient);
       }
-
-
      return true;
 }
 
@@ -6280,32 +6286,33 @@ bool CWorldServer::pakGMNpc(CPlayer* thisclient, int npcid,int dialogid,int even
 // Give Item to Player
 bool CWorldServer::pakGMItemtoplayer(CPlayer* thisclient, char* name , UINT itemid, UINT itemtype, UINT itemamount, UINT itemrefine, UINT itemls, UINT itemstats, UINT itemsocket)
 {
-    CItem item;
-    item.count            = itemamount;
-    item.durability        = 40;
-    item.itemnum        = itemid;
-    item.itemtype        = itemtype;
-    item.lifespan        = 100; //itemls Set lifespan to 100
-    item.refine            = itemrefine;
-    item.stats            = itemstats;
-    item.socketed        = itemsocket;
-    item.appraised        = 1;
-    item.gem = 0;
-    item.last_sp_value=0;
-    item.sp_value=0;
+	CItem* item = new (nothrow) CItem;
+	if (item == NULL) { return false; }
+    item->count            = itemamount;
+    item->durability        = 40;
+    item->itemnum        = itemid;
+    item->itemtype        = itemtype;
+    item->lifespan        = 100; //itemls Set lifespan to 100
+    item->refine            = itemrefine;
+    item->stats            = itemstats;
+    item->socketed        = itemsocket;
+    item->appraised        = 1;
+    item->gem = 0;
+    item->last_sp_value=0;
+    item->sp_value=0;
 
     //LMA: Fuel for PAT.
-    if (item.itemnum>=135&&item.itemnum<=136)
+    if (item->itemnum >= 135 && item->itemnum <= 136)
     {
-        item.sp_value=item.lifespan*10;
+        item->sp_value = item->lifespan*10;
     }
 
    CPlayer* otherclient = GetClientByCharName ( name );
 
    if(otherclient != NULL) {
-      unsigned newslot = otherclient->GetNewItemSlot( item );
+      unsigned newslot = otherclient->GetNewItemSlot( *item );
       if(newslot != 0xffff) {
-         otherclient->items[newslot] = item;
+         otherclient->items[newslot] = *item;
          otherclient->UpdateInventory( newslot );
 
          BEGINPACKET (pak, 0x702);
@@ -8186,30 +8193,31 @@ bool CWorldServer::voteShopBuy(CPlayer* thisclient, int number)
         return true;
     }
 
-    CItem item;
-    item.count            = itemAmount;
-    item.durability        = itemDura;
-    item.itemnum        = itemID;
-    item.itemtype        = itemType;
-    item.lifespan        = 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
-    item.refine            = 0;
-    item.stats            = 0;
-    item.socketed        = 0;
-    item.appraised        = 1;
-    item.gem = 0;
-    item.sp_value=0;
-    item.last_sp_value=0;
-    unsigned newslot = thisclient->GetNewItemSlot( item );
+    CItem* item = new (nothrow) CItem;
+	if (item == NULL) { return false; }
+    item->count				= itemAmount;
+    item->durability        = itemDura;
+    item->itemnum			= itemID;
+    item->itemtype			= itemType;
+    item->lifespan			= 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
+    item->refine            = 0;
+    item->stats				= 0;
+    item->socketed			= 0;
+    item->appraised			= 1;
+    item->gem				= 0;
+    item->sp_value			= 0;
+    item->last_sp_value		= 0;
+    unsigned newslot = thisclient->GetNewItemSlot( *item );
 
     if (newslot != 0xffff)
     {
 
-        if (item.itemtype>=10&&item.itemtype<=12)
+        if (item->itemtype >= 10 && item->itemtype <= 12)
         {
-            item.count+=thisclient->items[newslot].count;
+            item->count += thisclient->items[newslot].count;
         }
 
-        thisclient->items[newslot] = item;
+        thisclient->items[newslot] = *item;
         thisclient->UpdateInventory( newslot );
         BEGINPACKET ( pak, 0x702 );
         ADDSTRING( pak, name);

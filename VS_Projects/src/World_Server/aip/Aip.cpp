@@ -25,9 +25,9 @@
 void CWorldServer::ReadAIP(strings path, dword index)
 {
     //LMA: mass exporter.
-    bool lma_export=false;
-    if(Config.massexport)
-        lma_export=true;
+    bool lma_export = false;
+    //if(Config.massexport)
+        //lma_export=true;
 
     char titlegen[20];
 

@@ -87,11 +87,11 @@ bool CWorldServer::LoadSTBData( )
         STBStoreData( "3DData\\STB\\LIST_SELL.STB", &STB_SELL );
         //STBStoreData( "3DData\\STB\\LIST_ZONE.STB", &STB_ZONE );
         STBStoreData( "3DData\\STB\\ITEM_DROP.STB", &STB_DROP );
-        STBStoreData("3DData\\STB\\LIST_UPGRADE.STB", &upgradeData);
-        STBStoreData("3DData\\STB\\LIST_BREAK.STB", &BreakData);    //LMA: for break and chest and blue break.
-        STBStoreDataChar("3DData\\STB\\LIST_ZONE.STB", &ZoneData);  //LMA: Getting Zone Data.
-        STBStoreData("3DData\\STB\\LIST_CLASS.STB", &ListClass);    //LMA: used to store the class list, actually to check equip requirements.
-        STBStoreData("3DData\\STB\\LIST_GRADE.STB", &ListGrade);    //LMA: used to store the refine bonuses (% and +).
+        STBStoreData("3DData\\STB\\LIST_BREAK.STB", &BreakData);			//LMA: for break and chest and blue break.
+        STBStoreDataChar("3DData\\STB\\LIST_ZONE.STB", &ZoneData);			//LMA: Getting Zone Data.
+        STBStoreData("3DData\\STB\\LIST_CLASS.STB", &ListClass);			//LMA: used to store the class list, actually to check equip requirements.
+        STBStoreData("3DData\\STB\\LIST_GRADE.STB", &ListGrade);			//LMA: used to store the refine bonuses (% and +).
+		STBStoreData ("3DData\\STB\\LIST_UPGRADE.STB", &ListUpGrade);		//PY: Used to store the refine chances for equip upgrades
     }
 
     //LMA: Loading STL too :)
@@ -215,7 +215,7 @@ bool CWorldServer::LoadIfoObjects( )
     newnpc->atkdistance =0;
     //newnpc->aggresive =0;				/// No... just no
     //newnpc->helpless=0;
-    newnpc->shp =0;
+    //newnpc->shp =0;
     newnpc->dialogid = 0;
     newnpc->eventid = 0;
     newnpc->side=0;
@@ -311,70 +311,70 @@ bool CWorldServer::InitDefaultValues()
 		UINT p = j;
     }
 
-    JemList.Index = new CJemData*[STB_ITEM[10].rowcount];
-    JemList.max=STB_ITEM[10].rowcount;
-    NaturalList.Index = new CNaturalData*[STB_ITEM[11].rowcount];
-    NaturalList.max=STB_ITEM[11].rowcount;
-    PatList.Index = new CPatData*[STB_ITEM[13].rowcount];
-    PatList.max=STB_ITEM[13].rowcount;
-    ProductList.Index = new CProductData*[STB_PRODUCT.rowcount];
-    ProductList.max=STB_PRODUCT.rowcount;
-    SellList.Index = new CCSellData*[STB_SELL.rowcount];
-    SellList.max=STB_SELL.rowcount;
-    UseList.Index = new CUseData*[STB_ITEM[9].rowcount];
-    UseList.max=STB_ITEM[9].rowcount;
+    JemList.Index		= new CJemData*[STB_ITEM[10].rowcount];
+    JemList.max			= STB_ITEM[10].rowcount;
+    NaturalList.Index	= new CNaturalData*[STB_ITEM[11].rowcount];
+    NaturalList.max		= STB_ITEM[11].rowcount;
+    PatList.Index		= new CPatData*[STB_ITEM[13].rowcount];
+    PatList.max			= STB_ITEM[13].rowcount;
+    ProductList.Index	= new CProductData*[STB_PRODUCT.rowcount];
+    ProductList.max		= STB_PRODUCT.rowcount;
+    SellList.Index		= new CCSellData*[STB_SELL.rowcount];
+    SellList.max		= STB_SELL.rowcount;
+    UseList.Index		= new CUseData*[STB_ITEM[9].rowcount];
+    UseList.max			= STB_ITEM[9].rowcount;
 
     //Real amount.
-    MapList.Index = new CMap*[ZoneData.rowcount];
-    MapList.max=ZoneData.rowcount;
-    maxZone=ZoneData.rowcount;
+    MapList.Index		= new CMap*[ZoneData.rowcount];
+    MapList.max			= ZoneData.rowcount;
+    maxZone				= ZoneData.rowcount;
 
     //LMA: adding questItems too
-    QuestItemData=new CQuestItemData*[STB_ITEM[12].rowcount];
-    maxQuestItems=STB_ITEM[12].rowcount;
+    QuestItemData		= new CQuestItemData*[STB_ITEM[12].rowcount];
+    maxQuestItems		= STB_ITEM[12].rowcount;
 
     //stats.
-    StatusList=new CStatus*[STB_STATUS.rowcount];
-    maxStatus=STB_STATUS.rowcount;
+    StatusList			= new CStatus*[STB_STATUS.rowcount];
+    maxStatus			= STB_STATUS.rowcount;
 
     //breaklist.
-    BreakList=new CBreakList*[BreakData.rowcount];
-    maxBreak=BreakData.rowcount;
+    BreakList			= new CBreakList*[BreakData.rowcount];
+    maxBreak			= BreakData.rowcount;
 
     //Skills and NPC as static array too, but no init for this one.
-    SkillList=new CSkills*[STB_SKILL.rowcount];
-    maxSkills=STB_SKILL.rowcount;
-    NPCData=new CNPCData*[STB_NPC.rowcount];
-    maxNPC=STB_NPC.rowcount;
+    SkillList			= new CSkills*[STB_SKILL.rowcount];
+    maxSkills			= STB_SKILL.rowcount;
+    NPCData				= new CNPCData*[STB_NPC.rowcount];
+    maxNPC				= STB_NPC.rowcount;
 
     //Item stats.
-    StatsList=new CItemStas*[STB_ITEM[10].rowcount];
-    maxStats=STB_ITEM[10].rowcount;
+    StatsList			= new CItemStas*[STB_ITEM[10].rowcount];
+    maxStats			= STB_ITEM[10].rowcount;
 
     //LMA: job requirements.
-    ClassList=new vector<UINT>*[ListClass.rowcount];
-    maxClass=ListClass.rowcount;
+    ClassList			= new vector<UINT>*[ListClass.rowcount];
+    maxClass			= ListClass.rowcount;
 
     //LMA: Refine bonuses (+ and %)
-    GradeList=new CGrade*[ListGrade.rowcount];
-    maxGrades=ListGrade.rowcount;
+    GradeList			= new CGrade*[ListGrade.rowcount];
+    maxGrades			= ListGrade.rowcount;
 
     //Null break
-    CBreakList* nullBreak=new CBreakList;
-    nullBreak->itemnum=0;
-    nullBreak->itemtype=0;
+    CBreakList* nullBreak	= new CBreakList;
+    nullBreak->itemnum		= 0;
+    nullBreak->itemtype		= 0;
     //nullBreak->numToGive=0;
     //nullBreak->total=0;
-    nullBreak->nb_reward=0;
-    nullBreak->reward_min=0;
-    nullBreak->reward_max=0;
+    nullBreak->nb_reward	= 0;
+    nullBreak->reward_min	= 0;
+    nullBreak->reward_max	= 0;
 
     for(int i=0;i<20;i++)
     {
-        nullBreak->amount_min[i]=0;
-        nullBreak->amount_max[i]=0;
-        nullBreak->product[i]=0;
-        nullBreak->prob[i]=0;
+        nullBreak->amount_min[i]	= 0;
+        nullBreak->amount_max[i]	= 0;
+        nullBreak->product[i]		= 0;
+        nullBreak->prob[i]			= 0;
     }
 
     for(UINT i=0;i<maxBreak;i++)
@@ -384,32 +384,33 @@ bool CWorldServer::InitDefaultValues()
 
     //Equip null init
     CEquip* nullequip = new CEquip;
-    nullequip->id = 0;
-    nullequip->equiptype = 0;
-    nullequip->type = 0;
-    nullequip->price = 0;
-    nullequip->pricerate = 0;
-    nullequip->weight = 0;
-    nullequip->quality = 0;
-    nullequip->level = 0;
-    nullequip->craft=0;
-    nullequip->craft_level=0;
-    nullequip->material = 0;
-    nullequip->craft_difficult=0;
-    nullequip->defense = 0;
-    nullequip->magicresistence = 0;
-    nullequip->attackdistance = 0;
-    nullequip->movespeed = 0;
-    nullequip->attackpower = 0;
-    nullequip->attackspeed =0;
-    nullequip->itemgrade = 0;
-    nullequip->itemgradeID = 0;
-    nullequip->breakid = 0;
-	nullequip->is_mileage = 0;
-	nullequip->BlockRate = 0;
-	nullequip->magicattack = 0;
-	nullequip->STLId = 0;
-	nullequip->STLPrefix = 0;
+    nullequip->id				= 0;
+    nullequip->equiptype		= 0;
+	nullequip->restriction		= 0;
+    nullequip->type				= 0;
+    nullequip->price			= 0;
+    nullequip->pricerate		= 0;
+    nullequip->weight			= 0;
+    nullequip->quality			= 0;
+    nullequip->level			= 0;
+    nullequip->craft_skill		= 0;
+    nullequip->craft_level		= 0;
+    nullequip->craft_recipe		= 0;
+    nullequip->craft_difficult	= 0;
+    nullequip->defense			= 0;
+    nullequip->magicresistence	= 0;
+    nullequip->attackdistance	= 0;
+    nullequip->movespeed		= 0;
+    nullequip->attackpower		= 0;
+    nullequip->attackspeed		= 0;
+    nullequip->itemgrade		= 0;
+    nullequip->refineitem		= 0;
+    nullequip->breakid			= 0;
+	nullequip->is_mileage		= 0;
+	nullequip->BlockRate		= 0;
+	nullequip->magicattack		= 0;
+	nullequip->STLId			= 0;
+	nullequip->STLPrefix		= 0;
 	nullequip->acc = 0;
 
     for(int i=0;i<3;i++)
@@ -432,15 +433,16 @@ bool CWorldServer::InitDefaultValues()
 
     //natural null init
     CNaturalData* nullnatural = new CNaturalData;
-    nullnatural->id = 0;
-    nullnatural->type = 0;
-    nullnatural->price = 0;
-    nullnatural->pricerate = 0;
-    nullnatural->weight = 0;
-    nullnatural->quality = 0;
-    nullnatural->pricevalue = 0;
-    nullnatural->craft_difficult = 0;
-    NaturalList.nullnatural = nullnatural;
+    nullnatural->id					= 0;
+	nullnatural->restriction		= 0;
+    nullnatural->type				= 0;
+    nullnatural->price				= 0;
+    nullnatural->pricerate			= 0;
+    nullnatural->weight				= 0;
+    nullnatural->quality			= 0;
+    nullnatural->pricevalue			= 0;
+    nullnatural->craft_difficult	= 0;
+    NaturalList.nullnatural			= nullnatural;
 
     for(UINT i=0;i<NaturalList.max;i++)
     {
@@ -449,24 +451,25 @@ bool CWorldServer::InitDefaultValues()
 
     //pat null init
     CPatData* nullpat = new CPatData;
-    nullpat->id = 0;
-    nullpat->type = 0;
-    nullpat->price = 0;
-    nullpat->pricerate = 0;
-    nullpat->weight = 0;
-    nullpat->quality = 0;
-    nullpat->craft=0;
-    nullpat->craft_level=0;
-    nullpat->material = 0;
-    nullpat->craft_difficult=0;
-    nullpat->partversion = 0;
-    nullpat->maxfuel = 0;
-    nullpat->fuelcons = 0;
-    nullpat->speed = 0;
-    nullpat->attackdistance = 0;
-    nullpat->attackpower = 0;
-    nullpat->attackspeed = 0;
-    PatList.nullpat = nullpat;
+    nullpat->id					= 0;
+	nullpat->restriction		= 0;
+    nullpat->type				= 0;
+    nullpat->price				= 0;
+    nullpat->pricerate			= 0;
+    nullpat->weight				= 0;
+    nullpat->quality			= 0;
+    nullpat->craft_skill		= 0;
+    nullpat->craft_level		= 0;
+    nullpat->craft_recipe		= 0;
+    nullpat->craft_difficult	= 0;
+    nullpat->partversion		= 0;
+    nullpat->maxfuel			= 0;
+    nullpat->fuelcons			= 0;
+    nullpat->speed				= 0;
+    nullpat->attackdistance		= 0;
+    nullpat->attackpower		= 0;
+    nullpat->attackspeed		= 0;
+    PatList.nullpat				= nullpat;
     for(UINT i=0;i<PatList.max;i++)
     {
         PatList.Index[i] = nullpat;
@@ -486,18 +489,18 @@ bool CWorldServer::InitDefaultValues()
 
     //map null init
     CMap* nullzone = new CMap( );
-    nullzone->id =0;
-    nullzone->dayperiod = 1;
-    nullzone->morningtime = 0;
-    nullzone->daytime = 0;
-    nullzone->eveningtime = 0;
-    nullzone->nighttime = 0;
-    nullzone->allowpvp = 0;
-    nullzone->allowpat = 0;
-    nullzone->MapTime = 0;
-    nullzone->LastUpdate = 0;
-    nullzone->CurrentTime = 0;
-    nullzone->nb_summons=0;
+    nullzone->id			= 0;
+    nullzone->dayperiod		= 1;
+    nullzone->morningtime	= 0;
+    nullzone->daytime		= 0;
+    nullzone->eveningtime	= 0;
+    nullzone->nighttime		= 0;
+    nullzone->allowpvp		= 0;
+    nullzone->allowpat		= 0;
+    nullzone->MapTime		= 0;
+    nullzone->LastUpdate	= 0;
+    nullzone->CurrentTime	= 0;
+    nullzone->nb_summons	= 0;
     for(UINT i=0;i<MapList.max;i++)
     {
         MapList.Index[i] = nullzone;
@@ -515,10 +518,10 @@ bool CWorldServer::InitDefaultValues()
     nulluse->weight				= 0;
     nulluse->quality			= 0;
     nulluse->pricevalue			= 0;
-    nulluse->craft				= 0;
-    nulluse->craftlevel			= 0;
+    nulluse->craft_skill		= 0;
+    nulluse->craft_level		= 0;
     nulluse->craft_difficult	= 0;
-    nulluse->material			= 0;
+    nulluse->craft_recipe		= 0;
     nulluse->cooldown_type		= 0;
     nulluse->cooldown			= 0;
     nulluse->affected_Stat		= 0;
@@ -551,35 +554,36 @@ bool CWorldServer::InitDefaultValues()
 
     //jem null init
     CJemData* nulljem = new CJemData;
-    nulljem->id = 0;
-    nulljem->type = 0;
-    nulljem->price = 0;
-    nulljem->pricerate = 0;
-    nulljem->weight = 0;
-    nulljem->quality = 0;
-    nulljem->craft=0;
-    nulljem->craft_level=0;
-    nulljem->material = 0;
-    nulljem->craft_difficult=0;
+    nulljem->id					= 0;
+	nulljem->restriction		= 0;
+    nulljem->type				= 0;
+    nulljem->price				= 0;
+    nulljem->pricerate			= 0;
+    nulljem->weight				= 0;
+    nulljem->quality			= 0;
+    nulljem->craft_skill		= 0;
+    nulljem->craft_level		= 0;
+    nulljem->craft_recipe		= 0;
+    nulljem->craft_difficult	= 0;
     for(int i=0;i<2;i++)
     {
-        nulljem->stat1[i] = 0;
-        nulljem->stat2[i] = 0;
+        nulljem->stat1[i]		= 0;
+        nulljem->stat2[i]		= 0;
     }
-    JemList.nulljem = nulljem ;
+    JemList.nulljem				= nulljem ;
     for(UINT i=0;i<JemList.max;i++)
     {
-        JemList.Index[i] = nulljem;
+        JemList.Index[i]		= nulljem;
     }
 
     //LMA: Quest Items.
-    CQuestItemData* nullQuestItem=new CQuestItemData;
-    nullQuestItem->id=0;
-    nullQuestItem->STLId=0;
+    CQuestItemData* nullQuestItem = new CQuestItemData;
+    nullQuestItem->id			= 0;
+    nullQuestItem->STLId		= 0;
 
     for (int k=0;k<maxQuestItems;k++)
     {
-        QuestItemData[k]=nullQuestItem;
+        QuestItemData[k] = nullQuestItem;
     }
 
 
@@ -631,54 +635,54 @@ bool CWorldServer::LoadNPCData( )
             continue;
         }
 
-        newnpc->id = i;
-        newnpc->life = 0;    //LMA: non sense, it's the name lol
-        newnpc->stance = mRUNNING;  //AIP
-        newnpc->wspeed = STB_NPC.rows[i][2];
-        newnpc->rspeed = STB_NPC.rows[i][3];
-        //newnpc->dspeed = STB_NPC.rows[i][4]; //row 4 is monster size ...
-        newnpc->weapon = STB_NPC.rows[i][5];
-        newnpc->subweapon = STB_NPC.rows[i][6];
-        newnpc->level = STB_NPC.rows[i][7];
-        newnpc->hp = STB_NPC.rows[i][8];
-        newnpc->atkpower = STB_NPC.rows[i][9];
-        newnpc->hitrate = STB_NPC.rows[i][10];
-        newnpc->defense = STB_NPC.rows[i][11];
-        newnpc->magicdefense = STB_NPC.rows[i][12];
-        newnpc->dodge = STB_NPC.rows[i][13];
-        newnpc->atkspeed = STB_NPC.rows[i][14];
-		newnpc->magicattack = STB_NPC.rows[i][15];
-        newnpc->AI = STB_NPC.rows[i][16];
-        newnpc->exp = STB_NPC.rows[i][17];
+        newnpc->id				= i;
+        newnpc->life			= 0;    //LMA: non sense, it's the name lol
+        newnpc->stance			= mRUNNING;  //AIP
+        newnpc->wspeed			= STB_NPC.rows[i][2];
+        newnpc->rspeed			= STB_NPC.rows[i][3];
+        //newnpc->dspeed		= STB_NPC.rows[i][4]; //row 4 is monster size ...
+        newnpc->weapon			= STB_NPC.rows[i][5];
+        newnpc->subweapon		= STB_NPC.rows[i][6];
+        newnpc->level			= STB_NPC.rows[i][7];
+        newnpc->hp				= STB_NPC.rows[i][8];
+        newnpc->atkpower		= STB_NPC.rows[i][9];
+        newnpc->hitrate			= STB_NPC.rows[i][10];
+        newnpc->defense			= STB_NPC.rows[i][11];
+        newnpc->magicdefense	= STB_NPC.rows[i][12];
+        newnpc->dodge			= STB_NPC.rows[i][13];
+        newnpc->atkspeed		= STB_NPC.rows[i][14];
+		newnpc->magicattack		= STB_NPC.rows[i][15];
+        newnpc->AI				= STB_NPC.rows[i][16];
+        newnpc->exp				= STB_NPC.rows[i][17];
 
-        newnpc->dropid = STB_NPC.rows[i][18];
-        newnpc->money = STB_NPC.rows[i][19];
-        newnpc->item = STB_NPC.rows[i][20];
-        newnpc->tab1 = STB_NPC.rows[i][21];
-        newnpc->tab2 = STB_NPC.rows[i][22];
-        newnpc->tab3 = STB_NPC.rows[i][23];
-        newnpc->specialtab = STB_NPC.rows[i][24];
+        newnpc->dropid			= STB_NPC.rows[i][18];
+        newnpc->money			= STB_NPC.rows[i][19];
+        newnpc->item			= STB_NPC.rows[i][20];
+        newnpc->tab1			= STB_NPC.rows[i][21];
+        newnpc->tab2			= STB_NPC.rows[i][22];
+        newnpc->tab3			= STB_NPC.rows[i][23];
+        newnpc->specialtab		= STB_NPC.rows[i][24];
 
-        newnpc->atkdistance = STB_NPC.rows[i][26]/100;
-        //newnpc->aggresive = STB_NPC.rows[i][27];				///No it isn't. column 27 is character type
+        newnpc->atkdistance		= STB_NPC.rows[i][26]/100;
+        //newnpc->aggresive		= STB_NPC.rows[i][27];				///No it isn't. column 27 is character type
         //newnpc->helpless=0;
-        newnpc->shp = STB_NPC.rows[i][42];
-        newnpc->dialogid = 0;   //handled in list_npc now
-        newnpc->eventid = 0;   //handled in list_npc now
-        newnpc->side=0; //hidden
-        newnpc->sidechance=0;   //hidden
-        newnpc->STLId=STB_NPC.rows[i][40];
+        //newnpc->shp				= STB_NPC.rows[i][42];			// Column 42 is the Z offset. It has nothing to do with HP
+        newnpc->dialogid		= 0;   //handled in list_npc now
+        newnpc->eventid			= 0;   //handled in list_npc now
+        newnpc->side			= 0;   //hidden
+        newnpc->sidechance		= 0;   //hidden
+        newnpc->STLId			= STB_NPC.rows[i][40];
 
         //LMA: test for quest hack (stackable).
         #ifdef QHACK
-        newnpc->die_quest=STB_NPC.rows[i][41];
+        newnpc->die_quest		= STB_NPC.rows[i][41];
 
         //Adding the quest to the list.
         if(newnpc->die_quest != 0 && (MapStackQuest.find(newnpc->die_quest) != MapStackQuest.end()))
         {
             MapStackQuest.insert ( pair<dword,int>(newnpc->die_quest,1) );
         }
-        else if(newnpc->die_quest!=0)
+        else if(newnpc->die_quest != 0)
         {
             MapStackQuest[newnpc->die_quest]++;
         }
@@ -1026,17 +1030,8 @@ bool CWorldServer::LoadTeleGateData( )
 //Loading Quests
 bool CWorldServer::LoadQuestSTB()
 {
-    //LMA: loading Pegasus data.
-    if(Config.is_pegasus==1)
-    {
-        STBStoreData( "3DDataPeg/stb/LIST_QUEST.STB", &STB_QUEST );
-    }
-    else
-    {
-        STBStoreData( "3ddata/stb/LIST_QUEST.STB", &STB_QUEST );
-    }
-
-    Log(MSG_INFO,"STB Loaded for QSD Version !!!");
+    STBStoreData( "3ddata/stb/LIST_QUEST.STB", &STB_QUEST );
+    Log(MSG_INFO,"STB Quest data loaded");
     return true;
 }
 
@@ -2062,214 +2057,24 @@ bool CWorldServer::LoadMonsters( )
 	return true;
 }
 
-#ifdef REFINENEW
-//LMA: 2010/05, new refine system.
-//Refine code.
-bool CWorldServer::LoadUpgrade( )
+//PY: Loading upgrade chances for refining equipment
+//Replacing the utter drivel written by LMA below (now deleted forever)
+bool CWorldServer::LoadRefineChances ()
 {
-
-    Log( MSG_LOAD, "NEW Refine Data - CSV      " );
-    for (int k=0;k<16;k++)
-    {
-        upgrade[k]=100;
-    }
-
-    FILE* fh = NULL;
-    fh = fopen("data/refine_new.csv", "r");
-    if(fh == NULL)
-    {
-        Log(MSG_ERROR, "\nError loading file data/refine_new.csv" );
-        return false;
-    }
-    char line[500];
-    fgets( line, 500, fh );// this is the column name
-    while(!feof(fh))
-    {
-        memset( &line, '\0', 500 );
-        fgets( line, 500, fh );
-
-        int id = GetUIntValue(",", &line);
-        int pc_usual = GetUIntValue(",");
-
-        //refine can be from 1 to 15 now.
-        if(id > 15 || id < 1)
-        {
-            Log(MSG_WARNING,"Incorrect refine %i",id);
-            continue;
-        }
-
-        if(pc_usual > 100)
-            pc_usual = 100;
-
-        upgrade[id] = pc_usual;
-        //Log(MSG_INFO,"Refine %% :: ID %i= %i %%",id,upgrade[id]);
-    }
-
-    fclose(fh);
-
-    //LMA: Time for refining rules.
-    for (int k=0;k<NB_REF_RULES;k++)
-    {
-        refine_grade[k]=0;
-    }
-
-    //The first 1-15 batch is for ALL items.
-    //The second batch is for item mall items.
-    //1 or 2 means it degrades from 1 (or 2) when refine fails.
-    //-1 means it breaks on fail.
-
-    fh = fopen("data/refine_rules_new.csv", "r");
-    if(fh == NULL)
-    {
-        Log(MSG_ERROR, "\nError loading file data/refine_new.csv" );
-        return false;
-    }
-    fgets( line, 500, fh );// this is the column name
-    while(!feof(fh))
-    {
-        memset( &line, '\0', 500 );
-        fgets( line, 500, fh );
-
-        int id = GetUIntValue(",", &line);
-        int lvl_degrade = GetIntValue(",");
-
-        if(id>=NB_REF_RULES||id<1)
-        {
-            Log(MSG_WARNING,"Incorrect refine rules ID: %i, must be <%u, change NB_REF_RULES",id,NB_REF_RULES);
-            continue;
-        }
-
-        if(lvl_degrade < 0)
-        {
-            lvl_degrade = -1;
-        }
-
-        refine_grade[id] = lvl_degrade;
-
-        //Log(MSG_INFO,"Refine degrade :: ID %i= looses ? %i",id,refine_grade[id]);
-    }
-
-    fclose(fh);
-
-   	Log( MSG_LOAD, "NEW Refine Data loaded" );
-
-
+	WORD counter = 0;
+	for (WORD i = 0; i < ListUpGrade.rowcount; i++)
+	{
+		UpGradeList[i].BindLevel	= ListUpGrade.rows[i][0];
+		UpGradeList[i].BindSuccess	= ListUpGrade.rows[i][1];
+		UpGradeList[i].TaliLevel	= ListUpGrade.rows[i][2];
+		UpGradeList[i].TaliSuccess	= ListUpGrade.rows[i][3];
+		counter++;
+	}
+	Log (MSG_INFO, "Refine Chance Data Loaded: %i entries.", counter);
 	return true;
 }
-#else
-//Refine code (until before 2010/05)
-bool CWorldServer::LoadUpgrade( )
-{
 
-    Log( MSG_LOAD, "Refine Data - CSV      " );
-    //LMA: New refine system from naRose.
-    for (int k=0;k<10;k++)
-    {
-        upgrade[k][0]=100;
-        upgrade[k][1]=100;
-    }
-
-    FILE* fh = NULL;
-    fh = fopen("data/refine.csv", "r");
-    if(fh==NULL)
-    {
-        Log(MSG_ERROR, "\nError loading file data/refine.csv" );
-        return false;
-    }
-    char line[500];
-    fgets( line, 500, fh );// this is the column name
-    while(!feof(fh))
-    {
-        memset( &line, '\0', 500 );
-        fgets( line, 500, fh );
-
-        int id = GetUIntValue(",", &line);
-        int pc_usual = GetUIntValue(",");
-        int pc_with_bonus = GetUIntValue(",");
-
-        if(id>9||id<1)
-        {
-            Log(MSG_WARNING,"Incorrect refine %i",id);
-            continue;
-        }
-
-        if(pc_usual>100)
-            pc_usual=100;
-        if(pc_with_bonus>100)
-            pc_with_bonus=100;
-        if(pc_usual>pc_with_bonus)
-            Log(MSG_WARNING,"percentage with bonus is < usual percentage (%u<%u)",pc_with_bonus,pc_usual);
-
-        upgrade[id][0]=pc_usual;
-        upgrade[id][1]=pc_with_bonus;
-        //Log(MSG_INFO,"Reading [%i]=(%i,%i)",id,pc_usual,pc_with_bonus);
-    }
-
-    fclose(fh);
-
-    //LMA: Time for refining rules.
-    for (int k=0;k<NB_REF_RULES;k++)
-    {
-        for (int j=0;j<2;j++)
-        {
-            refine_grade[k][j]=0;
-        }
-
-    }
-
-    //list: 1 to 9 are grades 1 to 9, 11 is unique, 12 brave, 13 item mall, 14 event.
-    //[grade][0] is safe up to (<=)
-    //[grade][1] is "can degrade" up to (<=)
-    //the rest (if both failed) then the grade can break.
-    //refine_grade[1][0]=5;   //gear grade 1 can be refined up to 5 safely
-    //refine_grade[1][1]=8;   //gear grade 1 can be refined up to 8, but can be degraded (so if >8 it can break)
-
-    fh = fopen("data/refine_rules.csv", "r");
-    if(fh==NULL)
-    {
-        Log(MSG_ERROR, "\nError loading file data/refine.csv" );
-        return false;
-    }
-    fgets( line, 500, fh );// this is the column name
-    while(!feof(fh))
-    {
-        memset( &line, '\0', 500 );
-        fgets( line, 500, fh );
-
-        int id = GetUIntValue(",", &line);
-        int safe_until = GetUIntValue(",");
-        int can_degrade = GetUIntValue(",");
-
-        if(id>=NB_REF_RULES||id<1)
-        {
-            Log(MSG_WARNING,"Incorrect refine rules ID: %i, must be <%u, change NB_REF_RULES",id,NB_REF_RULES);
-            continue;
-        }
-
-        if(safe_until>9||safe_until<0||can_degrade>9||can_degrade<0)
-        {
-            Log(MSG_WARNING,"Incorrect values in refine rule %i",id);
-            continue;
-        }
-
-        if(can_degrade<safe_until)
-        {
-            Log(MSG_WARNING,"percentage with bonus is < usual percentage (%u<%u)",can_degrade,safe_until);
-        }
-
-        refine_grade[id][0]=safe_until;
-        refine_grade[id][1]=can_degrade;
-        //Log(MSG_INFO,"Reading rule [%i]=(%i,%i)",id,safe_until,can_degrade);
-    }
-
-    fclose(fh);
-
-   	Log( MSG_LOAD, "Refine Data loaded" );
-
-
-	return true;
-}
-#endif
+//#ifdef REFINENEW
 
 
 bool CWorldServer::CleanConnectedList( )
@@ -2289,64 +2094,67 @@ bool CWorldServer::LoadEquip( )
         for(unsigned int i=0;i<STB_ITEM[j].rowcount;i++)
         {
             CEquip* newequip = new (nothrow) CEquip;
-            if(newequip==NULL)
+			//CItem* newequip = new (nothrow) CItem;
+            if(newequip == NULL)
             {
                 Log(MSG_WARNING, "\nError allocing memory: equip" );
                 return false;
             }
-
-            newequip->id = i;
-            newequip->equiptype = (j+1);
-            newequip->type = STB_ITEM[j].rows[i][4];
-            newequip->price = STB_ITEM[j].rows[i][5];
-            newequip->pricerate = STB_ITEM[j].rows[i][6];
-            newequip->weight = STB_ITEM[j].rows[i][7];
-            newequip->quality = STB_ITEM[j].rows[i][8];
-            newequip->level = STB_ITEM[j].rows[i][13];
-            newequip->craft= STB_ITEM[j].rows[i][12];
-            newequip->craft_level= STB_ITEM[j].rows[i][13];
-            newequip->material = STB_ITEM[j].rows[i][14];
-            newequip->craft_difficult= STB_ITEM[j].rows[i][15];
-            newequip->acc = STB_ITEM[j].rows[i][30];
-            newequip->defense = STB_ITEM[j].rows[i][31];
-            newequip->magicresistence = STB_ITEM[j].rows[i][32];
-            newequip->attackdistance = STB_ITEM[j].rows[i][33];//Speed of travel/Range
-
-            //LMA: STL.
-            if(j!=6)
+			
+            newequip->id				= i;
+            newequip->equiptype			= (j + 1);
+			newequip->restriction		= STB_ITEM[j].rows[i][3];
+            newequip->type				= STB_ITEM[j].rows[i][4];
+            newequip->price				= STB_ITEM[j].rows[i][5];
+            newequip->pricerate			= STB_ITEM[j].rows[i][6];
+            newequip->weight			= STB_ITEM[j].rows[i][7];
+            newequip->quality			= STB_ITEM[j].rows[i][8];
+            newequip->level				= STB_ITEM[j].rows[i][13];
+            newequip->craft_skill		= STB_ITEM[j].rows[i][12];
+            newequip->craft_level		= STB_ITEM[j].rows[i][13];
+            newequip->craft_recipe		= STB_ITEM[j].rows[i][14];
+            newequip->craft_difficult	= STB_ITEM[j].rows[i][15];
+			newequip->durability		= STB_ITEM[j].rows[i][29];
+            newequip->acc				= STB_ITEM[j].rows[i][30];		// it's Accuracy for weapons
+			newequip->dodge				= STB_ITEM[j].rows[i][30];		// it's dodge for other equips	so we are loading both
+            newequip->defense			= STB_ITEM[j].rows[i][31];
+            newequip->magicresistence	= STB_ITEM[j].rows[i][32];
+           
+            if(j != BACK)
             {
-                newequip->STLId=STB_ITEM[j].rows[i][51];
-                newequip->STLPrefix=STB_ITEM[j].rows[i][50];
+                newequip->STLId			= STB_ITEM[j].rows[i][54];
+                newequip->STLPrefix		= STB_ITEM[j].rows[i][53];
             }
             else
             {
-                newequip->STLId=STB_ITEM[j].rows[i][34];
-                newequip->STLPrefix=0;
+                newequip->STLId			= STB_ITEM[j].rows[i][34];		//back items have a different number of columns
+                newequip->STLPrefix		= 0;
             }
 
-            if(newequip->equiptype==SHOE)
+            if(newequip->equiptype == SHOE)
             {
-                newequip->movespeed = newequip->attackdistance;
+                newequip->movespeed		= STB_ITEM[j].rows[i][33];
             }
             else
             {
-                newequip->movespeed = 0;
+                newequip->movespeed		= 0;
             }
 
             //All files from itemtype 1 to 10 are loaded here, it's a test for weapons I guess.
-            if (STB_ITEM[j].fieldcount>35)
+            if (j == WEAPON)				//applies to weapons only
             {
-                newequip->attackpower = STB_ITEM[j].rows[i][35];
-                newequip->attackspeed = STB_ITEM[j].rows[i][36];
-                newequip->magicattack = STB_ITEM[j].rows[i][37];      //new. Staffs and wands are designated as magic weapons.
-                if(newequip->magicattack > 1)newequip->magicattack = 0; //all the blue named spears have weird numbers here. Maybe why NA had a massive damage glitch with them.
-
+				newequip->attackdistance	= STB_ITEM[j].rows[i][33];
+				newequip->attackpower		= STB_ITEM[j].rows[i][35];
+                newequip->attackspeed		= STB_ITEM[j].rows[i][36];
+                newequip->magicattack		= STB_ITEM[j].rows[i][37];      //new. Staffs and wands are designated as magic weapons.
+                if(newequip->magicattack > 1)newequip->magicattack = 0;		//all the blue named spears have weird numbers here. Maybe why NA had a massive damage glitch with them.
             }
-            else
-            {
-                newequip->attackpower = 0;
-                newequip->attackspeed = 0;
-				newequip->magicattack = 0;
+			else
+            {																// Should not leave these two unitialized
+                newequip->attackpower		= 0;
+                newequip->attackspeed		= 0;
+				newequip->magicattack		= 0;					
+				newequip->attackdistance	= 0;
             }
 
             //job1 to job3
@@ -2373,35 +2181,38 @@ bool CWorldServer::LoadEquip( )
             */
 
             //LMA: equip conditions (job, str...)
-            newequip->condition1[0] = STB_ITEM[j].rows[i][19];
-            newequip->condition1[1] = STB_ITEM[j].rows[i][20];
-            newequip->condition2[0] = STB_ITEM[j].rows[i][21];
-            newequip->condition2[1] = STB_ITEM[j].rows[i][22];
+            newequip->condition1[0]		= STB_ITEM[j].rows[i][19];
+            newequip->condition1[1]		= STB_ITEM[j].rows[i][20];
+            newequip->condition2[0]		= STB_ITEM[j].rows[i][21];
+            newequip->condition2[1]		= STB_ITEM[j].rows[i][22];
 
             //Equip stat (max HP...)
-            newequip->stat1[0] = STB_ITEM[j].rows[i][24];
-            newequip->stat1[1] = STB_ITEM[j].rows[i][25];
-            newequip->stat2[0] = STB_ITEM[j].rows[i][27];
-            newequip->stat2[1] = STB_ITEM[j].rows[i][28];
+            newequip->stat1[0]			= STB_ITEM[j].rows[i][24];
+            newequip->stat1[1]			= STB_ITEM[j].rows[i][25];
+            newequip->stat2[0]			= STB_ITEM[j].rows[i][27];
+            newequip->stat2[1]			= STB_ITEM[j].rows[i][28];
 
-            //LMA: Used for refine.
-            newequip->itemgradeID=STB_ITEM[j].rows[i][45];
-            newequip->itemgrade = STB_ITEM[j].rows[i][46];
+            // Used for refine.
+			
+            newequip->refineitem		= STB_ITEM[j].rows[i][45];
+            newequip->itemgrade			= STB_ITEM[j].rows[i][46];
 
             //LMA: used for breakid
-            newequip->breakid=0;
-            if(newequip->equiptype<7||newequip->equiptype==8||newequip->equiptype==9)
+            newequip->breakid			= 0;
+            if(newequip->equiptype < 7 ||newequip->equiptype == 8 || newequip->equiptype == 9)
             {
-                newequip->breakid=STB_ITEM[j].rows[i][47];
+                newequip->breakid		= STB_ITEM[j].rows[i][47];
             }
 
-			newequip->rare_type = STB_ITEM[j].rows[i][50];
+			newequip->rare_type			= STB_ITEM[j].rows[i][53];
+			newequip->is_mileage = 0;
+			if (newequip->rare_type = 31) { newequip->is_mileage = 1; }
 
-            if(newequip->equiptype==9)
+            if(newequip->equiptype == 9)
             {
-                newequip->BlockRate=STB_ITEM[j].rows[i][30];
+                newequip->BlockRate		= STB_ITEM[j].rows[i][30];
             }else{
-                newequip->BlockRate=0;
+                newequip->BlockRate		= 0;
             }
 
             //LMA: raretype not handled !!
@@ -2423,33 +2234,34 @@ bool CWorldServer::LoadJemItem( )
     for(unsigned int i=0;i<STB_ITEM[10].rowcount;i++)
     {
         CJemData* thisjem = new (nothrow) CJemData;
-        if(thisjem==NULL)
+        if(thisjem == NULL)
         {
             Log(MSG_WARNING, "\nError allocing memory: jemitem" );
             continue;
         }
-        thisjem->id = i;
-        thisjem->type = STB_ITEM[10].rows[i][4];
-        thisjem->price = STB_ITEM[10].rows[i][5];
-        thisjem->pricerate = STB_ITEM[10].rows[i][6];
-        thisjem->weight = STB_ITEM[10].rows[i][7];
-        thisjem->quality = STB_ITEM[10].rows[i][8];
-        thisjem->craft = STB_ITEM[10].rows[i][12];
-        thisjem->craft_level = STB_ITEM[10].rows[i][13];
-        thisjem->material = STB_ITEM[10].rows[i][14];
-        thisjem->craft_difficult= STB_ITEM[10].rows[i][15];
-        thisjem->stat1[0] = STB_ITEM[10].rows[i][16];
-        thisjem->stat1[1] = STB_ITEM[10].rows[i][17];
-        thisjem->stat1[2] = STB_ITEM[10].rows[i][25];
-        thisjem->stat2[0] = STB_ITEM[10].rows[i][18];
-        thisjem->stat2[1] = STB_ITEM[10].rows[i][19];
-        thisjem->stat2[2] = STB_ITEM[10].rows[i][26];
+        thisjem->id					= i;
+        thisjem->restriction		= STB_ITEM[10].rows[i][3];
+		thisjem->type				= STB_ITEM[10].rows[i][4];
+        thisjem->price				= STB_ITEM[10].rows[i][5];
+        thisjem->pricerate			= STB_ITEM[10].rows[i][6];
+        thisjem->weight				= STB_ITEM[10].rows[i][7];
+        thisjem->quality			= STB_ITEM[10].rows[i][8];
+        thisjem->craft_skill		= STB_ITEM[10].rows[i][12];
+        thisjem->craft_level		= STB_ITEM[10].rows[i][13];
+        thisjem->craft_recipe		= STB_ITEM[10].rows[i][14];
+        thisjem->craft_difficult	= STB_ITEM[10].rows[i][15];
+        thisjem->stat1[0]			= STB_ITEM[10].rows[i][16];
+        thisjem->stat1[1]			= STB_ITEM[10].rows[i][17];
+        thisjem->stat1[2]			= STB_ITEM[10].rows[i][25];
+        thisjem->stat2[0]			= STB_ITEM[10].rows[i][18];
+        thisjem->stat2[1]			= STB_ITEM[10].rows[i][19];
+        thisjem->stat2[2]			= STB_ITEM[10].rows[i][26];
 
         //LMA: STL
-        thisjem->STLId=STB_ITEM[10].rows[i][48];
+        thisjem->STLId				= STB_ITEM[10].rows[i][48];
 
         //JemList.Data.push_back( thisjem );
-        JemList.Index[thisjem->id] = thisjem;
+        JemList.Index[thisjem->id]	= thisjem;
 
         //LMA: testing maps :) Don't need to test keys since it's ++
         //JemList.DataMap[i]=thisjem;
@@ -2464,25 +2276,28 @@ bool CWorldServer::LoadNaturalItem( )
     for(unsigned int i=0;i<STB_ITEM[11].rowcount;i++)
     {
         CNaturalData* thisnatural = new (nothrow) CNaturalData;
-        if(thisnatural==NULL)
+        if(thisnatural == NULL)
         {
             Log(MSG_WARNING, "\nError allocing memory: natural" );
             return false;
         }
-        thisnatural->id = i;
-        thisnatural->type = STB_ITEM[11].rows[i][4];
-        thisnatural->price = STB_ITEM[11].rows[i][5];
-        thisnatural->pricerate = STB_ITEM[11].rows[i][6];
-        thisnatural->weight = STB_ITEM[11].rows[i][7];
-        thisnatural->quality = STB_ITEM[11].rows[i][8];
-        //thisnatural->pricevalue = STB_ITEM[11].rows[i][16];
-        thisnatural->pricevalue = STB_ITEM[11].rows[i][15];
-
+        thisnatural->id					= i;
+		thisnatural->restriction		= STB_ITEM[11].rows[i][3];
+        thisnatural->type				= STB_ITEM[11].rows[i][4];
+        thisnatural->price				= STB_ITEM[11].rows[i][5];
+        thisnatural->pricerate			= STB_ITEM[11].rows[i][6];
+        thisnatural->weight				= STB_ITEM[11].rows[i][7];
+        thisnatural->quality			= STB_ITEM[11].rows[i][8];
+		thisnatural->craft_skill		= STB_ITEM[11].rows[i][12];
+		thisnatural->craft_level		= STB_ITEM[11].rows[i][13];
+		thisnatural->craft_recipe		= STB_ITEM[11].rows[i][14];
+		thisnatural->craft_difficult	= STB_ITEM[11].rows[i][15];
+        thisnatural->pricevalue			= STB_ITEM[11].rows[i][15];
+		thisnatural->necessary_item_type = STB_ITEM[11].rows[i][18];
+		thisnatural->projectile_type	= STB_ITEM[11].rows[i][17];
+		thisnatural->refine_bonus		= STB_ITEM[11].rows[i][18];
         //LMA: STL:
-        thisnatural->STLId= STB_ITEM[11].rows[i][20];
-
-        //LMA: Union price often
-        thisnatural->craft_difficult=STB_ITEM[11].rows[i][15];
+        thisnatural->STLId				= STB_ITEM[11].rows[i][20];
 
         //NaturalList.Data.push_back( thisnatural );
         NaturalList.Index[thisnatural->id] = thisnatural;
@@ -2498,46 +2313,50 @@ bool CWorldServer::LoadPatItem( )
     for(unsigned int i=0;i<STB_ITEM[13].rowcount;i++)
     {
         CPatData* newpat = new (nothrow) CPatData;
-        if(newpat==NULL)
+        if(newpat == NULL)
         {
             Log(MSG_WARNING, "Error allocing memory: pat\n" );
             return false;
         }
-        newpat->id = i;
-        newpat->type = STB_ITEM[13].rows[i][4];
-        newpat->price = STB_ITEM[13].rows[i][5];
-        newpat->pricerate = STB_ITEM[13].rows[i][6];
-        newpat->weight = STB_ITEM[13].rows[i][7];
-        newpat->quality = STB_ITEM[13].rows[i][8];
-        newpat->craft = STB_ITEM[13].rows[i][12];
-        newpat->craft_level = STB_ITEM[13].rows[i][13];
-        newpat->material = STB_ITEM[13].rows[i][14];
-        newpat->craft_difficult= STB_ITEM[13].rows[i][15];
-        newpat->parttype = STB_ITEM[13].rows[i][16];
-        newpat->partversion = STB_ITEM[13].rows[i][17];
+        newpat->id				= i;
+		newpat->restriction		= STB_ITEM[13].rows[i][3];
+        newpat->type			= STB_ITEM[13].rows[i][4];
+        newpat->price			= STB_ITEM[13].rows[i][5];
+        newpat->pricerate		= STB_ITEM[13].rows[i][6];
+        newpat->weight			= STB_ITEM[13].rows[i][7];
+        newpat->quality			= STB_ITEM[13].rows[i][8];
+        newpat->craft_skill		= STB_ITEM[13].rows[i][12];
+        newpat->craft_level		= STB_ITEM[13].rows[i][13];
+        newpat->craft_recipe	= STB_ITEM[13].rows[i][14];
+        newpat->craft_difficult	= STB_ITEM[13].rows[i][15];
+        newpat->parttype		= STB_ITEM[13].rows[i][16];
+        newpat->partversion		= STB_ITEM[13].rows[i][17];
         //newpat->level = STB_ITEM[13].rows[i][22];             // extra field added rev 70
         //newpat->condition[1] = STB_ITEM[13].rows[i][24];      // extra field added rev 70
         //newpat->modifier[1] = STB_ITEM[13].rows[i][25];       // extra field added rev 70
         //newpat->condition[2] = STB_ITEM[13].rows[i][27];      // extra field added rev 70
         //newpat->modifier[2] = STB_ITEM[13].rows[i][28];       // extra field added rev 70
-        newpat->modifier = STB_ITEM[13].rows[i][25];       // extra field added rev 70
+        newpat->modifier		= STB_ITEM[13].rows[i][25];       // extra field added rev 70
 
         //LMA: Getting all stats...
-        newpat->options[0]=STB_ITEM[13].rows[i][24];
-        newpat->val_options[0]=STB_ITEM[13].rows[i][25];
-        newpat->options[1]=STB_ITEM[13].rows[i][27];
-        newpat->val_options[1]=STB_ITEM[13].rows[i][28];
+        newpat->options[0]		= STB_ITEM[13].rows[i][24];
+        newpat->val_options[0]	= STB_ITEM[13].rows[i][25];
+        newpat->options[1]		= STB_ITEM[13].rows[i][27];
+        newpat->val_options[1]	= STB_ITEM[13].rows[i][28];
 
-        newpat->maxfuel = STB_ITEM[13].rows[i][31];
-        newpat->fuelcons = STB_ITEM[13].rows[i][32];
-        newpat->speed = STB_ITEM[13].rows[i][33];
-        newpat->attackdistance = STB_ITEM[13].rows[i][35];
-        newpat->attackpower = STB_ITEM[13].rows[i][36];
-        newpat->attackspeed = STB_ITEM[13].rows[i][37];
-        newpat->jauge = STB_ITEM[13].rows[i][67];
+        newpat->maxfuel			= STB_ITEM[13].rows[i][31];
+        newpat->fuelcons		= STB_ITEM[13].rows[i][32];
+        newpat->speed			= STB_ITEM[13].rows[i][33];
+        newpat->attackdistance	= STB_ITEM[13].rows[i][35];
+        newpat->attackpower		= STB_ITEM[13].rows[i][36];
+        newpat->attackspeed		= STB_ITEM[13].rows[i][37];
+        newpat->gauge			= STB_ITEM[13].rows[i][67];
         //PatList.Data.push_back( newpat );
-        newpat->STLId= STB_ITEM[13].rows[i][75];
+        newpat->STLId			= STB_ITEM[13].rows[i][75];
         PatList.Index[newpat->id] = newpat;
+		// update itemlist
+		
+		
     }
     Log( MSG_LOAD, "PAT Data loaded" );
     return true;
@@ -2549,11 +2368,39 @@ bool CWorldServer::LoadProductItem( )
     for(unsigned int i=0;i<STB_PRODUCT.rowcount;i++)
     {
         CProductData* newproduct = new (nothrow) CProductData;
-        if(newproduct==NULL)
+		CCraftRecipe* newRecipe = new (nothrow) CCraftRecipe;
+		
+        if(newproduct == NULL)
         {
             Log(MSG_WARNING, "Error allocing memory: product\n" );
             return false;
         }
+		// PY New way using new recipe system
+		newRecipe->NumberOfIngredients		= 0;						// will be updated later
+		newRecipe->Id						= i;
+		newRecipe->Family[0]				= STB_PRODUCT.rows[i][1];	// Not really used in evo but still in the STB
+		newRecipe->ingredients[0].ItemID	= STB_PRODUCT.rows[i][2];
+		newRecipe->ingredients[0].Count	= STB_PRODUCT.rows[i][3];
+		if(newRecipe->ingredients[0].PopulateFromItemID ())
+			newRecipe->NumberOfIngredients ++;							// if we have a valid entry then increment the ingredients count
+		newRecipe->Family[1]				= STB_PRODUCT.rows[i][4];	// Not really used in evo but still in the STB
+		newRecipe->ingredients[1].ItemID	= STB_PRODUCT.rows[i][5];
+		newRecipe->ingredients[1].Count	= STB_PRODUCT.rows[i][6];
+		if(newRecipe->ingredients[1].PopulateFromItemID ())
+			newRecipe->NumberOfIngredients++;							// if we have a valid entry then increment the ingredients count
+		newRecipe->Family[2]				= STB_PRODUCT.rows[i][7];	// Not really used in evo but still in the STB
+		newRecipe->ingredients[2].ItemID	= STB_PRODUCT.rows[i][8];
+		newRecipe->ingredients[2].Count	= STB_PRODUCT.rows[i][9];
+		if(newRecipe->ingredients[2].PopulateFromItemID ())
+			newRecipe->NumberOfIngredients++;							// if we have a valid entry then increment the ingredients count
+		newRecipe->Family[3]				= STB_PRODUCT.rows[i][10];	// Not really used in evo but still in the STB
+		newRecipe->ingredients[3].ItemID	= STB_PRODUCT.rows[i][11];
+		newRecipe->ingredients[3].Count	= STB_PRODUCT.rows[i][12];
+		if(newRecipe->ingredients[3].PopulateFromItemID ())
+			newRecipe->NumberOfIngredients++;							//if we have a valid entry then increment the ingredients count
+		
+
+		// old way. left for compatibility until the entire system is upgraded
         newproduct->id = i;
         newproduct->item_0_family=STB_PRODUCT.rows[i][1];
         newproduct->item[0]=STB_PRODUCT.rows[i][2];
@@ -2569,6 +2416,8 @@ bool CWorldServer::LoadProductItem( )
         newproduct->amount[3]=STB_PRODUCT.rows[i][12];
         //ProductList.Data.push_back( newproduct );
         ProductList.Index[newproduct->id] = newproduct;
+		RecipeList.push_back( newRecipe );
+
     }
     Log( MSG_LOAD, "Product Data loaded" );
     return true;
@@ -2617,16 +2466,16 @@ bool CWorldServer::LoadConsItem( )
             return false;
         }
 
-        newuse->id = i;
+        newuse->id				= i;
         newuse->restriction		= STB_ITEM[9].rows[i][3];
         newuse->type			= STB_ITEM[9].rows[i][4];
         newuse->price			= STB_ITEM[9].rows[i][5];
         newuse->pricerate		= STB_ITEM[9].rows[i][6];
         newuse->weight			= STB_ITEM[9].rows[i][7];
         newuse->quality			= STB_ITEM[9].rows[i][8];
-        newuse->craft			= STB_ITEM[9].rows[i][12];
-        newuse->craftlevel		= STB_ITEM[9].rows[i][13];
-        newuse->material		= STB_ITEM[9].rows[i][14];
+        newuse->craft_skill		= STB_ITEM[9].rows[i][12];
+        newuse->craft_level		= STB_ITEM[9].rows[i][13];
+        newuse->craft_recipe	= STB_ITEM[9].rows[i][14];
         newuse->craft_difficult = STB_ITEM[9].rows[i][15];
         newuse->pricevalue		= STB_ITEM[9].rows[i][16];
         newuse->required_Stat	= STB_ITEM[9].rows[i][17];
@@ -2645,7 +2494,7 @@ bool CWorldServer::LoadConsItem( )
 
         //LMA: mileage box?
         if(newuse->restriction == 6 && newuse->quality == 100)
-            newuse->is_mileage=1;
+            newuse->is_mileage = 1;
 
         //UseList.Data.push_back( newuse );
         UseList.Index[newuse->id] = newuse;
@@ -3539,7 +3388,7 @@ bool CWorldServer::LoadConfig( )
         refine_chance, rare_refine, kill_on_fail, player_damage, monster_damage, player_acc, monster_acc, \
         pvp_acc, skill_damage, maxlevel, drop_type, savetime, partygap, maxstat, cfmode, autosave, mapdelay, \
         visualdelay, worlddelay, fairymode, fairystay, fairywait, fairytestmode, osrosever, testgrid, jrose, \
-        is_pegasus, monmax, massexport,uwnbplayers,uwside,pc_drop_zuly,drop_rev,advertise_active, advertise_time, item_drop_rate FROM list_config");
+        is_pegasus, monmax, massexport,uwnbplayers,uwside,pc_drop_zuly,drop_rev,advertise_active, advertise_time, item_drop_rate, max_refine FROM list_config");
 
     if(result==NULL)
     {
@@ -3603,16 +3452,23 @@ bool CWorldServer::LoadConfig( )
        GServer->Config.lastAd = 0;
 
        GServer->Config.ItemDropRate = atoi(row[41]);
+	   GServer->Config.max_refine = atoi (row[42]);			//sets maximimum item refine level. Valid values are 9 (defualt) or 15
+	   if (GServer->Config.max_refine != 15 && GServer->Config.max_refine != 9)
+	   { 
+		   Log (MSG_WARNING, "Invalid value for max refine level in list_config.  value %i, changed to 9 (default). Please enter either 9 or 15", atoi (row[42]));
+		   GServer->Config.max_refine = 9;
+
+	   }
 
        //LMA: Union Wars.
-       UWNbPlayers=atoi(row[35]);
-       ObjVar[1113][2]=atoi(row[36]);
+       UWNbPlayers = atoi(row[35]);
+       ObjVar[1113][2] = atoi(row[36]);
 
         //LMA: % of getting zuly in drop.
-       GServer->Config.pc_drop_zuly=atoi(row[37]);
-       if(GServer->Config.pc_drop_zuly<=0||GServer->Config.pc_drop_zuly>=100)
+       GServer->Config.pc_drop_zuly = atoi(row[37]);
+       if(GServer->Config.pc_drop_zuly <= 0 || GServer->Config.pc_drop_zuly >= 100)
        {
-           GServer->Config.pc_drop_zuly=30;
+           GServer->Config.pc_drop_zuly = 30;
            Log(MSG_WARNING,"Wrong value for percentage zuly drop %i, changed to 30",atoi(row[37]),GServer->Config.pc_drop_zuly);
        }
 

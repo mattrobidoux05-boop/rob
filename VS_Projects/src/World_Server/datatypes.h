@@ -43,6 +43,7 @@
 
 //For QSD system.
 #include "datatypes_compat.h"
+#include "../Common/TypeDef.h"
 
 //*upgraded status
 //#define NULL 2
@@ -252,32 +253,6 @@
 #define AOE_TARGET 8
 #define STAY_STILL_ATTACK 15
 
-enum SkillType 
-{
-	NO_ACTION = 0,
-	BASIC_ACTION = 1,
-	CRAFTING_SKILL = 2,
-	DAMAGE_ACTION = 3,
-	WEAPON_POWER_UP_SELF = 4,
-	WEAPON_POWER_UP = 5,
-	MAGIC_ATTACK = 6,
-	AOE_MAGIC_DAMAGE = 7,
-	BUFF_MYSELF = 8,
-	BUFF_DEBUFF_OTHER = 9,
-	MAGIC_RECOVERY_NO_TARGET = 10,
-	MAGIC_RECOVERY = 11,
-	BUFF_SELF2 = 12,
-	BUFF_OTHER2 = 13,
-	SUMMONING_MAGIC = 14,
-	PASSIVE = 15,
-	EMOTION = 16,
-	AOE_DAMAGE_SELF = 17,
-	TELEPORT = 18,
-	DAMAGE_ABSORBTION = 19,
-	RESSURECTION = 20
-};
-
-
 //LMA for monsters
 #define SUMMON_BUFF 16
 #define MONSTER_BUFF_SELF 17
@@ -457,15 +432,17 @@ struct CEquip
     UINT id;
     UINT is_mileage;
     UINT equiptype;
+	UINT restriction;
     UINT type;
     UINT price;
     UINT pricerate;
+	UINT durability;
     UINT weight;
     UINT quality;
-    UINT craft;
+    UINT craft_skill;
     UINT craft_level;
     UINT level;
-    UINT material;
+    UINT craft_recipe;
     UINT craft_difficult;
     UINT occupation[3];
     UINT condition1[3];
@@ -473,19 +450,21 @@ struct CEquip
     int stat1[2];
     int stat2[2];
     UINT BlockRate;
+	UINT dodge;
     UINT defense;
     UINT magicresistence;
 	UINT magicattack;
     UINT attackdistance;
     UINT attackpower;
     UINT attackspeed;
-    UINT itemgradeID;   //LMA: Used for refine.
+	UINT refineitem;	//PY points to refine recipe row in LIST_PRODUCT
+    //UINT itemgradeID;   //LMA: Used for refine.
     UINT itemgrade;
     UINT movespeed;
     UINT STLId;
     UINT STLPrefix;
     UINT breakid;   //LMA: used for breakid.
-    UINT acc; //Weapon Accutacy
+    UINT acc; //Weapon Accuracy					
 	UINT rare_type;
 };
 
@@ -493,14 +472,15 @@ struct CEquip
 struct CJemData
 {
     UINT id;
+	UINT restriction;
     UINT type;
     UINT price;
     UINT pricerate;
     UINT weight;
-    UINT craft;
+    UINT craft_skill;
     UINT craft_level;
     UINT quality;
-    UINT material;
+    UINT craft_recipe;
     UINT craft_difficult;
     UINT stat1[3];/**/
     UINT stat2[3];/**/
@@ -511,32 +491,40 @@ struct CJemData
 struct CNaturalData
 {
     UINT id;
+	UINT restriction;
     UINT type;
     UINT price;
     UINT pricerate;
     UINT weight;
     UINT quality;
+	UINT craft_skill;
+	UINT craft_level;
+	UINT craft_recipe;
+	UINT craft_difficult;
     UINT pricevalue;
     UINT STLId;
-    UINT craft_difficult;   //LMA: Used for union prices...
+	UINT necessary_item_type;
+	UINT projectile_type;
+	UINT refine_bonus;
 };
 
 // pat data
 struct CPatData
 {
     UINT id;
+	UINT restriction;
     UINT type;
     UINT price;
     UINT pricerate;
     UINT weight;
     UINT quality;
-    UINT craft;
+    UINT craft_skill;
     UINT craft_level;
-    UINT material;
+    UINT craft_recipe;
     UINT craft_difficult;
     UINT parttype;
     UINT partversion;
-    UINT jauge;
+    UINT gauge;
     UINT modifier;
     UINT options[2];
     UINT val_options[2];
@@ -578,10 +566,10 @@ struct CUseData
     UINT is_mileage;
     UINT weight;
     UINT quality;
-    UINT craft; //LMA: for craft.
-    UINT craftlevel;    //LMA: for craft.
-    UINT material; //core
-    UINT craft_difficult; //LMA
+    UINT craft_skill; 
+    UINT craft_level;    
+    UINT craft_recipe; 
+    UINT craft_difficult; 
     //UINT usecondition[2];		//PY Totally wrong
     //UINT useeffect[2];
 	UINT required_Stat;			//Using these 4 items instead of the two wrong arrays
@@ -635,7 +623,7 @@ struct CNPCData {
     float atkdistance;
     //UINT aggresive;												//PY removed these two because they are stupid
     //UINT helpless;  //LMA: doesn't fight back when attacked.
-    UINT shp;
+    //UINT shp;
     UINT dialogid;
     UINT eventid;
     UINT askills[4];   //Attack skills
@@ -754,11 +742,11 @@ struct SClan
 // -----------------------------------------------------------------------------------------
 // A 2d point, for positions
 // -----------------------------------------------------------------------------------------
-struct fPoint {
-	float x;
-	float y;
-	float z; // Unused?
-};
+//struct fPoint {
+//	float x;
+//	float y;
+//	float z; // Unused?
+//};
 
 // -----------------------------------------------------------------------------------------
 // GM Respawn Mobs  (50 points max)
@@ -779,35 +767,170 @@ struct CRespawnPoints
 // -----------------------------------------------------------------------------------------
 // An item that a client owns (qsd version)
 // -----------------------------------------------------------------------------------------
-class CItem {
+class CItem 
+{
+	/// Private Methods:
+	void			_Init ();							// Internal Initialisation method.
+	void			_Refresh ();
+	ItemFamily	    _getFamily ();
 
+	/// Property Interface;
+private:
+	WORD _gem;
+	BYTE _itemtype;
+	bool  _initphase;
 public:
     unsigned short GetPakHeader( );
     unsigned GetPakData( );
     unsigned GetVisInfo( );
     void Clear( );
 
-    inline bool IsStackable(){
+    inline bool IsStackable()
+	{
         return (itemtype >= 10) && (itemtype <= 13);
     };
 
+	/// Public Constants
+	static const int MAX_STACK_SIZE = 999;				// Since this 999 value applies to items, just define it here.
+
+	/// FK Enum class would require casting. Regular Enum doesn't.
+	enum InventoryTab {
+		EquipmentTab = 0,
+		ConsumableTab = 1,
+		MaterialsTab = 2,
+		PATCGTab = 3,
+		UnknownTab = 0xffff
+	};
+
+	enum class ItemCategory {
+		Equipment,
+		Consumables,
+		Materials,
+		Jewelry,
+		Gems,
+		Quests,
+		Pat,
+		Money,
+		Unknown
+	};
+	/// Property Interface:
     UINT    itemnum;
     UINT    itemtype;
+	UINT	usetype;
+	UINT	restriction;
     UINT    refine;
     UINT    lifespan;
     UINT    durability;
     bool    socketed;
     bool    appraised;
+	UINT	weight;
+	UINT	quality;
+	UINT	pricerate;
+	UINT	craftskill;
+	UINT	craftlevel;
+	UINT	craftrecipe;
+	UINT	craftdiff;
+	UINT	dodge;
+	UINT	refineitem;
+	UINT	itemgrade;
     UINT    count;
     UINT    stats;
     UINT    gem;
     UINT    durabLeft;
+	BYTE	isCreated;
+	UINT	breakid;
+	UINT	raretype;
+	bool	Stackable;
     long int sig_head;
     long int sig_data;
     int sig_gem;
     int sp_value;
     int last_sp_value;
+
+	/// other properties:
+	InventoryTab    InventoryTabID;
+	ItemCategory	Category;
+	ItemFamily		Family;									// Returns the general family for this item;
+
+	/// Property Method Interface:
+
+	bool		    isStackable () const;					// Indicator if the item is stackable.
+	bool		    isEssentialGoods () const;				// Indicator if the item is essential (food, potions, craft mats etc. Used in Buy/Sell Formula's)
+	bool			isValid () const;						// Indicates if item is valid based on a couple simple checks.
+	bool			isAutoConsume () const;					// Indicates if item is of AutoConsume Type;
+
+	/// Regular Method Interface;
+	InventoryTab	GetInventoryTab ();
+
+	void			Decrement (int count = 1);					// Decrease the item count with 1 or more. (Validated use)
+	void			Increment (int count = 1);					// Increase the item count with 1 or more. (Validated use)
+
+	CItem*			GetItemFromID (uint32 itemId);
+	CItem*			GetCItem (BYTE itemtype, DWORD itemid );
+	
+
+	/// Constructors:
+	CItem () {
+		/// Calling the internal reset function;
+		this->_initphase = true;
+		this->_Init ();
+		this->_initphase = false;
+
+		if (this->_itemtype != eItemType::Money) {
+			this->InventoryTabID = InventoryTab::UnknownTab;
+			this->Stackable = false;
+			this->Category = ItemCategory::Unknown;
+			this->Family = ItemFamily::Unknown;
+		}
+	};
+
 };
+
+class CCraftIngredient
+{
+public:
+	uint32 ItemID = 0;								// Item ID including item type and item id
+	uint16 Count = 0;
+	uint16 Type = eType::tNone;
+	uint16 ItemType = 0;							// Taken from ItemID
+	uint32 ItemNum = 0;								// Taken from ItemID
+	bool   isGeneric = false;						// Ingredient can be anything of a specific type;
+	bool   isSpecific = false;
+
+	/// Constructor + Deconstructor
+	CCraftIngredient ();
+	CCraftIngredient (uint32 TypeOrItem, uint16 count);
+
+	~CCraftIngredient () {};
+
+	/// Public Methods;
+	bool Validate (CItem* Item) const;				// Check if an item matches this ingredient.
+	bool isValid ();									// Check if the ingredient is valid;
+	bool PopulateFromItemID ();
+};
+
+class CCraftRecipe
+{
+public:
+	uint16 Id = 0;
+	uint16 Family[4];
+	uint16 NumberOfIngredients = 0;
+	CCraftIngredient	ingredients[4];
+
+	CCraftRecipe (WORD ID)
+	{
+		this->Id = ID;
+	};
+
+	CCraftRecipe ();
+	~CCraftRecipe ();
+
+public:
+	bool isValid ();
+	bool CheckIngredients (CItem* Item1 = NULL, CItem* Item2 = NULL, CItem* Item3 = NULL, CItem* Item4 = NULL);			// FK: Validate the materials given agains the recipe.
+	CItem* GetItemFromID (uint32 itemId);
+};
+
 
 //LMA: Used for boxes and chests
 struct CItemChests {
@@ -951,6 +1074,13 @@ struct CGrade {
     UINT dodge_addbonus;
 };
 
+struct CUPGrade
+{
+	UINT BindLevel;
+	UINT BindSuccess;
+	UINT TaliLevel;
+	UINT TaliSuccess;
+};
 
 //LMA: IFO Objects
 struct IfoObject
@@ -1040,7 +1170,7 @@ struct CDrop
 	fPoint pos;
 	char type;
 	unsigned amount;
-	CItem item;
+	CItem* item;
 	time_t droptime;
 	unsigned short owner;
     class CParty* thisparty;
@@ -1292,6 +1422,11 @@ struct CBValue
 
 
 // ITEMS
+struct CItemList
+{
+	CItem **Index;
+	CItem* nullitem;
+};
 struct CEquipList
 {
     CEquip **Index;
@@ -1324,6 +1459,13 @@ struct CPatList
     int max;
     //vector<CPatData*> Data;
     CPatData* nullpat;
+};
+
+struct CRecipeList
+{
+	CCraftRecipe **Index;
+	int max;
+	CCraftRecipe* nullrecipe;
 };
 
 struct CProductList

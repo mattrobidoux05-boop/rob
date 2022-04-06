@@ -187,14 +187,15 @@ QUESTREWD(001)
     GETREWDDATA(001);
     if( client->questdebug )
         Log(MSG_QUESTDEBUG, "QUESTREWD(001):: Update Quest Item (uiItemSN: %u btOp: %u nDupCNT: %u)", data->uiItemSN, data->btOp, data->nDupCNT);
-	CItem tmpItem;
+	CItem* tmpItem = new (nothrow) CItem;
+	if (tmpItem == NULL) { return QUEST_FAILURE; }
 
 	//LMA: Correct way...
 	/*tmpItem.itemtype = data->uiItemSN / 1000;
 	tmpItem.itemnum = data->uiItemSN % 1000;*/
-	tmpItem.itemtype = GServer->gi(data->uiItemSN,0);
-	tmpItem.itemnum = GServer->gi(data->uiItemSN,1);
-	tmpItem.count = data->nDupCNT;
+	tmpItem->itemtype = GServer->gi(data->uiItemSN,0);
+	tmpItem->itemnum = GServer->gi(data->uiItemSN,1);
+	tmpItem->count = data->nDupCNT;
 
 	//Log(MSG_INFO,"QSD ACT1:: (%s) stuff on item %u*(%u::%u), %u",client->CharInfo->charname,tmpItem.count,tmpItem.itemtype,tmpItem.itemnum,data->btOp);
 
@@ -206,21 +207,21 @@ QUESTREWD(001)
     }
 
     //LMA: sometimes it's not a quest item...
-    if (tmpItem.itemtype != 13)
+    if (tmpItem->itemtype != 13)
     {
         int slot = 0;
 
         if(data->btOp == 0)
         {
-            tmpItem.count = 0;
-            slot = client->GetNewItemSlot( tmpItem );
+            tmpItem->count = 0;
+            slot = client->GetNewItemSlot( *tmpItem );
             if (slot == 0xffff || client->items[slot].count < data->nDupCNT)
             {
-                Log(MSG_HACK,"QUESTREWD(001):: %s: Not enough items to be deleted or bad slot (%u) for item %i*%u::%u (%u)!",client->CharInfo->charname,slot,tmpItem.count,tmpItem.itemtype,tmpItem.itemnum,data->uiItemSN);
+                Log(MSG_HACK,"QUESTREWD(001):: %s: Not enough items to be deleted or bad slot (%u) for item %i*%u::%u (%u)!",client->CharInfo->charname,slot,tmpItem->count,tmpItem->itemtype,tmpItem->itemnum,data->uiItemSN);
                 return QUEST_FAILURE;
             }
 
-            client->items[slot].count-=data->nDupCNT;
+            client->items[slot].count -= data->nDupCNT;
             if (client->items[slot].count==0)
             {
                 ClearItem(client->items[slot]);
@@ -230,24 +231,24 @@ QUESTREWD(001)
         }
         else
         {
-            tmpItem.durability = 50;
-            tmpItem.gem = 0;
-            tmpItem.stats = 0;
-            tmpItem.refine = 0;
-            tmpItem.socketed = 0;
-            tmpItem.lifespan = 100;
-            tmpItem.appraised = 1;
+            tmpItem->durability = 50;
+            tmpItem->gem = 0;
+            tmpItem->stats = 0;
+            tmpItem->refine = 0;
+            tmpItem->socketed = 0;
+            tmpItem->lifespan = 100;
+            tmpItem->appraised = 1;
 
-            tmpItem.sp_value=0;
-            tmpItem.last_sp_value=0;
+            tmpItem->sp_value=0;
+            tmpItem->last_sp_value=0;
 
-            if(tmpItem.itemtype==14)
+            if(tmpItem->itemtype==14)
             {
-                tmpItem.sp_value=tmpItem.lifespan*10;
-                tmpItem.last_sp_value=tmpItem.sp_value;
+                tmpItem->sp_value=tmpItem->lifespan*10;
+                tmpItem->last_sp_value=tmpItem->sp_value;
             }
 
-            slot = client->AddItem(tmpItem);
+            slot = client->AddItem(*tmpItem);
             if(slot == 0xffff)
             {
                 Log(MSG_WARNING,"QSDA1:: Impossible to add item in player's inventory");
@@ -261,7 +262,7 @@ QUESTREWD(001)
     }
     else
     {
-        UINT nb_items = curQuest->AddItem(&tmpItem, data->btOp);
+        UINT nb_items = curQuest->AddItem(tmpItem, data->btOp);
 		Log (MSG_DEBUG, "[Quest Actions] reward given");
     }
 

@@ -302,14 +302,14 @@ QUESTCOND(004)
             bool player_has_item=false;
             for (int k=0;k<140;k++)
             {
-                if(client->items[k].itemtype!=ch_itemtype||client->items[k].itemnum!=ch_itemnum)
+                if(client->items[k].itemtype != ch_itemtype || client->items[k].itemnum != ch_itemnum)
                 {
                     continue;
                 }
 
                 player_has_item=true;
 
-                ch_nb_items=client->items[k].count;
+                ch_nb_items = client->items[k].count;
                 if(OperateValues<int>(curItem->btOp, &ch_nb_items, curItem->iRequestCnt))
                 {
                     return QUEST_SUCCESS;

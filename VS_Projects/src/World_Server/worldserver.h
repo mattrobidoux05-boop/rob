@@ -46,8 +46,8 @@
 
 #define MAXVISUALRANGE 100
 #define MINVISUALRANGE 60
-#define ClearItem(i) { i.appraised=false; i.count=0; i.durability=0; i.itemnum=0; i.itemtype=0; i.lifespan=0; i.refine=0; i.socketed=false; i.stats=0; i.gem=0; }
-
+#define ClearItem(i)	{ i.appraised = false; i.count = 0; i.durability = 0; i.itemnum = 0; i.itemtype = 0; i.lifespan = 0; i.refine = 0; i.socketed = false; i.stats = 0; i.gem = 0; }
+#define Clearitem(i)	{ i->appraised = false; i->count = 0; i->durability = 0; i->itemnum = 0; i->itemtype = 0; i->lifespan = 0; i->refine = 0; i->socketed = false; i->stats = 0; i->gem = 0; }
 #define WORLD_THREAD 0
 #define VISUALITY_THREAD 1
 #define SHUTDOWN_THREAD 2
@@ -78,6 +78,8 @@
 
 //LMA: AIP
 #include "aip/Aip.h"
+
+
 
 //LMA TESTLOOP
 extern UINT lma_loop;
@@ -158,8 +160,9 @@ class CWorldServer : public CServerSocket
 
 
     	//------------------ SERVER EXTRAS (extrafunctions.cpp)
-        bool IsValidItem(UINT type, UINT id );
-        unsigned BuildItemShow(CItem thisitem);
+        bool IsValidItem			(UINT type, UINT id );
+		bool isValidSlot			(CPlayer* thisclient, int slot);
+        unsigned BuildItemShow		(CItem* thisitem);
         UINT GetUIntValue( const char* s , void* var=NULL );
         int GetIntValue( const char* s , void* var=NULL );
         char* GetStrValue( const char* s , void* var=NULL );
@@ -201,8 +204,8 @@ class CWorldServer : public CServerSocket
     	CPlayer* GetClientByID( UINT id, UINT map=0 );
     	//CTeleGate* GetTeleGateByID( UINT id );
     	CTeleGate* GetTeleGateByID( UINT id, UINT offset=0);  //LMA: Telegates, with extra gate.
-    	UINT BuildItemHead( CItem thisitem );
-    	UINT BuildItemData( CItem thisitem );
+    	UINT BuildItemHead( CItem* thisitem );
+    	UINT BuildItemData( CItem* thisitem );
     	CMonster* GetMonsterByID( UINT id, UINT map );
     	CSpawnArea* GetSpawnArea( UINT id, UINT map=0 );
         CMobGroup* GetMobGroup( UINT id, UINT map=0 );
@@ -211,7 +214,7 @@ class CWorldServer : public CServerSocket
     	void SendToMap( CPacket* pak, int mapid );
     	bool IsUnionAlly( int union_player, int union_other_player);    //LMA: check if two players are in the same alliance.
     	void SendToUnionInMap( CPacket* pak, int mapid, int union_player);  //LMA: Send to ally (union) in a map.
-        unsigned BuildItemRefine(CItem thisitem );
+        unsigned BuildItemRefine(CItem* thisitem );
         CMDrops* GetDropData( UINT id );
     	CRespawnPoint* GetRespawnByMap( int id );
         CSkills* GetSkillByID( UINT id );
@@ -284,6 +287,18 @@ class CWorldServer : public CServerSocket
     	fPoint RandInTriangle(fPoint p1, fPoint p2, fPoint p3);
     	float AreaOfTriangle(fPoint p1, fPoint p2, fPoint p3);
     	float distance( fPoint pos1, fPoint pos2 );
+
+		//------------------ Economy stuff
+		uint32 GetItemRefinePrice	(CItem* thisItem);							//  FK: Calculate Server-Sided Success Percentage;
+		uint16 GetItemRefineProb	(CItem* thisItem);							// Percentage defined by STB
+		uint16 GetItemCraftProb		(CPlayer* thisclient, CItem* CraftItem);	// economy.cpp  FK: Calculate Craft Success Percentage.
+		uint32 GetItemBuyPrice		(CItem thisitem, int buyskilllevel);		// economy.cpp	FK: Calculate the Price of items bought from NPC;
+		uint32 GetItemSellPrice		(CItem thisitem, int buyskilllevel);		// economy.cpp	FK: Calculate the Price of items sold to 
+		uint32 GetItemRepairPrice	(CItem* thisitem);							// economy.cpp  FK: Get Item Repair Price quote (from NPC)
+		int32 getItemRate			(uint8 itemtype, uint16 itemnum);			// economy.cpp  FK: One universal function to get the item STB price;
+		int32 getWorldRate ();													// economy.cpp  FK: One universal entry point;
+		int32 getTownRate ();													// economy.cpp  FK: One universal entry point;
+
 
     	//------------------ PACKETS (worldpackets.cpp)
     	bool pakItemMall( CPlayer* thisclient, CPacket* P );
@@ -364,6 +379,7 @@ class CWorldServer : public CServerSocket
         bool GiveChestItems( CPlayer* thisclient,UINT chest_slot,CChest* thischest); //LMA: used for chests and slots.
         bool GiveDasmItems( CPlayer* thisclient,UINT src);    //LMA: Used for disassemble.
         bool GiveDefaultDasm( CPlayer* thisclient,UINT src, bool not_found, bool is_failed);
+		bool doRefineItem (CPlayer* thisclient, BYTE ItemSlot, BYTE Mat1Slot = 0, BYTE Mat2Slot = 0, BYTE Mat3Slot = 0, BYTE Mat4Slot = 0, WORD Mat1Count = 0, WORD Mat2Count = 0, WORD Mat3Coumt = 0, WORD Mat4Count = 0);
 
         //-------------------------- Clan functions
         bool pakClanManager ( CPlayer* thisclient, CPacket* P );
@@ -566,7 +582,8 @@ class CWorldServer : public CServerSocket
         bool LoadMonstersFromIFO( );    //PY: New version of monster loading using IFO data
         bool LoadNPCData( );
         bool LoadQuestItemData( );
-        bool LoadUpgrade( );
+        //bool LoadUpgrade( );
+		bool LoadRefineChances ();		//PY the proper way to set refine chances
         bool LoadNPCs( );
         bool LoadNPCsSpecial( );
         bool LoadNPCsEvents( ); //LMA: loading events.
@@ -633,6 +650,7 @@ class CWorldServer : public CServerSocket
         int                     maxSkills;              //Nb Skills
 
         CGrade                 **GradeList;
+		CUPGrade				UpGradeList[20];
         int                     maxGrades;              //Nb grades (refines)
 
         vector<CMDrops*>        MDropList;              // Drops List
@@ -680,9 +698,12 @@ class CWorldServer : public CServerSocket
         CNaturalList            NaturalList;
         CPatList                PatList;
         CProductList            ProductList;
+		//CRecipeList				RecipeList;				
+		vector <CCraftRecipe*>	RecipeList;				//PY and Frans. New way of doing recipes
         CSellList               SellList;
         CUseList                UseList;
         CMapList                MapList;
+		
 
         LTBData                 MyLTB;                  //LMA: LTB
         LTBData                 MyLTBQSD;               //LMA: LTB for QSD
@@ -712,6 +733,7 @@ class CWorldServer : public CServerSocket
         CSTBDataChar            ZoneData;               // LMA: zone Data.
         CSTBData                ListClass;              // LMA: used to store the class list, actually to check equip requirements.
         CSTBData                ListGrade;              // LMA: used to store the refine bonuses (% and +).
+		CSTBData				ListUpGrade;			// PY: stores the upgrade chances
 
     	clock_t				   lastServerStep;			// Last Update
     	clock_t                LastUpdateTime;          // Store the last update World Time
