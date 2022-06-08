@@ -153,7 +153,7 @@ bool CWorldServer::CheckABuffs( CSkills* thisskill, CCharacter* character, int E
     bool bflag = false;
 
 	// Terr0risT - Certain skills have success rates lower than 100%. We will implement that.
-    int randv = GServer->RandNumber(0, 100);
+    UINT randv = GServer->RandNumber(0, 100);
 
     if(thisskill->status[i] != 0)
     {

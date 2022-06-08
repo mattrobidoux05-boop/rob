@@ -193,7 +193,7 @@ bool CWorldServer::DoSkillScript( CCharacter* character, CSkills* thisskill )
                     return false;
                 }
 
-                if((GServer->NPCData[thisskill->svalue1]->tab1+tempplayer->cur_gauge)>tempplayer->summon_gauge)
+                if(((int)(GServer->NPCData[thisskill->svalue1]->tab1) + tempplayer->cur_gauge) > tempplayer->summon_gauge)
                 {
                     Log(MSG_WARNING,"Player %s tries to summon %i but won't have enough gauge (%i+%u>%i)",tempplayer->CharInfo->charname,thisskill->svalue1,tempplayer->cur_gauge,GServer->NPCData[thisskill->svalue1]->tab1,tempplayer->summon_gauge);
                     return false;
@@ -720,8 +720,17 @@ CDrop* CWorldServer::GetPYDrop( CMonster* thismon, UINT droptype )
     {
         newdrop->item->socketed = false;
     }
-    newdrop->item->appraised = false;
-    newdrop->item->stats = 0;
+	int randomNumber = (rand () % 100) + 1;
+	if (randomNumber > 80)
+	{
+		newdrop->item->stats = (rand () % 299) + 1;
+	}
+	else
+		newdrop->item->stats = 0;
+	if (newdrop->item->stats != 0)
+		newdrop->item->appraised = true;
+	else
+		newdrop->item->appraised = false;
     newdrop->item->count = 1;
 
     //chamod = a modifier based on the character's CHA stat. Increases the number of drops
@@ -1226,8 +1235,19 @@ CDrop* CWorldServer::GetPYDropAnd( CMonster* thismon, UINT droptype )
     {
         newdrop->item->socketed = false;
     }
-    newdrop->item->appraised = false;
-    newdrop->item->stats = 0;
+    
+	int randomNumber = (rand () % 100) + 1;
+	if (randomNumber > 80)
+	{
+		newdrop->item->stats = (rand () % 299) + 1;
+	}
+	else
+		newdrop->item->stats = 0;
+	if (newdrop->item->stats != 0)
+		newdrop->item->appraised = true;
+	else
+		newdrop->item->appraised = false;
+
     newdrop->item->count = 1;
 
     //chamod = a modifier based on the character's CHA stat. Increases the number of drops

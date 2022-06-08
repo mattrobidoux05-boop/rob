@@ -1172,7 +1172,7 @@ struct CDrop
 	unsigned amount;
 	CItem* item;
 	time_t droptime;
-	unsigned short owner;
+	DWORD owner;
     class CParty* thisparty;
 };
 

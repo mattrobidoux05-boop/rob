@@ -67,8 +67,8 @@ struct STATS
     unsigned int MaxHP;
     unsigned int MaxMP;
     */
-    unsigned long long MaxHP;
-    unsigned long long MaxMP;
+    long long MaxHP;
+    long long MaxMP;
 
 
     unsigned int MagicAttack;
