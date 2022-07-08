@@ -1006,7 +1006,7 @@ unsigned int CPlayer::GetAttackPower( )
 
     if(Status->Stance != DRIVING)//Walking, Running, Fighting, ...  Stats
     {
-        if(items[7].itemnum!=0 && items[7].count>0 && items[7].durability>0)
+        if(items[7].itemnum != 0 && items[7].count > 0 && items[7].durability > 0)
         {
             //LMA:
             //TODO: refine 15 is possible now! bogus values for refines after 9.

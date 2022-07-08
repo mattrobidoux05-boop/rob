@@ -2141,7 +2141,7 @@ bool CWorldServer::LoadEquip( )
             }
 
             //All files from itemtype 1 to 10 are loaded here, it's a test for weapons I guess.
-            if (j == WEAPON)				//applies to weapons only
+            if (j + 1 == WEAPON)				//applies to weapons only. needs to be +1 because J goes from 0 to 8
             {
 				newequip->attackdistance	= STB_ITEM[j].rows[i][33];
 				newequip->attackpower		= STB_ITEM[j].rows[i][35];

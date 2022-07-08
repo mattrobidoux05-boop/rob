@@ -548,70 +548,87 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
     }
     reduceItemsLifeSpan( false );
     Enemy->OnBeAttacked( this );
-    float levelmult = (float) Stats->Level / Enemy->Stats->Level;
-    if(levelmult > 2)levelmult = 2;
+    //float levelmult = (float) Stats->Level / Enemy->Stats->Level;
+    //if(levelmult > 2)levelmult = 2;
     float atkdefmult = 0;
     float attack = 0;
-    float constant = 4;
-    if(Stats->MagicAttack == 1)
-    {
-        atkdefmult = (float) Stats->Attack_Power / (Enemy->Stats->Magic_Defense);
-    }
-    else
-    {
-        atkdefmult = (float) Stats->Attack_Power / (Enemy->Stats->Defense);
-    }
-    attack = Stats->Attack_Power * levelmult * atkdefmult / constant;
-
-    if(attack < 5) attack = 5;
-    float d_attack = attack / 100;
-    float mod = GServer->RandNumber( 0, 10 ) * d_attack;
-    attack += mod;
-    long int hitpower = (long int)floor(attack);
-    if(IsPlayer( )) //temp fix to find balance btw monster and player
-        hitpower = (long int)floor(attack * (GServer->Config.PlayerDmg/100.00));
-    if(IsMonster( )) //temp fix to find balance btw monster and player
-        hitpower = (long int)floor(attack * (GServer->Config.MonsterDmg/100.00));
-
-    if(IsPlayer())//Add Dmg
-    {
-        if( Stats->ExtraDamage_add !=0 )
-        {
-            long int hitsave = hitpower;
-            hitpower += ((hitpower * Stats->ExtraDamage_add) / 100);
-            if(GServer->ServerDebug)
-                Log(MSG_INFO,"ExtraDmg Normal atk: before %i, after %i (ED: %i)",hitsave,hitpower,Stats->ExtraDamage_add);
-        }
-    }
-
-    bool critical = false;
-    if(hitpower<=0)
+	float hitchance = 0;
+    float constant = 3;
+	long int hitpower = 0;
+	bool critical = false;
+	//first calculate the hit chance based on accuracy vs dodge
+	hitchance = ((float)Stats->Accuracy / (float)Enemy->Stats->Dodge) * 50;
+	if (hitchance > 95)
+		hitchance = 95;		//limit maximum hitchance to 95%
+	//Let's see if we successfully hit or not
+	float DidWeHit = GServer->RandNumber (0, 100);
+	if (DidWeHit < hitchance)
+	{			//Success. Now we check Attack Power against Defence
+		if (Stats->MagicAttack == 1)
+		{
+			hitpower = ((float)Stats->Attack_Power *((float)Stats->Attack_Power / (float)(Enemy->Stats->Magic_Defense)) * 50 / 100);// * levelmult;
+			hitpower *= constant;
+			//atkdefmult = (float)Stats->Attack_Power / (Enemy->Stats->Magic_Defense);
+		}
+		else
+		{
+			hitpower = ((float)Stats->Attack_Power *((float)Stats->Attack_Power / (float)(Enemy->Stats->Defense)) * 50 / 100);// * levelmult;
+			atkdefmult = (float)Stats->Attack_Power / (Enemy->Stats->Defense);
+			hitpower *= constant;
+		}
+		if (hitpower > Stats->Attack_Power * 2)
+			hitpower = Stats->Attack_Power * 2;		//limiter. Cannot be greater than attack power * 2
+		if (hitpower < 1) 
+			hitpower = 1;							// since we did hit successfully we should have at least some damage
+		
+		if(IsPlayer( )) //temp fix to find balance btw monster and player
+			hitpower = (long int)floor(hitpower * (GServer->Config.PlayerDmg/100.00));
+		if(IsMonster( )) //temp fix to find balance btw monster and player
+			hitpower = (long int)floor(hitpower * (GServer->Config.MonsterDmg/100.00));
+		if(IsPlayer() && hitpower > 0)//Add Dmg
+		{
+			if( Stats->ExtraDamage_add !=0 )
+			{
+				long int hitsave = hitpower;
+				hitpower += ((hitpower * Stats->ExtraDamage_add) / 100);
+				if(GServer->ServerDebug)
+					Log(MSG_INFO,"ExtraDmg Normal atk: before %i, after %i (ED: %i)",hitsave,hitpower,Stats->ExtraDamage_add);
+			}
+		}
+		//Lets check for critical chance
+		
+		if (GServer->RandNumber (0, 700) < Stats->Critical)
+		{
+			hitpower = (long int)floor (hitpower * 1.5);
+			critical = true;
+		}
+		//add some random variation. 
+		float HitMod = hitpower / 10;
+		int MyRand = (GServer->RandNumber (0, HitMod)) - (HitMod * 2);
+		//int MidStep = HitMod * MyRand;
+		hitpower += MyRand;
+		// And once more make sure that we didn't dip below 1 damage
+		if (hitpower < 1)
+			hitpower = 1;
+	}
+	else
+	{			//Failed. no need to do anything else
+	}
+	//if hitpower is still zero then this will not do anything.
+    
+    if(hitpower <= 0)	//Just making sure that hitpower didn't end up negative because that would be bad. 
     {
         hitpower = 0;
     }
-    else
-    {
-        if(GServer->RandNumber(0,700)<Stats->Critical)
-        {
-            hitpower = (long int)floor(hitpower*1.5);
-            critical = true;
-        }
-    }
-    // dodge
-    unsigned int hitvalue = (unsigned int)floor(Stats->Accuracy * 50 / Enemy->Stats->Dodge);
-    if(IsMonster( ) && !IsSummon())
-        hitvalue = (unsigned int)floor(Stats->Accuracy * 60 / Enemy->Stats->Dodge);
-    if(hitvalue>100) hitvalue = 99;
-    if(GServer->RandNumber( 0, 100 )>hitvalue)
-        hitpower = 0; // dodged
-    if(!Enemy->IsSummon( ) && Enemy->IsMonster( ))
+   
+    if(!Enemy->IsSummon( ) && Enemy->IsMonster( ) && hitpower > 0)
     {
         Enemy->AddDamage( this, (long long) hitpower );
         Enemy->damagecounter += (long long) hitpower;// is for AI
     }
 
     //Block
-    if(GServer->RandNumber(0, 100) < Stats->Block_Rate){
+    if(GServer->RandNumber(0, 100) < Stats->Block_Rate && hitpower > 0){
         hitpower -= Stats->Blocked_dmg;
         //Log(MSG_DEBUG, "%i Damage has been blocked", Stats->Blocked_dmg);
         if(hitpower <=0){
@@ -619,7 +636,7 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
         }
     }
 	//Damage reflect
-    if(Enemy->Status->ShieldDamage_up != 0xff && ((Stats->HP) > ((long long) (hitpower*(Enemy->shield_reflect) / 100))))
+    if(hitpower > 0 && Enemy->Status->ShieldDamage_up != 0xff && ((Stats->HP) > ((long long) (hitpower*(Enemy->shield_reflect) / 100))))
     {
         Stats->HP -= (long long) (hitpower*(Enemy->shield_reflect) / 100);
         if(GServer->ServerDebug)
