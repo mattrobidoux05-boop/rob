@@ -20,6 +20,7 @@
 */
 #include "character.h"
 #include "worldserver.h"
+#define USE_PERCENT_METHOD
 
 void CCharacter::DoAttack( )
 {
@@ -538,6 +539,7 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
     //LMA: Sometimes it's fired several times, no need to kill several times ;)
     bool is_already_dead = Enemy->IsDead();
 
+
     Position->destiny = Position->current;
 
     //LMA: Log
@@ -557,13 +559,30 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
 	long int hitpower = 0;
 	bool critical = false;
 	//first calculate the hit chance based on accuracy vs dodge
+#ifdef USE_PERCENT_METHOD
+	hitchance = (float)(Stats->Accuracy / ((Stats->Accuracy + Enemy->Stats->Dodge) / 100));
+#else
 	hitchance = ((float)Stats->Accuracy / (float)Enemy->Stats->Dodge) * 50;
+
 	if (hitchance > 95)
-		hitchance = 95;		//limit maximum hitchance to 95%
+		hitchance = 95;		//limit maximum hitchance to 95%. Not necessary in percent method as maximum is always under 100
+#endif
 	//Let's see if we successfully hit or not
 	float DidWeHit = GServer->RandNumber (0, 100);
 	if (DidWeHit < hitchance)
 	{			//Success. Now we check Attack Power against Defence
+#ifdef USE_PERCENT_METHOD
+		if (Stats->MagicAttack == 1)
+		{
+			hitpower = (Stats->Attack_Power /((Stats->Attack_Power + Enemy->Stats->Magic_Defense) / 100)) * (Stats->Attack_Power / 100);
+			// Possibly add a modifier here. If needed
+		}
+		else
+		{
+			hitpower = (Stats->Attack_Power / ((Stats->Attack_Power + Enemy->Stats->Defense) / 100)) * (Stats->Attack_Power / 100);
+			// Possibly add a modifier here. If needed
+		}
+#else
 		if (Stats->MagicAttack == 1)
 		{
 			hitpower = ((float)Stats->Attack_Power *((float)Stats->Attack_Power / (float)(Enemy->Stats->Magic_Defense)) * 50 / 100);// * levelmult;
@@ -585,6 +604,7 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
 			hitpower = (long int)floor(hitpower * (GServer->Config.PlayerDmg/100.00));
 		if(IsMonster( )) //temp fix to find balance btw monster and player
 			hitpower = (long int)floor(hitpower * (GServer->Config.MonsterDmg/100.00));
+#endif
 		if(IsPlayer() && hitpower > 0)//Add Dmg
 		{
 			if( Stats->ExtraDamage_add !=0 )
@@ -621,10 +641,10 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
         hitpower = 0;
     }
    
-    if(!Enemy->IsSummon( ) && Enemy->IsMonster( ) && hitpower > 0)
+    if(!Enemy->IsSummon( ) && Enemy->IsMonster( ) && hitpower > 0)	//This funtion used to track damage done to a monster for exp purposes and for AIP
     {
-        Enemy->AddDamage( this, (long long) hitpower );
-        Enemy->damagecounter += (long long) hitpower;// is for AI
+        Enemy->AddDamage( this, (long long) hitpower );				// NOTE: No actual damage is done to the monster here.
+        Enemy->damagecounter += (long long) hitpower;				// is for AIP
     }
 
     //Block

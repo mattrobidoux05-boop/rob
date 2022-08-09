@@ -181,6 +181,7 @@ struct CROSEServerConfig
     UINT DROP_RATE;
     UINT ItemDropRate;
 	UINT max_refine;
+	UINT no_unequip_during_trade;
     UINT ZULY_RATE;
     UINT AUTOSAVE;
     UINT SAVETIME;

@@ -182,7 +182,7 @@ void CMonster::AddDamage( CCharacter* enemy, long long hitpower)
     {
         player = (CPlayer*) enemy;
     }
-    if(MonsterDrop->firsthit==0 && hitpower > 0)
+    if(MonsterDrop->firsthit == 0 && hitpower > 0)
     {
         MonsterDrop->firsthit = player->CharInfo->charid;
         MonsterDrop->firstlevel = player->Stats->Level;

@@ -1319,6 +1319,8 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
 {
     if(thisclient->Shop->open)
         return true;
+	if (thisclient->Trade->trade_status != 0 && Config.no_unequip_during_trade == 1)
+		return true;
 	WORD srcslot = GETWORD((*P), 0);
 	WORD destslot = GETWORD((*P), 2);
 
@@ -3556,7 +3558,7 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 	BYTE action = GETBYTE( (*P), 0 );
 	thisclient->Trade->trade_target = GETWORD( (*P), 1 );
 	CPlayer* otherclient = GetClientByID( thisclient->Trade->trade_target, thisclient->Position->Map );
-	if (otherclient==NULL) return true;
+	if (otherclient == NULL) return true;
 	if (!thisclient->Session->can_trade || !otherclient->Session->can_trade)
 	{
 	    SendPM(thisclient, "TRADE BLOCKED!!");
@@ -3572,8 +3574,8 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 			ADDWORD( pak, thisclient->clientid );
 			ADDBYTE( pak, 0 );
 			otherclient->client->SendPacket( &pak );
-			thisclient->Trade->trade_status=2;
-			otherclient->Trade->trade_status=1;
+			thisclient->Trade->trade_status = 2;
+			otherclient->Trade->trade_status = 1;
 			break;
 		case 1:
 			// ACCEPT TRADE
@@ -3582,12 +3584,12 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 			ADDWORD( pak, thisclient->clientid );
 			ADDBYTE( pak, 0 );
 			otherclient->client->SendPacket( &pak );
-			thisclient->Trade->trade_status=3;
-			otherclient->Trade->trade_status=3;
-			for(int i=0; i<11; i++) thisclient->Trade->trade_count[i]=0;
-			for(int i=0; i<10; i++) thisclient->Trade->trade_itemid[i]=0;
-			for(int i=0; i<11; i++) otherclient->Trade->trade_count[i]=0;
-			for(int i=0; i<10; i++) otherclient->Trade->trade_itemid[i]=0;
+			thisclient->Trade->trade_status = 3;
+			otherclient->Trade->trade_status = 3;
+			for(int i=0; i<11; i++) thisclient->Trade->trade_count[i] = 0;
+			for(int i=0; i<10; i++) thisclient->Trade->trade_itemid[i] = 0;
+			for(int i=0; i<11; i++) otherclient->Trade->trade_count[i] = 0;
+			for(int i=0; i<10; i++) otherclient->Trade->trade_itemid[i] = 0;
 			break;
 		case 3:
 			RESETPACKET( pak, 0x7c0 );
@@ -3595,10 +3597,10 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 			ADDWORD( pak, thisclient->clientid );
 			ADDBYTE( pak, 0 );
 			otherclient->client->SendPacket( &pak );
-			thisclient->Trade->trade_target=0;
-			otherclient->Trade->trade_target=0;
-			thisclient->Trade->trade_status=0;
-			thisclient->Trade->trade_status=0;
+			thisclient->Trade->trade_target = 0;
+			otherclient->Trade->trade_target = 0;
+			thisclient->Trade->trade_status = 0;
+			thisclient->Trade->trade_status = 0;
 			break;
 		case 4:
 			RESETPACKET( pak, 0x7c0 );
@@ -3606,19 +3608,19 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 			ADDWORD( pak, thisclient->clientid );
 			ADDBYTE( pak, 0 );
 			otherclient->client->SendPacket( &pak );
-			thisclient->Trade->trade_status=4;
+			thisclient->Trade->trade_status = 4;
 			break;
 		case 6:
-			if (thisclient->Trade->trade_status==6)
+			if (thisclient->Trade->trade_status == 6)
 			{
-			    thisclient->Trade->trade_status=4;
+			    thisclient->Trade->trade_status = 4;
 			}
 			else
 			{
-			    thisclient->Trade->trade_status=6;
+			    thisclient->Trade->trade_status = 6;
 			}
 
-			if (otherclient->Trade->trade_status==6)
+			if (otherclient->Trade->trade_status == 6)
             {
 				RESETPACKET( pak, 0x7c0 );
 				// Complete the trade
@@ -3648,8 +3650,8 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 
 				// Update the zuly
 				//LMA: anti hack...
-				long long zulythis=0;
-				long long zulyother=0;
+				long long zulythis = 0;
+				long long zulyother = 0;
 				zulythis=thisclient->CharInfo->Zulies;
 				zulyother=otherclient->CharInfo->Zulies;
 
@@ -3799,8 +3801,8 @@ bool CWorldServer::pakTradeAction ( CPlayer* thisclient, CPacket* P )
 				SETBYTE( pako, 8, oucount );
 				thisclient->client->SendPacket( &pakt );
 				otherclient->client->SendPacket( &pako );
-				thisclient->Trade->trade_status=0;
-				otherclient->Trade->trade_status=0;
+				thisclient->Trade->trade_status = 0;
+				otherclient->Trade->trade_status = 0;
 			}
 			break;
 	}

@@ -9,5 +9,5 @@
 	ALTER TABLE `items` ADD COLUMN IF NOT EXISTS `restriction` INT(11) NOT NULL DEFAULT '0' AFTER `refine`;
 	ALTER TABLE `items` ADD COLUMN IF NOT EXISTS `usetype` INT(11) NOT NULL DEFAULT '0' AFTER `restriction`;
 	ALTER TABLE `list_config` ADD COLUMN IF NOT EXISTS `max_refine` INT(11) NOT NULL DEFAULT '9' AFTER `item_drop_rate`;
-	
+	ALTER TABLE `list_config` ADD COLUMN IF NOT EXISTS `no_trade_unequip` INT(11) NOT NULL DEFAULT '9' AFTER `max_refine`;
 	
