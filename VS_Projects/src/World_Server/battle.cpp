@@ -558,9 +558,14 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
     float constant = 3;
 	long int hitpower = 0;
 	bool critical = false;
+	float MyAccuraccy = (float) Stats->Accuracy;
+	float EnemyDodge = (float) Enemy->Stats->Dodge;
+	float MyAttack = (float) Stats->Attack_Power;
+	float EnemyDef = (float) Enemy->Stats->Defense;
+	float EnemyMDef = (float) Enemy->Stats->Magic_Defense;
 	//first calculate the hit chance based on accuracy vs dodge
 #ifdef USE_PERCENT_METHOD
-	hitchance = (float)(Stats->Accuracy / ((Stats->Accuracy + Enemy->Stats->Dodge) / 100));
+	hitchance = MyAccuraccy / ((MyAccuraccy + EnemyDodge) / 100);
 #else
 	hitchance = ((float)Stats->Accuracy / (float)Enemy->Stats->Dodge) * 50;
 
@@ -574,12 +579,12 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
 #ifdef USE_PERCENT_METHOD
 		if (Stats->MagicAttack == 1)
 		{
-			hitpower = (Stats->Attack_Power /((Stats->Attack_Power + Enemy->Stats->Magic_Defense) / 100)) * (Stats->Attack_Power / 100);
+			hitpower = (MyAttack /((MyAttack + EnemyMDef) / 100)) * (MyAttack / 100);
 			// Possibly add a modifier here. If needed
 		}
 		else
 		{
-			hitpower = (Stats->Attack_Power / ((Stats->Attack_Power + Enemy->Stats->Defense) / 100)) * (Stats->Attack_Power / 100);
+			hitpower = (MyAttack / ((MyAttack + EnemyDef) / 100)) * (MyAttack / 100);
 			// Possibly add a modifier here. If needed
 		}
 #else

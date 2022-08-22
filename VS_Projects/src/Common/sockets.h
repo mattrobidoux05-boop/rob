@@ -50,7 +50,7 @@
     #define SOCKADDR struct sockaddr
     #define closesocket close
 #endif
-#include <mysql.h>
+#include "..\..\3rd_party\mysql\include\mysql.h"
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
@@ -61,7 +61,7 @@
 #include <time.h>
 #include <assert.h>
 #include <math.h>
-#include <pthread.h>
+#include "..\..\3rd_party\pthread\include\pthread.h"
 //#include <vector>
 #include <map>  //LMA: special for Drakia ^_^ (testing)
 #include <csignal>
