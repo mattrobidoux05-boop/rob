@@ -4325,13 +4325,17 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 					flag = true;
 				}
 				else
+				{ 
 					thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);			//Totally not sure about this but at least it should be fine for return scrolls now
+					flag = true;
+				}
 			}
 
 		break;
 		case 314:		/// Skillbooks
 			{
 				flag = LearnSkill (thisclient, useitem->skill_number);
+				flag = true;
 			}
 		break;
 		case 315:		/// repair hammer
