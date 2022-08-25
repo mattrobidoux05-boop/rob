@@ -4285,7 +4285,7 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 					thisclient->Stats->HP += useitem->affected_Amount;
 					flag = true;
 				}
-				if (useitem->affected_Stat == 16)		//MP
+				if (useitem->affected_Stat == 17)		//MP
 				{
 					thisclient->Stats->MP += useitem->affected_Amount;
 					flag = true;
