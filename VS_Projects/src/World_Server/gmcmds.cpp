@@ -2695,12 +2695,13 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
          else if(strcmp(tmp, "aspd")==0)
          {
              char buffer2[200];
-             sprintf ( buffer2, "My attack speed is %f", thisclient->Stats->Attack_Speed);
+             sprintf ( buffer2, "My attack speed is %i", thisclient->Stats->Attack_Speed);
              SendPM(thisclient, buffer2);
          }
          else if(strcmp(tmp, "aspdp") == 0)
          {
               SendPM(thisclient, "\nMy attack speed percent is %f", thisclient->Stats->Attack_Speed_Percent);
+			  tmp = tmp;
          }
          else if(strcmp(tmp, "stamina")==0)
          {

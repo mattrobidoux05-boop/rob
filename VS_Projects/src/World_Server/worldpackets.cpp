@@ -1018,7 +1018,7 @@ bool CWorldServer::pakDoDrop( CPlayer* thisclient, CPacket* P )
         // fixed by tomciaaa [item count drop correctly and dissaper from inventory]
         bool flag = false;
 		//if(thisclient->items[slot].itemtype >= 10 && thisclient->items[slot].itemtype <= 13)	//
-		if (thisclient->itemmallitems[slot].IsStackable())		// can we stack the item? type 10, 11 or 12
+		if (thisclient->items[slot].IsStackable())		// can we stack the item? type 10, 11 or 12
         {
             if(thisclient->items[slot].count < amount)
             {
@@ -1039,14 +1039,23 @@ bool CWorldServer::pakDoDrop( CPlayer* thisclient, CPacket* P )
 		thisdrop->item			= new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
 		Clearitem (thisdrop->item);
 		thisdrop->item = thisdrop->item->GetCItem (thisclient->items[slot].itemtype, thisclient->items[slot].itemnum);	// get data for the base version of the item
+		//thisdrop->item = &thisclient->items[slot];
 		//assert(thisdrop);
 		thisdrop->clientid		= GetNewClientID();
 		thisdrop->pos			= RandInCircle( thisclient->Position->current, 3 );
 		thisdrop->posMap		= thisclient->Position->Map;
 		thisdrop->droptime		= time(NULL);
 		thisdrop->amount		= amount;
-		//thisdrop->item			= &thisclient->items[slot];
 		thisdrop->item->count	= amount;
+		if (!thisclient->items[slot].IsStackable ())
+		{																		//has to be equipable to do this
+			thisdrop->item->lifespan = thisclient->items[slot].lifespan;
+			thisdrop->item->refine = thisclient->items[slot].refine;
+			thisdrop->item->durability = thisclient->items[slot].durability;
+			thisdrop->item->durabLeft = thisclient->items[slot].durabLeft;
+			thisdrop->item->stats = thisclient->items[slot].stats;
+			thisdrop->item->socketed = thisclient->items[slot].socketed;
+		}
 		thisdrop->owner = 0;
 		CMap* map = MapList.Index[thisdrop->posMap];
 		map->AddDrop( thisdrop );

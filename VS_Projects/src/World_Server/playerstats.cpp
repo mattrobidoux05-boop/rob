@@ -2606,7 +2606,7 @@ float CPlayer::GetAttackSpeedPercent()
     float paspeed = 0;//Passive Skill % Value
     UINT weapontype = 0;
     weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
-
+	paspeed = GServer->EquipList[WEAPON].Index[items[7].itemnum]->attackspeed;
     switch(weapontype)//Aspeed By Weapon Type And Passive Skills
     {
         case ONE_HAND_SWORD:
@@ -5050,6 +5050,7 @@ void CPlayer::SetStats( )
     //end
 	Stats->MagicAttack = GetMagicAttack( );
     Stats->Attack_Power = GetAttackPower( );
+	//Stats->Attack_Power = 10;						//temporary test code to limit attack power
     Stats->Defense = GetDefense( );
     Stats->Critical = GetCritical( );
     Stats->Move_Speed = GetMoveSpeed( );
