@@ -230,6 +230,16 @@ CNPC* CMap::GetNPCInMap( UINT id )
     return NULL;
 }
 
+CNPC* CMap::GetNPCInMapByType (UINT npcType) 
+{
+	for (UINT i = 0; i < NPCList.size(); i++)
+	{
+		if (NPCList.at (i)->npctype == npcType)
+			return NPCList.at (i);
+	}
+	return NULL;
+}
+
 //LMA: Used for QSD.
 CNPC* CMap::GetNPCInMapQSD( UINT id )
 {

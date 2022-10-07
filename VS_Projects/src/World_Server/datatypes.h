@@ -967,6 +967,12 @@ struct CNPC {
 	clock_t lastAiUpdate;   //LMA: AIP.
 	bool	buffbot;
 	DWORD	buffpower;
+
+	bool	initComplete = false;
+	bool	canRepair = false;						// FK: Added to be read directly from the database. This elimiates the 'blacklist' in pakRepairItem
+	uint32  id;										// PY: Added so that each NPC actually has a unique identifier that can be loaded in from the database. For use in addressing NPCs via GM commands
+	std::string name = "";
+	bool	active = "false";						// PY: Added so that some NPCs can be turned on or off either on load or during server operations
 };
 
 // Item data object

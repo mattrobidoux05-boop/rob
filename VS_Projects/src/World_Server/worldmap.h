@@ -60,6 +60,7 @@ class CMap
     CPlayer* GetCharIDInMap( DWORD id );
     CDrop* GetDropInMap( UINT id );
     CNPC* GetNPCInMap( UINT id );
+	CNPC* GetNPCInMapByType (UINT npcType);			//PY returns the npc based on the list_npc.stb reference row (montype)
     CNPC* GetNPCInMapQSD( UINT id );
     void UpdateTime( );
     void CleanDrops( );

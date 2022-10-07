@@ -1490,6 +1490,7 @@ bool CWorldServer::LoadNPCs( )
 		thisnpc->pos.x = (float)atof(row[3]);
 		thisnpc->pos.y = (float)atof(row[4]);
 		thisnpc->thisnpc = GetNPCDataByID( thisnpc->npctype );
+		thisnpc->name = row[8];
 		if( thisnpc->thisnpc == NULL)
 		{
            Log(MSG_LOAD,"The NPC %i has not been found!, it won't be displayed",thisnpc->npctype);
@@ -1498,6 +1499,7 @@ bool CWorldServer::LoadNPCs( )
         }
 
         NpcNameList[thisnpc->npctype]=_strdup(row[8]);    //LMA: NPC Name list.
+		thisnpc->name = row[8];
 
         thisnpc->thisnpc->dialogid = atoi(row[5]); //This is global to NPC type (original dialog)
         //thisnpc->dialog=thisnpc->thisnpc->dialogid;

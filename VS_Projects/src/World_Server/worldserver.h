@@ -442,6 +442,11 @@ class CWorldServer : public CServerSocket
         bool pakGMBan( CPlayer* thisclient, char* name );
         bool pakGMInfo(CPlayer* thisclient, char* name);
         bool pakGMNpc(CPlayer* thisclient, int npcid, int dialogid,int eventid);
+		bool pakSetNPCDir (CPlayer* thisclient, CNPC* thisNPC, float dir);
+		void pakMoveNPC (CPlayer* thisclient, CNPC* thisNPC);
+		void pakSaveNPCDir (CNPC* thisNPC);
+		void pakSaveNPCPos (CNPC* thisNPC);
+		void pakAddNPC (CPlayer* thisclient, CNPC* thisNPC);
         bool pakGMUnion(CPlayer* thisclient, char* name, int which_union);      //LMA: UW.
         bool pakGMUnionPoints(CPlayer* thisclient, char* name, int nb_points);    //LMA: giving faction points
       	bool pakGMGotomap( CPlayer* thisclient, int map, bool no_qsd_zone=false);

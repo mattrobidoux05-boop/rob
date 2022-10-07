@@ -2723,6 +2723,95 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
          }
 		 return true;
     }
+	if (strcmp (command, "npcdir") == 0) {
+		if (Config.Command_Npc > thisclient->Session->accesslevel)
+			return true;
+		UINT npctype = 0;
+		float dir = 0;
+		if ((tmp = strtok (NULL, " ")) != NULL)
+			npctype = atoi (tmp);
+		if ((tmp = strtok (NULL, " ")) != NULL)
+			dir = atof (tmp);
+		UINT map = thisclient->Position->Map;
+		if (!npctype == 0) {
+			CNPC* thisNPC = MapList.Index[map]->GetNPCInMapByType (npctype);
+			if (thisNPC == NULL) {
+				SendPM (thisclient, "Could not find an instance of NPC %i in this map", npctype);
+				return true;
+			}
+			SendPM (thisclient, "NPC %s rotated to angle %f", thisNPC->name.c_str (), dir);
+			return pakSetNPCDir (thisclient, thisNPC, dir);
+		}
+		else {
+			SendPM (thisclient, "You forgot to add npctype to your command");
+		}
+		return true;
+	}
+	if (strcmp (command, "movenpc") == 0) {				//moves the selected NPC to my exact position
+		if (Config.Command_Npc > thisclient->Session->accesslevel)
+			return true;
+		UINT npctype = 0;
+		if ((tmp = strtok (NULL, " ")) != NULL)
+			npctype = atoi (tmp);
+		UINT map = thisclient->Position->Map;
+		if (!npctype == 0) {
+			CNPC* thisNPC = MapList.Index[map]->GetNPCInMapByType (npctype);
+			if (thisNPC == NULL) {
+				SendPM (thisclient, "Could not find an instance of NPC %i in this map", npctype);
+				return true;
+			}
+			pakMoveNPC (thisclient, thisNPC);
+			SendPM (thisclient, "NPC %s has been moved", thisNPC->name.c_str ());
+		}
+		else {
+			SendPM (thisclient, "You forgot to add npctype to your command");
+		}
+		return true;
+	}
+	/// WARNING!! This is a PERMANENT Change in your database
+	if (strcmp (command, "savenpc") == 0) {					//saves position and facing of specified NPC to the database. 
+		if (Config.Command_Npc > thisclient->Session->accesslevel)
+			return true;
+		UINT npctype = 0;
+		if ((tmp = strtok (NULL, " ")) != NULL)
+			npctype = atoi (tmp);
+		UINT map = thisclient->Position->Map;
+		if (!npctype == 0) {
+			CNPC* thisNPC = MapList.Index[map]->GetNPCInMapByType (npctype);
+			if (thisNPC == NULL) {
+				SendPM (thisclient, "Could not find an instance of NPC %i in this map", npctype);
+				return true;
+			}
+			pakSaveNPCPos (thisNPC);
+			SendPM (thisclient, "NPC %s position data saved to the database", thisNPC->name.c_str ());
+		}
+		else {
+			SendPM (thisclient, "You forgot to add npctype to your command");
+		}
+		return true;
+	}
+	/// WARNING!! SO IS THIS. it will ADD a new npc to your database
+	if (strcmp (command, "addnpc") == 0) {					//saves position and facing of specified NPC to the database. 
+		if (Config.Command_Npc > thisclient->Session->accesslevel)
+			return true;
+		UINT npctype = 0;
+		if ((tmp = strtok (NULL, " ")) != NULL)
+			npctype = atoi (tmp);
+		UINT map = thisclient->Position->Map;
+		if (!npctype == 0) {
+			CNPC* thisNPC = MapList.Index[map]->GetNPCInMapByType (npctype);
+			if (thisNPC == NULL) {
+				SendPM (thisclient, "Could not find an instance of NPC %i in this map", npctype);
+				return true;
+			}
+			pakAddNPC (thisclient, thisNPC);
+			SendPM (thisclient, "NPC %s position data added to the database", thisNPC->name.c_str ());
+		}
+		else {
+			SendPM (thisclient, "You forgot to add npctype to your command");
+		}
+		return true;
+	}
     if(strcmp(command, "npc")==0)
     {
         if(Config.Command_Npc > thisclient->Session->accesslevel)
@@ -6282,6 +6371,56 @@ bool CWorldServer::pakGMNpc(CPlayer* thisclient, int npcid,int dialogid,int even
     ADDBYTE( pak, 0 );
     thisclient->client->SendPacket( &pak );
 	return true;
+}
+
+//Set the facing of an NPC because sometimes they are completely wrong
+bool CWorldServer::pakSetNPCDir (CPlayer* thisclient, CNPC* thisNPC, float dir) {
+	UINT map = thisclient->Position->Map;
+	thisNPC->dir = dir;														//Sets the NPC facing direction
+	thisclient->ClearObject (thisNPC->clientid);							//Unspawn the NPC at my client
+	for (UINT i = 0; i < thisclient->VisibleNPCs.size (); i++) {				//Remove the NPCs clientid from my visibility list
+		if (thisNPC == thisclient->VisibleNPCs.at (i)) {			//should re-appear at the next refresh cycle
+			thisclient->VisibleNPCs.erase (thisclient->VisibleNPCs.begin () + i);
+			break;
+		}
+	}
+	//bool refresh = pakGMTele (thisclient, thisclient->Position->Map, thisclient->Position->current.x, thisclient->Position->current.y);
+	return true;
+}
+void CWorldServer::pakMoveNPC (CPlayer* thisclient, CNPC* thisNPC) {
+	UINT map = thisclient->Position->Map;
+
+	thisNPC->pos = thisclient->Position->current;							//move the NPC to my current location
+	thisclient->ClearObject (thisNPC->clientid);							//Unspawn the NPC at my client
+	for (UINT i = 0; i < thisclient->VisibleNPCs.size (); i++) {				//Remove the NPCs clientid from my visibility list
+		if (thisNPC == thisclient->VisibleNPCs.at (i)) {			//should re-appear at the next refresh cycle
+			thisclient->VisibleNPCs.erase (thisclient->VisibleNPCs.begin () + i);
+			break;
+		}
+	}
+	//bool refresh = pakGMTele (thisclient, thisclient->Position->Map, thisclient->Position->current.x, thisclient->Position->current.y);
+	return;
+}
+
+//save the direction of an NPC to the database once you are happy with it
+void CWorldServer::pakSaveNPCDir (CNPC* thisNPC) {
+	GServer->DB->QExecute ("UPDATE list_npcs SET dir=%f WHERE id='%i'", thisNPC->dir, thisNPC->id);
+	return;
+}
+
+//save the direction and position of an NPC to the database once you are happy with it
+void CWorldServer::pakSaveNPCPos (CNPC* thisNPC) {
+	GServer->DB->QExecute ("UPDATE list_npcs SET x=%f, y=%f, dir=%f WHERE id='%i'", thisNPC->pos.x, thisNPC->pos.y, thisNPC->dir, thisNPC->id);
+	return;
+}
+
+//Add a new NPC to the database once you are happy with it
+void CWorldServer::pakAddNPC (CPlayer* thisclient, CNPC* thisNPC) {
+	//GServer->DB->QExecute ("INSERT list_npcs SET x=%f, y=%f, dir=%f WHERE id='%i'", thisNPC->pos.x, thisNPC->pos.y, thisNPC->dir, thisNPC->id);
+	GServer->DB->QExecute ("INSERT INTO list_npcs (name, type, map, dir, x, y, dialogid, eventid, tempdialogid, extra_param, cnrepair) VALUES (%s, %i,'%i','%f',%f,'%f', 0, 0, 0, 0)",
+		thisNPC->name, thisNPC->npctype, thisclient->Position->Map, thisNPC->dir, thisNPC->pos.x, thisNPC->pos.y);
+		
+	return;
 }
 
 // Give Item to Player

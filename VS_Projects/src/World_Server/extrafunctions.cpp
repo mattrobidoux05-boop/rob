@@ -396,7 +396,7 @@ bool CWorldServer::IsVisible( CPlayer* thisclient, CDrop* thisdrop )
 bool CWorldServer::IsVisible( CPlayer* thisclient, CNPC* thisnpc )
 {
 	for(unsigned j=0; j<thisclient->VisibleNPCs.size(); j++) {
-		if (thisnpc==thisclient->VisibleNPCs.at(j)) return true;
+		if (thisnpc == thisclient->VisibleNPCs.at(j)) return true;
 	}
 	return false;
 }
