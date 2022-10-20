@@ -629,7 +629,7 @@ void CCharacter::NormalAttack( CCharacter* Enemy )
 		}
 		//add some random variation. 
 		float HitMod = hitpower / 10;
-		int MyRand = (GServer->RandNumber (0, HitMod)) - (HitMod * 2);
+		int MyRand = (GServer->RandNumber (0, HitMod * 2)) - HitMod;		//range of 90% to 110%
 		//int MidStep = HitMod * MyRand;
 		hitpower += MyRand;
 		// And once more make sure that we didn't dip below 1 damage

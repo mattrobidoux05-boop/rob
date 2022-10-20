@@ -2137,20 +2137,20 @@ UINT CWorldServer::ReturnItemType( CPlayer* thisclient, int slot )
 //number from 40 to (40+70-1)!
 UINT CWorldServer::RandNumber( UINT init, UINT range, UINT seed )
 {
-    if(seed!=0)
+    if(seed != 0)
         srand(seed);
     if(range>RAND_MAX)
     {
         UINT max = (UINT)GServer->round(sqrt((double)range));
-        UINT num1 = init+int(max*rand()/(RAND_MAX + 1.0));
-        UINT num2 = init+int(max*rand()/(RAND_MAX + 1.0));
-        UINT num3 = init+int(max*rand()/(RAND_MAX + 1.0));
-        UINT res = (num1 * num2)+num3;
+        UINT num1 = init + int(max * rand() / (RAND_MAX + 1.0));
+        UINT num2 = init + int(max * rand() / (RAND_MAX + 1.0));
+        UINT num3 = init + int(max * rand() / (RAND_MAX + 1.0));
+        UINT res = (num1 * num2) + num3;
         return res>range?range:res;
     }
     else
     {
-        UINT ranum = init+int(range*rand()/(RAND_MAX + 1.0));
+        UINT ranum = init + int(range * rand() / (RAND_MAX + 1.0));
         return ranum;
     }
 

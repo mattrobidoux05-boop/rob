@@ -8102,10 +8102,11 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
 // Repair (NPC and tool)
 bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_type)
 {
-    BYTE slot_tool=0;
+    BYTE slot_tool = 0;
     BYTE slot = GETBYTE((*P),2);
     if(!CheckInventorySlot( thisclient, slot)) return false;
     if(thisclient->items[slot].count < 1) return true;
+	bool repair = true;
 
     //LMA: We have NPC or tool repair, comes from different packet.
     switch( packet_type)
@@ -8136,7 +8137,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 			liste_npc[9]=2127;  //Mahyr
 
             bool is_found=false;
-            int k=0;
+            int k = 0;
             for (k=0;k<10;k++)
             {
                 if(testnpc->npctype==liste_npc[k])
@@ -8166,7 +8167,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
         case 2:
         {
             //Tool repair.
-            slot_tool=GETBYTE((*P),0);
+            slot_tool = GETBYTE((*P),0);
             //let's check if we have a tool in stock :)
             if(!CheckInventorySlot( thisclient, slot_tool)) return false;
             if(thisclient->items[slot_tool].count < 1)
@@ -8182,31 +8183,46 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
                 return true;
             }
 
-            //it's a good tool, let's take one of them.
-            thisclient->items[slot_tool].count--;
-            if (thisclient->items[slot_tool].count == 0)
-                ClearItem( thisclient->items[slot_tool] );
+            
 
             //Ok now the quality of the tool :)
-            if (UseList.Index[thisclient->items[slot_tool].itemnum]->quality<=50)
+            if (UseList.Index[thisclient->items[slot_tool].itemnum]->quality <= 50)		//reroll hammer quality is 60 so it doesn't go through here
             {
                 //standard quality, so durability goes away...
 				UINT Raretype = EquipList[thisclient->items[slot].itemtype].Index[thisclient->items[slot].itemnum]->rare_type;
 
 				if (Raretype < 11)
 				{ 
-					thisclient->items[slot].durability-=1;
-					if(thisclient->items[slot].durability<=0)
-						thisclient->items[slot].durability=1;
+					thisclient->items[slot].durability -= 1;
+					if(thisclient->items[slot].durability <= 1)
+						thisclient->items[slot].durability = 1;
 				}
             }
-
+			if (thisclient->items[slot_tool].itemnum == 292)		//PY: hijacked this code to make a reroll hammer
+			{
+				repair = false;
+				if (thisclient->items[slot_tool].stats < 300)
+				{
+					int newStat = RandNumber (1, 299);
+					thisclient->items[slot_tool].stats = newStat;
+					SendPM (thisclient, "Item Stat value has been re-rolled and is now %i", newStat);
+				}
+				else
+				{
+					SendPM (thisclient, "Cannot re-roll stats on this item because it has a gem");
+					return true;
+				}
+			}
+			// now take the tool away. One of them if its a stack
+			thisclient->items[slot_tool].count--;
+			if (thisclient->items[slot_tool].count == 0)
+				ClearItem (thisclient->items[slot_tool]);
         }
         break;
 
     }
-
-    thisclient->items[slot].lifespan = 100;
+	if(repair == true)			//repair = false if it's a reroll hammer so don't modify the lifespan
+		thisclient->items[slot].lifespan = 100;
 
     //Still TODO: find where prices of storage and repair are and add it to the code.
     if(packet_type == 1)

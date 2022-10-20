@@ -1348,10 +1348,12 @@ int CPlayer::GoodSkill(int skill_id)
         return 3;   //unique
     if (type == 51)
         return 4;   //mileage
-    if (type >= 20 && type <30)
+    if (type >= 20 && type < 30)
         return 0;   //class
     if (type >= 30 && type < 40)
         return 1;   //driving and others?
+	if (type == 2)
+		return 5;	//GM and Dev mastery
 
 
     return -1;
@@ -1360,7 +1362,7 @@ int CPlayer::GoodSkill(int skill_id)
 //LMA: Find a skill offset for cskills...
 int CPlayer::FindSkillOffset(int family)
 {
-    if (family>4)
+    if (family > 4)
     {
         Log(MSG_WARNING,"Bad family in FindSkillOffset (%i)",family);
         return -1;
@@ -1369,20 +1371,20 @@ int CPlayer::FindSkillOffset(int family)
     int begin[5];
     int end[5];
 
-    begin[0]=0;
-    begin[1]=60;
-    begin[2]=320;
-    begin[3]=90;
-    begin[4]=120;
-    end[0]=60;
-    end[1]=90;
-    end[2]=362;
-    end[3]=120;
-    end[4]=320;
+    begin[0] = 0;
+    begin[1] = 60;
+    begin[2] = 320;
+    begin[3] = 90;
+    begin[4] = 120;
+    end[0] = 60;
+    end[1] = 90;
+    end[2] = 362;
+    end[3] = 120;
+    end[4] = 320;
 
-    int res=cur_max_skills[family];
+    int res = cur_max_skills[family];
 
-    if (res<end[family])
+    if (res < end[family])
     {
         cur_max_skills[family]++;
         return res;
@@ -1417,12 +1419,12 @@ bool CPlayer::FindSkill(int family,UINT skill)
 
     for (int k=begin[family];k<end[family];k++)
     {
-        if (cskills[k].thisskill==NULL)
+        if (cskills[k].thisskill == NULL)
         {
             continue;
         }
 
-        if(cskills[k].id==skill)
+        if(cskills[k].id == skill)
         {
             return true;
         }

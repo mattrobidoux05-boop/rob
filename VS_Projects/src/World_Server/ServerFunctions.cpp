@@ -1460,176 +1460,221 @@ bool CWorldServer::TeleportTo ( CPlayer* thisclient, int map, fPoint position )
 //LMA: checking compatible class (for skills)
 bool CWorldServer::CheckCompatibleClass(UINT rclass, UINT player_job)
 {
-    if(rclass==player_job)
+    if(rclass == player_job)
         return true;
 
-    if(player_job>=121&&player_job<=122)
+    if(player_job == 121 || player_job == 122)
     {
-        if(rclass==111)
-        {
+        if(rclass == 111)
             return true;
-        }
         else
-        {
             return false;
-        }
-
     }
 
-    if(player_job>=221&&player_job<=222)
+    if(player_job == 221 || player_job == 222)
     {
-        if(rclass==211)
-        {
+        if(rclass == 211)
             return true;
-        }
         else
-        {
             return false;
-        }
-
     }
 
-    if(player_job>=321&&player_job<=322)
+    if(player_job == 321 || player_job == 322)
     {
-        if(rclass==311)
-        {
+        if(rclass == 311)
             return true;
-        }
         else
-        {
             return false;
-        }
-
     }
 
-    if(player_job>=421&&player_job<=422)
+    if(player_job == 421 || player_job == 422)
     {
-        if(rclass==411)
-        {
+        if(rclass == 411)
             return true;
-        }
         else
-        {
             return false;
-        }
-
     }
 
     Log(MSG_INFO,"Class %i/%i not found?",rclass,player_job);
-
-
     return false;
 }
 
+
+/*
+	0 - already learned
+	1 - he learned
+	2 - not job
+	3 - another skill is absent
+	4 - not status points the (lvl)
+	5 - it is not possible to raise of lvl the skill
+	6 - incorrect number of skill
+	7 - you do not have sufficient sp
+*/
+//receive the specified skill
+bool CWorldServer::GiveSkill (CPlayer* thisclient, UINT skill, bool takeSP)
+{
+	int b = 1;
+	CSkills* thisskill = GetSkillByID (skill);
+	if (thisskill == NULL)
+		return true;		//even though we did not learn this skill we have to return true or else the process will stop
+	if (GServer->SkillList[skill]->skill_tab == 0)
+		b = 6;
+	if (takeSP && thisclient->CharInfo->SkillPoints < thisskill->sp)
+		b = 7;
+	else if (thisskill->clevel > thisclient->Stats->Level)
+		b = 4;
+	if (b == 1)
+	{
+		UINT rclass = 0;
+		if (thisskill->c_class == 41)
+			rclass = 111;
+		else if (thisskill->c_class == 42)
+			rclass = 211;
+		else if (thisskill->c_class == 43)
+			rclass = 311;
+		else if (thisskill->c_class == 44)
+			rclass = 411;
+		else if (thisskill->c_class == 61)
+			rclass = 121;
+		else if (thisskill->c_class == 62)
+			rclass = 122;
+		else if (thisskill->c_class == 63)
+			rclass = 221;
+		else if (thisskill->c_class == 64)
+			rclass = 222;
+		else if (thisskill->c_class == 65)
+			rclass = 321;
+		else if (thisskill->c_class == 66)
+			rclass = 322;
+		else if (thisskill->c_class == 67)
+			rclass = 421;
+		else if (thisskill->c_class == 68)
+			rclass = 422;
+
+		if (CheckCompatibleClass (rclass, thisclient->CharInfo->Job))
+			b = 1;
+		else
+		{
+			Log (MSG_WARNING, "%s:: Incompatible class for skill %u (%u)", thisclient->CharInfo->charname, skill, rclass);
+			b = 2;
+		}
+	}
+	
+	if (b == 1)									// b is still 1 so it passed the first round of checks
+	{
+		for (UINT i = 0; i < 3; i++)			// now we check required skills
+		{
+			if (thisskill->rskill[i] != 0)		// there IS a required skill
+			{
+				UINT rskill = thisclient->GetPlayerSkill (thisskill->rskill[i]);
+				if (rskill == 0xffff)			// did not have required skill
+					b = 3;
+				else
+				{								// did have required skill. better check required level
+					if (thisskill->lskill[i] > thisclient->cskills[rskill].level)
+						b = 5;
+				}
+			}
+		}
+	}
+
+	if (b == 1)									// still good so now we can actually learn the skill
+	{
+		int family = thisclient->GoodSkill (skill);
+		if (family == -1)
+		{
+			Log (MSG_WARNING, "%s:: Can't find family for skill %i", thisclient->CharInfo->charname, skill);
+			b = 6;
+		}
+		else
+		{
+			//Checking if the skill isn't already learned.
+			if (thisclient->FindSkill (family, skill))
+			{
+				b = 0;
+				return true;	//even though we did not learn this skill we have to return true or else the process will stop
+			}
+
+			int index = thisclient->FindSkillOffset (family);
+			if (index == -1)
+				b = 6;
+			else
+			{													// Learn the skill
+				thisclient->cskills[index].id				= skill;
+				thisclient->cskills[index].level			= 1;
+				thisclient->cskills[index].thisskill		= thisskill;
+				thisclient->cskills[index].cooldown_skill	= 0;
+
+				if (takeSP)
+					thisclient->CharInfo->SkillPoints -= thisskill->sp;
+				return true;
+			}
+		}
+	}
+	return true;	//even though we did not learn this skill we have to return true or else the process will stop
+}
 // Learn Skill
-//bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill )
 bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
 {
-    /*
-    0 - already learned
-    1 - he learned
-    2 - not job
-    3 - another skill is absent
-    4 - not status points the (lvl)
-    5 - it is not possible to raise of lvl the skill
-    6 - incorrect number of skill
-    7 - you do not have sufficient sp
-    */
-
     int b=1;
     CSkills* thisskill = GetSkillByID( skill );
-    if( thisskill==NULL )
+    if( thisskill == NULL )
         return false;
 
     //LMA: Is it an empty skill?
-    if(GServer->SkillList[skill]->skill_tab==0)
+    if(GServer->SkillList[skill]->skill_tab == 0)
     {
         Log(MSG_WARNING,"%s:: Incorrect or empty skill %i",thisclient->CharInfo->charname,skill);
         b = 6;
     }
 
-    if(takeSP&&thisclient->CharInfo->SkillPoints<thisskill->sp )
+    if(takeSP && thisclient->CharInfo->SkillPoints < thisskill->sp )
     {
         Log(MSG_WARNING,"%s:: not enough skill points (%u<%u) for skill %u",thisclient->CharInfo->charname,thisclient->CharInfo->SkillPoints,thisskill->sp,skill);
         b = 7;
     }
-    else if( thisskill->clevel>thisclient->Stats->Level )
+    else if( thisskill->clevel > thisclient->Stats->Level )
     {
-        Log(MSG_WARNING,"%s:: incorrect level for skill %u (%u<%u)",thisclient->CharInfo->charname,skill,thisskill->clevel,thisclient->Stats->Level);
-        b = 4;
+		Log(MSG_WARNING,"%s:: incorrect level for skill %u (%u<%u)",thisclient->CharInfo->charname,skill,thisskill->clevel,thisclient->Stats->Level);
+		b = 4;
     }
 
     if(b == 1)
     {
         UINT rclass = 0;
-        for(UINT i=0;i<4; i++)
+        if (thisskill->c_class == 41)
+            rclass = 111;
+            else if (thisskill->c_class == 42)
+            rclass = 211;
+        else if (thisskill->c_class == 43)
+            rclass = 311;
+        else if (thisskill->c_class == 44)
+            rclass = 411;
+        else if (thisskill->c_class == 61)
+            rclass = 121;
+        else if (thisskill->c_class == 62)
+            rclass = 122;
+        else if (thisskill->c_class == 63)
+            rclass = 221;
+        else if (thisskill->c_class == 64)
+            rclass = 222;
+        else if (thisskill->c_class == 65)
+            rclass = 321;
+        else if (thisskill->c_class == 66)
+            rclass = 322;
+        else if (thisskill->c_class == 67)
+            rclass = 421;
+        else if (thisskill->c_class == 68)
+            rclass = 422;
+
+        //LMA: new way, so "old" job skill can be learned...
+        //if(rclass == thisclient->CharInfo->Job)
+        if(CheckCompatibleClass(rclass,thisclient->CharInfo->Job))
+            b = 1;
+        else
         {
-            if (thisskill->c_class[i] == 0)
-            {
-                continue;
-            }
-
-            if (thisskill->c_class[i] == 41)
-            {
-                rclass = 111;
-            }
-             else if (thisskill->c_class[i] == 42)
-            {
-                rclass = 211;
-            }
-            else if (thisskill->c_class[i] == 43)
-            {
-                rclass = 311;
-            }
-            else if (thisskill->c_class[i] == 44)
-            {
-                rclass = 411;
-            }
-            else if (thisskill->c_class[i] == 61)
-            {
-                rclass = 121;
-            }
-            else if (thisskill->c_class[i] == 62)
-            {
-                rclass = 122;
-            }
-            else if (thisskill->c_class[i] == 63)
-            {
-                rclass = 221;
-            }
-            else if (thisskill->c_class[i] == 64)
-            {
-                rclass = 222;
-            }
-            else if (thisskill->c_class[i] == 65)
-            {
-                rclass = 321;
-            }
-            else if (thisskill->c_class[i] == 66)
-            {
-                rclass = 322;
-            }
-            else if (thisskill->c_class[i] == 67)
-            {
-                rclass = 421;
-            }
-            else if (thisskill->c_class[i] == 68)
-            {
-                rclass = 422;
-            }
-
-            //LMA: new way, so "old" job skill can be learned...
-            //if(rclass == thisclient->CharInfo->Job)
-            if(CheckCompatibleClass(rclass,thisclient->CharInfo->Job))
-            {
-                b=1;
-                break;
-            }
-            else
-            {
-                Log(MSG_WARNING,"%s:: Incompatible class for skill %u (%u)",thisclient->CharInfo->charname,skill,rclass);
-                b=2;
-            }
+            Log(MSG_WARNING,"%s:: Incompatible class for skill %u (%u)",thisclient->CharInfo->charname, skill, rclass);
+            b = 2;
         }
     }
     if(b == 1)
@@ -1642,22 +1687,18 @@ bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
                 if(rskill == 0xffff)
                 {
                     Log(MSG_WARNING,"%s:: Necessary skill %u not found to learn %u",thisclient->CharInfo->charname,thisskill->rskill[i],skill);
-                    b=3;
+                    b = 3;
                 }
                 else
                 {
                     if(thisskill->lskill[i] > thisclient->cskills[rskill].level)
                     {
                         Log(MSG_WARNING,"%s:: Necessary skill (%u) level incorrect (%u>%u) to learn %u",thisclient->CharInfo->charname,thisskill->rskill[i],thisskill->lskill[i],thisclient->cskills[rskill].level,skill);
-                        b=5;
+                        b = 5;
                     }
-
                 }
-
             }
-
         }
-
     }
 
     if(b == 1)

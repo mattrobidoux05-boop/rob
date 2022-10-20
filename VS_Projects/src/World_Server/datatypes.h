@@ -1018,7 +1018,9 @@ struct Dialog
 // -----------------------------------------------------------------------------------------
 struct CSkills {
     UINT id;
+	UINT BaseID;
     UINT level;
+	UINT MaxLevel;
     UINT type;
     UINT skill_tab;
     UINT skilltype; // New
@@ -1047,7 +1049,7 @@ struct CSkills {
     UINT weapon[5];
     UINT rskill[3];
     UINT lskill[3];
-    UINT c_class[4];
+    UINT c_class;
     UINT req[2]; // New
     UINT reqam[2]; // New
     UINT zuly;   // New

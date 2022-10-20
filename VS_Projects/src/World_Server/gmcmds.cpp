@@ -2042,7 +2042,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
             return true;
         if ((tmp = strtok(NULL, " "))==NULL) return true; unsigned skillid=atoi(tmp);
         Log( MSG_GMACTION, " %s : /learnskill %i" , thisclient->CharInfo->charname,skillid);
-        if (LearnSkill( thisclient, skillid,false))
+        if (LearnSkill( thisclient, skillid, false))
         {
             SendPM(thisclient,"Skill %i learned with success.",skillid);
         }
@@ -7326,141 +7326,369 @@ bool CWorldServer::pakGMMaxStats( CPlayer* thisclient )
 
 //GM: All Skills {By CrAshInSiDe} - Skills and levels updated by rl2171 & Devilking
 //LMA: Mysql now.
+//PY: Complete rewrite using data from the STBs. no more SQL
 bool CWorldServer::pakGMAllSkill(CPlayer* thisclient, char* name)
 {
-    bool is_ok=false;
-    int nb_skills=0;
+	// bool is_ok = false;
+    // int nb_skills = 0;
     CPlayer* otherclient = GetClientByCharName( name );
-    if(otherclient==NULL)
+    if(otherclient == NULL)
         return true;
 
     int classid = otherclient->CharInfo->Job;
 
+	// first we clear all skills
+	for (int k = 0; k < MAX_ALL_SKILL; k++)
+	{
+		otherclient->cskills[k].id = 0;
+		otherclient->cskills[k].level = 0;
+		otherclient->cskills[k].thisskill = NULL;
+	}
 
-    //LMA: MySQL time.
-    MYSQL_ROW row;
-    MYSQL_RES *result=NULL;
-    //LMA: classid=0 for all classes skills (like uniques, mileages...).
-    //LMA: classid=3 for basic skills.
-    result = DB->QStore("SELECT skillid, skill_level FROM list_skills WHERE (classid=%i OR classid=3 OR classid=0) AND isactive=1 ORDER BY skillid ASC",classid);
-    if(result==NULL) return true;
+	//LMA: resetting the skill offsets.
+	int cur_cskills[5];
+	int end[5];
+	bool first_pm = true;
+	cur_cskills[0] = 0;
+	cur_cskills[1] = 60;
+	cur_cskills[2] = 320;
+	cur_cskills[3] = 90;
+	cur_cskills[4] = 120;
+	end[0] = 60;
+	end[1] = 90;
+	end[2] = 362;
+	end[3] = 120;
+	end[4] = 320;
 
-    if(mysql_num_rows(result)==0)
-    {
-        Log(MSG_INFO,"No skill to add for class %i",classid);
-        DB->QFree( );
-        return true;
-    }
+	for (int i = 0; i < 5; i++)
+	{
+		otherclient->cur_max_skills[i] = cur_cskills[i];
+	}
 
-    //LMA: We delete previous skills to avoid errors (basic, class, unique and mileage ones, so all)...
-    //They will be sorted correctly (if needed) at next startup...
-    for (int k=0;k<MAX_ALL_SKILL;k++)
-    {
-        otherclient->cskills[k].id = 0;
-        otherclient->cskills[k].level = 0;
-        otherclient->cskills[k].thisskill=NULL;
-    }
+	//also clear the quickbar
+	for (int i = 0; i < MAX_QUICKBAR; i++)
+		otherclient->quickbar[i] = 0;
 
-    //LMA: resetting the skill offsets.
-    int cur_cskills[5];
-    int end[5];
-    bool first_pm=true;
-    cur_cskills[0]=0;
-    cur_cskills[1]=60;
-    cur_cskills[2]=320;
-    cur_cskills[3]=90;
-    cur_cskills[4]=120;
-    end[0]=60;
-    end[1]=90;
-    end[2]=362;
-    end[3]=120;
-    end[4]=320;
-
-    for (int i=0;i<5;i++)
-    {
-        otherclient->cur_max_skills[i]=cur_cskills[i];
-    }
-
-    while( row = mysql_fetch_row(result) )
-    {
-        is_ok=true;
-        nb_skills++;
-        if(nb_skills>=MAX_ALL_SKILL)
-        {
-            Log(MSG_WARNING,"Too many skills, aborting");
-            SendPM(thisclient,"Too many skills, aborting");
-            break;
-        }
-
-        //LMA: old version.
-        /*otherclient->cskills[nb_skills-1].id = atoi(row[0]);
-        otherclient->cskills[nb_skills-1].level = atoi(row[1]);*/
-
-        //LMA: New version, we sort the skills from the start...
-        int skillid=atoi(row[0]);
-        int skilllvl=atoi(row[1]);
-        int family=otherclient->GoodSkill(skillid);
-        if(family==-1)
-        {
-            Log(MSG_WARNING,"pakGMAllSkill:: couldn't get the family for skill %i",skillid);
-
-            if(first_pm)
-            {
-                SendPM(thisclient,"Couldn't get the family for skill %i, check server's logs",skillid);
-                first_pm=false;
-            }
-
-            continue;
-        }
-
-        //looking for the right offset.
-        int offset=otherclient->FindSkillOffset(family);
-        if(offset==-1)
-        {
-            if (family>=0&&family<5)
-            {
-                Log(MSG_WARNING,"pakGMAllSkill:: bad offset for family %i (too many skills? Has %i now, max is %i.)",family,otherclient->cur_max_skills[family],end[family]);
-                if(first_pm)
-                {
-                    SendPM(thisclient,"bad offset for family %i (too many skills? Has %i now, max is %i.), check server's logs",family,otherclient->cur_max_skills[family],end[family]);
-                    first_pm=false;
-                }
-
-            }
-            else
-            {
-                Log(MSG_WARNING,"pakGMAllSkill:: bad offset for family %i (wrong family)",family);
-                if(first_pm)
-                {
-                    SendPM(thisclient,"bad offset for family %i (wrong family), check server's logs",family);
-                    first_pm=false;
-                }
-
-            }
-
-            continue;
-        }
-
-        otherclient->cskills[offset].id = skillid;
-        otherclient->cskills[offset].level = skilllvl;
-    }
-
-    DB->QFree( );
-
-    if(is_ok)
-    {
-        SendPM (otherclient, "Relogin to get all skills");
-        otherclient->AttrAllSkills();
-        otherclient->saveskills();
-        otherclient->ResetSkillOffset();
-    }
-    else
-    {
-        SendPM(thisclient, "Can't add skills for this class");
-    }
-
-
+	/// PY: So.... Problem #1 is that the classid comes from a different table that the data used in list_skills.stb
+	/// If we are going to load the skills directly from the STB then we are going to need a big ass switch statement
+	bool result = false;
+	switch (classid)
+	{
+		case 0:		//visitor so I don't get much
+			result = GiveBasicSkills (otherclient);
+			break;
+		case 111:
+			result = GiveSoldierSkills (otherclient);
+			break;
+		case 121:
+			result = GiveKnightSkills (otherclient);
+			break;
+		case 122:
+			result = GiveChampionSkills (otherclient);
+			break;
+		case 211:
+			result = GiveMuseSkills (otherclient);
+			break;
+		case 221:
+			result = GiveMageSkills (otherclient);
+			break;
+		case 222:
+			result = GiveClericSkills (otherclient);
+			break;
+		case 311:
+			result = GiveHawkerSkills (otherclient);
+			break;
+		case 321:
+			result = GiveRaiderSkills (otherclient);
+			break;
+		case 322:
+			result = GiveScoutSkills (otherclient);
+			break;
+		case 411:
+			result = GiveDealerSkills (otherclient);
+			break;
+		case 421:
+			result = GiveBorgeousSkills (otherclient);
+			break;
+		case 422:
+			result = GiveArtisanSkills (otherclient);
+			break;
+	}
+	otherclient->saveskills ();
+	otherclient->SetStats ();
+    
+    SendPM (otherclient, "Relogin to get all skills");
     return true;
+}
+
+bool CWorldServer::GiveBasicSkills (CPlayer* thisclient)
+{
+	// All basic skills use skill tree tab 11
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->skill_tab == 11 && SkillList[i]->level == SkillList[i]->MaxLevel)	//level only equals max level when this instance of the skill is the highest one. No point giving the player a lesser version
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{ 
+				SendPM (thisclient, "Command failed on skillid %i",SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+
+bool CWorldServer::GiveSoldierSkills (CPlayer* thisclient)
+{
+	//Soldier skills require job 41
+	GiveBasicSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 41 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveKnightSkills (CPlayer* thisclient)
+{
+	//knight skills require job 61
+	GiveSoldierSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 61 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveChampionSkills (CPlayer* thisclient)
+{
+	//Champion skills require job 62
+	GiveSoldierSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 62 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveMuseSkills (CPlayer* thisclient)
+{
+	//muse skills require job 41
+	GiveBasicSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 42 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveMageSkills (CPlayer* thisclient)
+{
+	//mage skills require job 63
+	GiveMuseSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 63 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveClericSkills (CPlayer* thisclient)
+{
+	//cleric skills require job 64
+	GiveMuseSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 64 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveDealerSkills (CPlayer* thisclient)
+{
+	//dealer skills require job 44
+	GiveBasicSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 44 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveArtisanSkills (CPlayer* thisclient)
+{
+	//artisan skills require job 68
+	GiveDealerSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 68 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveBorgeousSkills (CPlayer* thisclient)
+{
+	//bourgeous skills require job 67
+	GiveDealerSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 67 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveHawkerSkills (CPlayer* thisclient)
+{
+	//hawker skills require job 43
+	GiveBasicSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 43 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveScoutSkills (CPlayer* thisclient)
+{
+	//scout skills require job 66
+	GiveHawkerSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 66 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveRaiderSkills (CPlayer* thisclient)
+{
+	//raider skills require job 65
+	GiveHawkerSkills (thisclient);
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->c_class == 65 && SkillList[i]->level == SkillList[i]->MaxLevel)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveGMSkills (CPlayer* thisclient)
+{
+	//GM mastery skill requires skilltree tab of 2
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->skill_tab == 2)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	//now give the actual skills
+	//requires tab 41 and required skill 3220
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->skill_tab == 41 && SkillList[i]->rskill[0] == 3220)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+bool CWorldServer::GiveDevSkills (CPlayer* thisclient)
+{
+	return true;
+}
+bool CWorldServer::GiveDrivingSkills (CPlayer* thisclient)
+{
+	//driving skills require a skilltree tab of 30 - 39
+	for (int i = 0; i < GServer->MaximumSkillID; i++)
+	{
+		if (SkillList[i]->skill_tab >= 30 && SkillList[i]->skill_tab <= 39)
+		{
+			if (!GiveSkill (thisclient, SkillList[i]->id, false))
+			{
+				SendPM (thisclient, "Command failed on skillid %i", SkillList[i]->id);
+				return false;
+			}
+		}
+	}
 }
 
 //GM: DeleteSkills {modified from allskill command - rl2171}

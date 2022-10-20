@@ -101,6 +101,7 @@ extern UINT fskill;
 class CWorldServer : public CServerSocket
 {
     public:
+		
         //LMA: static client ID and party ID.
         #ifdef STATICID
         static unsigned last_cid;
@@ -374,6 +375,7 @@ class CWorldServer : public CServerSocket
     	void pakClearUser( CPlayer* thisclient );
 //        bool LearnSkill( CPlayer* thisclient, UINT skill );
         bool LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP = true );
+		bool GiveSkill (CPlayer* thisclient, UINT skill, bool takeSP);
         bool CheckCompatibleClass(UINT rclass, UINT player_job);
    		bool pakAddWishList( CPlayer* , CPacket* );
         bool GiveChestItems( CPlayer* thisclient,UINT chest_slot,CChest* thischest); //LMA: used for chests and slots.
@@ -475,6 +477,25 @@ class CWorldServer : public CServerSocket
     	bool TeleportTo ( CPlayer* thisclient, int map, fPoint position );
     	bool pakCSCharSelect( CPlayer* thisclient, CPacket* P );
     	bool pakCSReady( CPlayer* thisclient, CPacket* P );
+		//----------------- Giving skills
+		bool GiveBasicSkills (CPlayer* thisclient);
+		bool GiveSoldierSkills (CPlayer* thisclient);
+		bool GiveKnightSkills (CPlayer* thisclient);
+		bool GiveChampionSkills (CPlayer* thisclient);
+		bool GiveMuseSkills (CPlayer* thisclient);
+		bool GiveMageSkills (CPlayer* thisclient);
+		bool GiveClericSkills (CPlayer* thisclient);
+		bool GiveDealerSkills (CPlayer* thisclient);
+		bool GiveArtisanSkills (CPlayer* thisclient);
+		bool GiveBorgeousSkills (CPlayer* thisclient);
+		bool GiveHawkerSkills (CPlayer* thisclient);
+		bool GiveScoutSkills (CPlayer* thisclient);
+		bool GiveRaiderSkills (CPlayer* thisclient);
+		bool GiveGMSkills (CPlayer* thisclient);
+		bool GiveDevSkills (CPlayer* thisclient);
+		bool GiveDrivingSkills (CPlayer* thisclient);
+	
+
 
     	//----------------- Server StartUp Functions (startup.cpp)
     	bool LoadSTBData( );
@@ -766,6 +787,7 @@ class CWorldServer : public CServerSocket
         //vector<CBreakList*>         BreakList;
         CBreakList                 **BreakList;   //LMA: new way.
         int                     maxBreak;
+		int						MaximumSkillID = 0;
 
         // console
         bool handleCommand( char* );

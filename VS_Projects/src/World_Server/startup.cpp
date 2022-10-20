@@ -796,31 +796,32 @@ bool CWorldServer::LoadStatusData( )
 bool CWorldServer::LoadSkillData( )
 {
 	Log( MSG_LOAD, "Skills data - STB        " );
+	//Log (MSG_DEBUG, "Loading skills data");
     for (unsigned int i = 0; i<STB_SKILL.rowcount;i++)
     {
         CSkills* newskill = new (nothrow) CSkills;
-        if(newskill==NULL)
+        if(newskill == NULL)
         {
             Log(MSG_WARNING, "\nError allocing memory: skills_data" );
             return false;
         }
         char *tmp;
-        newskill->id=i;
-
-        newskill->level = STB_SKILL.rows[i][2];  // Skills Level
-        newskill->sp = STB_SKILL.rows[i][3];     // Cost to get skill
-        newskill->type = STB_SKILL.rows[i][4];   //tab type.
-        newskill->skill_tab=STB_SKILL.rows[i][4];   //tab type.
-        newskill->skilltype = STB_SKILL.rows[i][5]; // Type of skill
-        newskill->range = STB_SKILL.rows[i][6]/100; // Range of skill
-        newskill->target = STB_SKILL.rows[i][7];    // Skill Target
-        newskill->aoerange = STB_SKILL.rows[i][8]/100; // AOE Range
-        newskill->atkpower = STB_SKILL.rows[i][9];     // Attack Power
-        newskill->gm_aoe=0; //LMA: GM AOE buff
+        newskill->id		= i;
+		newskill->BaseID	= STB_SKILL.rows[i][1];		// The skill id of this skill at level 1
+        newskill->level		= STB_SKILL.rows[i][2];		// Skills Level
+        newskill->sp		= STB_SKILL.rows[i][3];     // Cost to get skill
+        newskill->type		= STB_SKILL.rows[i][4];		// tab type.
+        newskill->skill_tab = STB_SKILL.rows[i][4];		// tab type.		//Why do we load tab type into 2 places?
+        newskill->skilltype = STB_SKILL.rows[i][5];		// Type of skill
+        newskill->range		= STB_SKILL.rows[i][6]/100; // Range of skill
+        newskill->target	= STB_SKILL.rows[i][7];		// Skill Target
+        newskill->aoerange	= STB_SKILL.rows[i][8]/100; // AOE Range
+        newskill->atkpower	= STB_SKILL.rows[i][9];     // Attack Power
+        newskill->gm_aoe	= 0;						// LMA: GM AOE buff
 
         //LMA: Patch for osRose.
         //For us type is skilltype...
-        newskill->type=newskill->skilltype;
+        newskill->type		= newskill->skilltype;
 
         //LMA: Not the same IDs in ospRose and osRose...
         /*
@@ -859,28 +860,17 @@ bool CWorldServer::LoadSkillData( )
         newskill->weapon[2] = STB_SKILL.rows[i][32];    // Item Type must be equipped
         newskill->weapon[3] = STB_SKILL.rows[i][33];    // Item Type must be equipped
         newskill->weapon[4] = STB_SKILL.rows[i][34];    // Item Type must be equipped
-        newskill->c_class[0] = STB_SKILL.rows[i][35];   // Required Class (Only One)
-        newskill->c_class[1] = STB_SKILL.rows[i][36];   // Required Class
-        newskill->c_class[2] = STB_SKILL.rows[i][37];   // Required Class
-        newskill->c_class[3] = STB_SKILL.rows[i][38];   // Required Class
-        newskill->c_class[4] = 0;
+        newskill->c_class = STB_SKILL.rows[i][35];   // Required Class (Only One)
+        //newskill->c_class[1] = STB_SKILL.rows[i][36];   // Required Class						//PY NOPE!! only column 35 relates to required class. the other 3 are for Union skills which are not used in roseZA
+        //newskill->c_class[2] = STB_SKILL.rows[i][37];   // Required Class
+        //newskill->c_class[3] = STB_SKILL.rows[i][38];   // Required Class
+        //newskill->c_class[4] = 0;
         newskill->rskill[0] = STB_SKILL.rows[i][39];    // Required Skill
         newskill->rskill[1] = STB_SKILL.rows[i][41];    // Required Skill
         newskill->rskill[2] = STB_SKILL.rows[i][43];    // Required Skill
         newskill->lskill[0] = STB_SKILL.rows[i][40];    // Required Skill Level
         newskill->lskill[1] = STB_SKILL.rows[i][42];    // Required Skill Level
         newskill->lskill[2] = STB_SKILL.rows[i][44];    // Required Skill Level
-
-        //LMA: Not the same IDs in ospRose and osRose...
-        //and we add the skill status (like poisoned...)
-        /*
-        newskill->buff[0] = STB_SKILL.rows[i][21];      // Stat
-        newskill->value1[0] = STB_SKILL.rows[i][22];    // Int Value
-        newskill->value2[0] = STB_SKILL.rows[i][23];    // % Value
-        newskill->buff[1] = STB_SKILL.rows[i][24];      // Stat
-        newskill->value1[1] = STB_SKILL.rows[i][25];    // Int Value
-        newskill->value2[1] = STB_SKILL.rows[i][26];    // % Value
-        */
 
         newskill->buff[0] = STB_SKILL.rows[i][89];      // Stat
         newskill->value1[0] = STB_SKILL.rows[i][90];    // Int Value
@@ -900,7 +890,7 @@ bool CWorldServer::LoadSkillData( )
         newskill->zuly = (STB_SKILL.rows[i][85] * 100);    // Required zuly
 
         //LMA: STL:
-        newskill->STLId=STB_SKILL.rows[i][113];
+        newskill->STLId = STB_SKILL.rows[i][113];
 
         if ((STB_SKILL.rows[i][8])>0)
         {
@@ -912,24 +902,25 @@ bool CWorldServer::LoadSkillData( )
             newskill->aoe = 0;
             newskill->aoeradius = 0;
         }
-        if ((STB_SKILL.rows[i][28])>0)
+        if ((STB_SKILL.rows[i][28]) > 0)
         {
             newskill->script = 1;
             newskill->svalue1 = STB_SKILL.rows[i][28];
         }
         else
         {
-            newskill->script=0;
-            newskill->svalue1=0;
+            newskill->script = 0;
+            newskill->svalue1 = 0;
         }
 
         //LMA: Patch for some skills (?)
-        if(newskill->status[0]==35||newskill->status[0]==54||newskill->status[0]==83)
+		// Reflect attack, enhance damage, enhance damage (again)
+        if(newskill->status[0] == 35 || newskill->status[0] == 54 || newskill->status[0] == 83)
         {
-            if(newskill->buff[0]==0&&newskill->value1[0]==0)
+            if(newskill->buff[0] == 0 && newskill->value1[0] == 0)
             {
-                newskill->buff[0]=newskill->status[0];
-                newskill->value1[0]=newskill->atkpower;
+                newskill->buff[0] = newskill->status[0];
+                newskill->value1[0] = newskill->atkpower;
                 //Log(MSG_INFO,"Skill (%i) status0=%i, buff0=%i, value=%i",i,newskill->status[0],newskill->buff[0],newskill->value1[0]);
             }
 
@@ -948,14 +939,33 @@ bool CWorldServer::LoadSkillData( )
         }
 
         //LMA: add the [2]?
-        if(newskill->buff[2]!= 0 || newskill->status[2] != 0)
+        if(newskill->buff[2] != 0 || newskill->status[2] != 0)
         {
             newskill->nbuffs += 4;
         }
 
-        SkillList[i]=newskill;
+		//PY we need to update the max level value for all previous levels of this skill
+		SkillList[i] = newskill;									// Add newskill to the array first. Then modify it
+		if(newskill->level > 1 && newskill->id != newskill->BaseID)	// Not the minimum level so we need to scan back over the earlier entries and change the max value
+		{ 
+			int start = newskill->BaseID;							// set the startpoint to the first skill id of this skill
+			for (int index = start; index < i; index++)			// start scanning
+			{
+				if(SkillList[index]->BaseID == newskill->BaseID)	// Make sure it's the same skill. just an earlier version of it
+				{ 
+					SkillList[index]->MaxLevel = newskill->level;
+				}
+			}
+			SkillList[i]->MaxLevel = newskill->level;
+		}
+		else
+		{															// If the new skill is level 1 then set the max level to 1 as well. We will come back and change it a few times later
+			newskill->MaxLevel = newskill->level;					// does nothing if the skill entry is blank
+		}
+		GServer->MaximumSkillID = i;								// track the number of rows in the skill STB
+		//Log (MSG_DEBUG, "Loaded skill id %i baseID %i current level %i max level %i ref-Max %i", newskill->id, newskill->BaseID, newskill->level, SkillList[i]->MaxLevel, SkillList[newskill->BaseID]->MaxLevel);
 	}
-
+	
 	Log( MSG_LOAD, "Skills Data - STB loaded" );
 
 
