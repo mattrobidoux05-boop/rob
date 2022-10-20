@@ -8201,10 +8201,10 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 			if (thisclient->items[slot_tool].itemnum == 292)		//PY: hijacked this code to make a reroll hammer
 			{
 				repair = false;
-				if (thisclient->items[slot_tool].stats < 300)
+				if (thisclient->items[slot].stats <= 300)
 				{
-					int newStat = RandNumber (1, 299);
-					thisclient->items[slot_tool].stats = newStat;
+					int newStat = RandNumber (1, 300);
+					thisclient->items[slot].stats = newStat;
 					SendPM (thisclient, "Item Stat value has been re-rolled and is now %i", newStat);
 				}
 				else
