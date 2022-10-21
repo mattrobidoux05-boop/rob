@@ -94,7 +94,7 @@ void CItem::_Init ()
 	this->isCreated		= 0;
 	this->gem			= 0;
 	this->durability	= 0;
-	this->lifespan		= 100;
+	this->lifespan		= 99;
 	this->socketed		= false;
 	this->appraised		= false;
 	this->weight		= 0;

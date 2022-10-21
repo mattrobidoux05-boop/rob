@@ -2538,7 +2538,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 			thisitem.count = thisslotcount + thisclient->items[newslot].count;
 			thisitem.refine = 0;
 			thisitem.durability = GServer->STB_ITEM[thisitem.itemtype-1].rows[thisitem.itemnum][29];
-			thisitem.lifespan = 100;
+			thisitem.lifespan = 99;
 			thisitem.appraised = true;
 			thisitem.socketed = false;
 			thisitem.stats = 0;
@@ -5112,7 +5112,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
 	// durability set
 	item.itemnum = (GETWORD((*P), 3));
 	item.itemtype = (GETBYTE((*P), 0x2));
-	item.lifespan = 100; //Its new so 100%
+	item.lifespan = 99; //Its new so 99% as this is the maximum allowed
 	item.refine = 0;
 
 	// stats randomizer
@@ -8106,7 +8106,9 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
     BYTE slot = GETBYTE((*P),2);
     if(!CheckInventorySlot( thisclient, slot)) return false;
     if(thisclient->items[slot].count < 1) return true;
+	
 	bool repair = true;
+
 
     //LMA: We have NPC or tool repair, comes from different packet.
     switch( packet_type)
@@ -8114,6 +8116,11 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
         case 1:
         {
             //NPC repair (NPC client ID).
+			if (thisclient->items[slot].lifespan > 99)
+			{
+				SendPM (thisclient, "You cannot repair this item. It is already at the maximum value of 99");
+				return true;
+			}
             BYTE npc_id = GETWORD((*P),0);
             //let's check the NPC is amongst the good ones...
             CNPC* testnpc = GServer->GetNPCByID(npc_id, thisclient->Position->Map);
@@ -8189,6 +8196,11 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
             if (UseList.Index[thisclient->items[slot_tool].itemnum]->quality <= 50)		//reroll hammer quality is 60 so it doesn't go through here
             {
                 //standard quality, so durability goes away...
+				if (thisclient->items[slot].lifespan > 99)		//if the item already has 99% then do nothing. just kick it back
+				{
+					SendPM (thisclient, "You cannot repair this item. It is already at the maximum value of 99");
+					return true;
+				}
 				UINT Raretype = EquipList[thisclient->items[slot].itemtype].Index[thisclient->items[slot].itemnum]->rare_type;
 
 				if (Raretype < 11)
@@ -8205,6 +8217,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 				{
 					int newStat = RandNumber (1, 300);
 					thisclient->items[slot].stats = newStat;
+					thisclient->items[slot].appraised = true;
 					SendPM (thisclient, "Item Stat value has been re-rolled and is now %i", newStat);
 				}
 				else
@@ -8222,7 +8235,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 
     }
 	if(repair == true)			//repair = false if it's a reroll hammer so don't modify the lifespan
-		thisclient->items[slot].lifespan = 100;
+		thisclient->items[slot].lifespan = 99;
 
     //Still TODO: find where prices of storage and repair are and add it to the code.
     if(packet_type == 1)
@@ -8399,7 +8412,7 @@ bool CWorldServer::pakRepairTool( CPlayer* thisclient, CPacket* P )
     BEGINPACKET( pak, 0x7cb );
 
     thisclient->items[(GETBYTE((*P), 0x0))].count -= 1;
-    thisclient->items[(GETBYTE((*P), 0x2))].lifespan = 100;
+    thisclient->items[(GETBYTE((*P), 0x2))].lifespan = 99;
     if(thisclient->items[(GETBYTE((*P), 0x0))].count <= 0){
         ClearItem(thisclient->items[(GETBYTE((*P), 0x0))]);
         RESETPACKET (pak, 0x7cb);
@@ -8677,7 +8690,7 @@ bool CWorldServer::GiveChestItems( CPlayer* thisclient,UINT chestSlot, CChest* t
 
             mychest[no_reward].item.socketed = false;
             mychest[no_reward].item.appraised = true;
-            mychest[no_reward].item.lifespan = 100;
+            mychest[no_reward].item.lifespan = 99;
             mychest[no_reward].item.durability = 100;
             mychest[no_reward].item.refine = 0;
             mychest[no_reward].item.stats = bonus;
@@ -8729,7 +8742,7 @@ bool CWorldServer::GiveChestItems( CPlayer* thisclient,UINT chestSlot, CChest* t
 
                     mychest[no_reward].item.socketed = false;
                     mychest[no_reward].item.appraised = true;
-                    mychest[no_reward].item.lifespan = 100;
+                    mychest[no_reward].item.lifespan = 99;
                     mychest[no_reward].item.durability = 100;
                     mychest[no_reward].item.refine = 0;
                     mychest[no_reward].item.stats = bonus;
@@ -8905,7 +8918,7 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
             mybreak[no_reward].item.itemtype = gi(BreakList[k]->product[no_reward],0);
             mybreak[no_reward].item.socketed = false;
             mybreak[no_reward].item.appraised = true;
-            mybreak[no_reward].item.lifespan = 100;
+            mybreak[no_reward].item.lifespan = 99;
             mybreak[no_reward].item.durability = RandNumber(40,50);
             mybreak[no_reward].item.refine = 0;
             mybreak[no_reward].item.stats = 0;
@@ -8953,7 +8966,7 @@ bool CWorldServer::GiveDasmItems( CPlayer* thisclient,UINT src)
                 mybreak[no_reward].item.itemtype = gi(BreakList[k]->product[m[no_reward]],0);
                 mybreak[no_reward].item.socketed = false;
                 mybreak[no_reward].item.appraised = true;
-                mybreak[no_reward].item.lifespan = 100;
+                mybreak[no_reward].item.lifespan = 99;
                 mybreak[no_reward].item.durability = RandNumber(40,50);
                 mybreak[no_reward].item.refine = 0;
                 mybreak[no_reward].item.stats = 0;
@@ -9106,7 +9119,7 @@ bool CWorldServer::GiveDefaultDasm( CPlayer* thisclient,UINT src, bool not_found
    }
 
    newitem.refine = 0;
-   newitem.lifespan = 100;
+   newitem.lifespan = 99;
    newitem.durability = 40;
    newitem.socketed=0;
    newitem.appraised=0;
@@ -9268,6 +9281,8 @@ bool CWorldServer::doRefineItem (CPlayer* thisclient, BYTE ItemSlot, BYTE Mat1Sl
 	Item->durability = thisclient->items[ItemSlot].durability;
 	Item->durabLeft = thisclient->items[ItemSlot].durabLeft;
 	Item->lifespan = thisclient->items[ItemSlot].lifespan;
+	if (Item->lifespan == 100)
+		Item->lifespan = 99;		//PY: 99 is the maximum or else reroll hammers don't work
 
 	if (!Item->isValid ()) FailCode = CRAFT_INVALID_ITEM;
 
@@ -9394,7 +9409,7 @@ bool CWorldServer::doRefineItem (CPlayer* thisclient, BYTE ItemSlot, BYTE Mat1Sl
 				// Fix the Item:
 				WORD nDuraAdd = Rose::Support::Random (0, WORD (((gradeIndex + 1) *1.5f) + 1.5f));
 				thisclient->items[ItemSlot].refine = nextGrade * 16;
-				thisclient->items[ItemSlot].lifespan = 100;
+				thisclient->items[ItemSlot].lifespan = 99;
 				thisclient->items[ItemSlot].durability += nDuraAdd;
 
 				// Cap Dura at 120;

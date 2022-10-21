@@ -144,6 +144,8 @@ bool CCharServer::pakGetCharacters( CCharClient* thisclient, CPacket* P )
 			items[itemnum].refine = atoi(row[2]);
 			items[itemnum].durability = atoi(row[3]);
 			items[itemnum].lifespan = atoi(row[4]);
+			if (items[itemnum].lifespan == 100)
+				items[itemnum].lifespan = 99;		//PY: 99 is the maximum or else reroll hammers don't work
 
             //LMA: now with 2010/05, naRose handles until refine 15
             //LMA: little check, refine from 1 to 15 are not valid since it's refine*16 that's we're supposed to store now...

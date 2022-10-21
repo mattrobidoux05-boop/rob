@@ -104,7 +104,7 @@ CItem CWorldServer::GetItemByHeadAndData( unsigned head, unsigned data )
         thisitem.refine        = 0;
         thisitem.appraised    = 0;
         thisitem.socketed    = 0;
-        thisitem.lifespan    = 100;
+        thisitem.lifespan    = 99;
         thisitem.durability    = 40;
         thisitem.gem        = 0;
         thisitem.stats        = 0;

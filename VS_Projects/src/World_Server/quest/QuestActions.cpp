@@ -236,7 +236,7 @@ QUESTREWD(001)
             tmpItem->stats = 0;
             tmpItem->refine = 0;
             tmpItem->socketed = 0;
-            tmpItem->lifespan = 100;
+            tmpItem->lifespan = 99;
             tmpItem->appraised = 1;
 
             tmpItem->sp_value=0;
@@ -648,7 +648,7 @@ QUESTREWD(005)
             nItem.stats = 0;
             nItem.refine = 0;
             nItem.socketed = 0;
-            nItem.lifespan = 100;
+            nItem.lifespan = 99;
             nItem.appraised = 1;
 
             nItem.sp_value=0;

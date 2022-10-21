@@ -1476,6 +1476,8 @@ void CPlayer::RebuildItemMall()
 		itemmallitems[i].refine = atoi(row[2]);
 		itemmallitems[i].durability = atoi(row[3]);
 		itemmallitems[i].lifespan = atoi(row[4]);
+		if (items[itemnum].lifespan == 100)
+			items[itemnum].lifespan = 99;		//PY: 99 is the maximum or else reroll hammers don't work
 		itemmallitems[i].count = atoi(row[6]);
 		itemmallitems[i].stats = atoi(row[7]);
 		itemmallitems[i].socketed = (atoi(row[8])==1)?true:false;
@@ -1756,7 +1758,7 @@ bool CPlayer::PrizeExchange(CPlayer* thisclient, UINT prizeid)
                         items[slot].itemnum = thisevent->prizeid[prizeid];
                         items[slot].itemtype = thisevent->prizetype[prizeid];
                         items[slot].count = 1;
-                        items[slot].lifespan = 100;
+                        items[slot].lifespan = 99;
                         items[slot].durability = GServer->RandNumber(25, 50);
                         items[slot].stats = GServer->RandNumber(1, 299);
                         BEGINPACKET( pak, 0x718 );

@@ -260,7 +260,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 thisclient->items[good_slot].itemtype = itemtype;
                 thisclient->items[good_slot].refine = 0;
                 thisclient->items[good_slot].durability = 40;
-                thisclient->items[good_slot].lifespan = 100;
+                thisclient->items[good_slot].lifespan = 99;
                 thisclient->items[good_slot].count = 1;
                 thisclient->items[good_slot].stats = 0;
                 thisclient->items[good_slot].socketed = false;
@@ -343,7 +343,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 thisclient->items[good_slot].itemtype = itemtype;
                 thisclient->items[good_slot].refine = 0;
                 thisclient->items[good_slot].durability = 40;
-                thisclient->items[good_slot].lifespan = 100;
+                thisclient->items[good_slot].lifespan = 99;
                 thisclient->items[good_slot].count = 1;
                 thisclient->items[good_slot].stats = 0;
                 thisclient->items[good_slot].socketed = false;
@@ -470,7 +470,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         thisclient->items[slot].itemtype = tipo;
         thisclient->items[slot].refine = refine;
         thisclient->items[slot].durability = 50;
-        thisclient->items[slot].lifespan = 100;
+        thisclient->items[slot].lifespan = 99;
         thisclient->items[slot].count = 1;
         thisclient->items[slot].stats = stats;
         thisclient->items[slot].socketed = socket;
@@ -895,7 +895,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
 		thisdrop->item->count = 1;
 		thisdrop->item->refine = 0;
 		thisdrop->item->durability = 35;
-		thisdrop->item->lifespan = 100;
+		thisdrop->item->lifespan = 99;
 		thisdrop->item->appraised = true;
 		thisdrop->item->socketed = false;
 		thisdrop->item->stats = 0;
@@ -2089,7 +2089,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         }
 
         thisclient->quest.quests[4].Items[0].refine			= 15;
-        thisclient->quest.quests[4].Items[0].lifespan		= 100;
+        thisclient->quest.quests[4].Items[0].lifespan		= 99;
         thisclient->quest.quests[4].Items[0].durability		= 99;
         thisclient->quest.quests[4].Items[0].socketed		= true;
         thisclient->quest.quests[4].Items[0].appraised		= true;
@@ -2106,7 +2106,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         thisclient->quest.quests[4].Items[4].itemnum		= 222;
         thisclient->quest.quests[4].Items[4].count			= 99;
         thisclient->quest.quests[4].Items[4].refine			= 15;
-        thisclient->quest.quests[4].Items[4].lifespan		= 100;
+        thisclient->quest.quests[4].Items[4].lifespan		= 99;
         thisclient->quest.quests[4].Items[4].durability		= 99;
         thisclient->quest.quests[4].Items[4].socketed		= true;
         thisclient->quest.quests[4].Items[4].appraised		= true;
@@ -3437,7 +3437,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     		thisclient->items[2].itemtype = 2;
     		thisclient->items[2].refine = refine;
     		thisclient->items[2].durability = 50;
-    		thisclient->items[2].lifespan = 100;
+    		thisclient->items[2].lifespan = 99;
     		thisclient->items[2].count = 1;
     		thisclient->items[2].stats = 0;
     		thisclient->items[2].socketed = false;
@@ -3461,7 +3461,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     		thisclient->items[3].itemtype = 3;
     		thisclient->items[3].refine = refine;
     		thisclient->items[3].durability = 50;
-    		thisclient->items[3].lifespan = 100;
+    		thisclient->items[3].lifespan = 99;
     		thisclient->items[3].count = 1;
     		thisclient->items[3].stats = 0;
     		thisclient->items[3].socketed = false;
@@ -3485,7 +3485,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     		thisclient->items[5].itemtype = 4;
     		thisclient->items[5].refine = refine;
     		thisclient->items[5].durability = 50;
-    		thisclient->items[5].lifespan = 100;
+    		thisclient->items[5].lifespan = 99;
     		thisclient->items[5].count = 1;
     		thisclient->items[5].stats = 0;
     		thisclient->items[5].socketed = false;
@@ -3509,7 +3509,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     		thisclient->items[6].itemtype = 5;
     		thisclient->items[6].refine = refine;
     		thisclient->items[6].durability = 50;
-    		thisclient->items[6].lifespan = 100;
+    		thisclient->items[6].lifespan = 99;
     		thisclient->items[6].count = 1;
       		thisclient->items[6].stats = 0;
     		thisclient->items[6].socketed = false;
@@ -4998,7 +4998,7 @@ bool CWorldServer::pakGMItem( CPlayer* thisclient, UINT itemid, UINT itemtype, U
 	item.count          = itemamount;
     item.itemnum        = itemid;
     item.itemtype       = itemtype;
-    item.lifespan       = 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
+    item.lifespan       = 99;  // changed from itemls to 99, no need for lifespan on a item that is spawned - rl2171
     item.refine         = itemrefine;
     item.stats          = itemstats;
     item.socketed       = itemsocket;
@@ -5049,7 +5049,7 @@ bool CWorldServer::pakGMItemQuest( CPlayer* thisclient, UINT itemid, UINT itemty
     item->durability		= 40;
     item->itemnum			= itemid;
     item->itemtype			= itemtype;
-    item->lifespan			= 100;  // changed from items to 100, no need for lifespan on a item that is spawned - rl2171
+    item->lifespan			= 99;  // changed from items to 99, no need for lifespan on a item that is spawned - rl2171
     item->refine			= itemrefine;
     item->stats				= itemstats;
     item->socketed			= itemsocket;
@@ -6432,7 +6432,7 @@ bool CWorldServer::pakGMItemtoplayer(CPlayer* thisclient, char* name , UINT item
     item->durability        = 40;
     item->itemnum        = itemid;
     item->itemtype        = itemtype;
-    item->lifespan        = 100; //itemls Set lifespan to 100
+    item->lifespan        = 99; //itemls Set lifespan to 99
     item->refine            = itemrefine;
     item->stats            = itemstats;
     item->socketed        = itemsocket;
@@ -8567,7 +8567,7 @@ bool CWorldServer::voteShopBuy(CPlayer* thisclient, int number)
     item->durability        = itemDura;
     item->itemnum			= itemID;
     item->itemtype			= itemType;
-    item->lifespan			= 100;  // changed from itemls to 100, no need for lifespan on a item that is spawned - rl2171
+    item->lifespan			= 99;  // changed from itemls to 99, no need for lifespan on a item that is spawned - rl2171
     item->refine            = 0;
     item->stats				= 0;
     item->socketed			= 0;

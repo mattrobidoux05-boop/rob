@@ -8,7 +8,7 @@
 #include <time.h>
 #include "../common/sockets.h"
 #include "datatypes.h"
-#define ClearItem(i) { i.durability=0; i.itemnum=0; i.itemtype=0; i.lifespan=0; i.refine=0; }
+#define ClearItem(i) { i.durability = 0; i.itemnum = 0; i.itemtype = 0; i.lifespan = 0; i.refine = 0; }
 using namespace std;
 
 // Clent class

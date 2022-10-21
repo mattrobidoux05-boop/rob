@@ -562,6 +562,8 @@ bool CPlayer::loaddata( )
 		items[slot].refine			= atoi (row[2]);
 		items[slot].durability		= atoi (row[3]);
 		items[slot].lifespan		= atoi (row[4]);
+		if (items[slot].lifespan == 100)
+			items[slot].lifespan = 99;
 		items[slot].count			= atoi (row[6]);
 		items[slot].stats			= atoi (row[7]);
 		items[slot].socketed		= (atoi (row[8]) == 1)?true:false;
@@ -640,6 +642,8 @@ bool CPlayer::loaddata( )
 		storageitems[slot].refine		= atoi(row[2]);
 		storageitems[slot].durability	= atoi(row[3]);
 		storageitems[slot].lifespan	= atoi(row[4]);
+		if (storageitems[slot].lifespan == 100)
+			storageitems[slot].lifespan = 99;
 		storageitems[slot].count		= atoi(row[6]);
 		storageitems[slot].stats		= atoi(row[7]);
 		storageitems[slot].socketed	= (atoi(row[8]) == 1)?true:false;

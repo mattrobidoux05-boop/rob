@@ -804,7 +804,7 @@ AIACT(017)
     {
 		newdrop->item->stats = 0;
 		newdrop->item->durability = 40;
-		newdrop->item->lifespan = 1000;
+		newdrop->item->lifespan = 99;
 		newdrop->item->socketed = 0;
 		newdrop->item->appraised = 1;
 		newdrop->item->refine = 0;
@@ -1467,7 +1467,7 @@ AIACT(034)
     if( itemtypes[thisitem->itemtype] == 0 )
     {
 		thisitem->appraised = true;
-		thisitem->lifespan = 100;
+		thisitem->lifespan = 99;
 		thisitem->gem = 0;
 		thisitem->durability = GServer->STB_ITEM[thisitem->itemtype-1].rows[thisitem->itemnum][29];
 	}

@@ -398,7 +398,7 @@ CDrop* CWorldServer::GetDrop( CMonster* thismon )
     }
     else
     {
-         newdrop->item.lifespan = 100;
+         newdrop->item.lifespan = 99;
          newdrop->item.durability = 40;
          newdrop->item.socketed = false;
          newdrop->item.stats = 0;
