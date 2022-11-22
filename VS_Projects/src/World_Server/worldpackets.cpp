@@ -712,29 +712,31 @@ bool CWorldServer::pakSpawnIfoObject( CPlayer* thisclient, UINT npctype,bool for
 bool CWorldServer::pakSpawnNPC( CPlayer* thisclient, CNPC* thisnpc )
 {
 	BEGINPACKET( pak, 0x791 );
-    ADDWORD( pak, thisnpc->clientid );
-	ADDFLOAT( pak, thisnpc->pos.x*100 );
-    ADDFLOAT( pak, thisnpc->pos.y*100 );
-    ADDFLOAT( pak, thisnpc->pos.x*100 );
-    ADDFLOAT( pak, thisnpc->pos.y*100 );
-	ADDBYTE( pak, 0x00 );
-    ADDWORD( pak, 0x0000 );
-	ADDWORD( pak, 0x0000 );
-	ADDWORD( pak, 0x03e8 );
-	ADDWORD( pak, 0x0000 );
-	ADDWORD( pak, 0x0001 );
+    // TagADDChar struct which also applies to characters
+	ADDWORD( pak, thisnpc->clientid );
+	ADDFLOAT( pak, thisnpc->pos.x*100 );				//Current x
+    ADDFLOAT( pak, thisnpc->pos.y*100 );				//Current y
+    ADDFLOAT( pak, thisnpc->pos.x*100 );				//Destination x (if moving)
+    ADDFLOAT( pak, thisnpc->pos.y*100 );				//Destination y (if moving)
+    ADDWORD( pak, 0x0000 );								//WORD COMMAND: CMD_STOP 0000, CMD_MOVE 0001, CMD_ATTACK 0002, CMD_DIE 0003, CMD_PICK_ITEM 0004 etc, see CObjAI.h in client
+	ADDWORD( pak, 0x0000 );								//WORD Target Object (m_wTargetOBJ). interacting with a target
+	ADDBYTE( pak, 0x00 );								//BYTE movemode: 0:Walk, 1 run, 2: ride in my passenger Item 3: Riding is riding on items m_wTargetOBJ.
+	ADDWORD( pak, 0x03e8 );								// int HP
+	ADDWORD( pak, 0x0000 );								// int MaxHP
+	ADDWORD( pak, 0x0001 );								// int Team number
+	ADDWORD( pak, 0x0000 );//Buffs						// DWORD m_dwStatusFALG. That accounts for 2 WORDS anyway
 	ADDWORD( pak, 0x0000 );//Buffs
-	ADDWORD( pak, 0x0000 );//Buffs
-	ADDWORD( pak, 0x0000 );//buffs
-	ADDWORD( pak, thisnpc->npctype );
-
+	ADDWORD( pak, 0x0000 );//buffs						// No idea why this exists. It really shouldn't be here unless the buffs have been extended in some way
+	// struct gsv_MOB_CHAR
+	ADDWORD( pak, thisnpc->npctype );					// short m_nCharIdx (monster type)
+	// short m_nQuestIDX. I guess this is the dialogID
 	//LMA: Dialog time, or we send the dialogID (default one), or the tempdialogID (event for example).
-	if (thisnpc->dialog!=0)
+	if (thisnpc->dialog != 0)
 	{
         ADDWORD( pak, thisnpc->dialog );
         //Log(MSG_INFO,"Special dialog %i for NPC %i",thisnpc->dialog, thisnpc->npctype);
     }
-    else if(thisnpc->thisnpc->dialogid!=0)
+    else if(thisnpc->thisnpc->dialogid != 0)
     {
          //Log(MSG_INFO,"Default dialog %i for NPC %i",thisnpc->thisnpc->dialogid, thisnpc->npctype);
          ADDWORD( pak, thisnpc->thisnpc->dialogid );
@@ -747,6 +749,7 @@ bool CWorldServer::pakSpawnNPC( CPlayer* thisclient, CNPC* thisnpc )
     }
 
 	ADDFLOAT( pak, thisnpc->dir );
+	//And now short Event_Status
 
     if (thisnpc->npctype == 1115)
     {
@@ -757,12 +760,12 @@ bool CWorldServer::pakSpawnNPC( CPlayer* thisclient, CNPC* thisnpc )
     //2do: error I guess, extra DWORD in the case of CF NPC.
 
     //Event:
-    if (thisnpc->event!=0&&thisnpc->npctype!=1115)
+    if (thisnpc->event != 0 && thisnpc->npctype != 1115)
     {
         //Log(MSG_INFO,"Event number %i for NPC %i",thisnpc->event, thisnpc->npctype);
         ADDWORD ( pak, thisnpc->event);
     }
-    else if(thisnpc->npctype!=1115)
+    else if(thisnpc->npctype != 1115)
     {
         ADDWORD ( pak, 0 );
      }
@@ -4335,7 +4338,7 @@ bool CWorldServer::pakUseItem ( CPlayer* thisclient, CPacket* P )
 				}
 				else
 				{ 
-					thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);			//Totally not sure about this but at least it should be fine for return scrolls now
+					thisclient->StartAction (NULL, BUFF_SELF, useitem->skill_number);			//This includes stuff like fireworks and summon skills (grab bags or easter bunny capsules) 
 					flag = true;
 				}
 			}

@@ -1587,8 +1587,8 @@ bool CWorldServer::LoadNPCsSpecial( )
     while(row = mysql_fetch_row(result))
     {
         //LMA: Active NPC?
-        int is_active=atoi(row[9]);
-        if(is_active==0)
+        int is_active = atoi(row[9]);
+        if(is_active == 0)
         {
             continue;
         }
@@ -1617,24 +1617,24 @@ bool CWorldServer::LoadNPCsSpecial( )
             continue;
         }
 
-        NpcNameList[thisnpc->npctype]=_strdup(row[8]);    //LMA: NPC Name list.
+        NpcNameList[thisnpc->npctype] = _strdup(row[8]);    //LMA: NPC Name list.
 
         thisnpc->thisnpc->dialogid = atoi(row[5]); //This is global to NPC type (original dialog)
         //thisnpc->dialog=thisnpc->thisnpc->dialogid;
         //thisnpc->event=thisnpc->thisnpc->eventid; //LMA Event.
         thisnpc->event=atoi(row[6]);                //LMA Event.
-        thisnpc->thisnpc->eventid=thisnpc->event;            //LMA Event (left for compatibility).
+        thisnpc->thisnpc->eventid = thisnpc->event;            //LMA Event (left for compatibility).
         thisnpc->dialog=atoi(row[7]);               //LMA tempdialog ID, used for events for example
 
         //LMA: check if out of memory.
-        if (thisnpc->posMap>=MapList.max)
+        if (thisnpc->posMap >= MapList.max)
         {
            Log(MSG_WARNING,"NPC, index overflow trapped %i>%i (should not happen)",thisnpc->posMap,MapList.max);
            delete thisnpc;
            continue;
         }
 
-        thisnpc->lastAiUpdate=clock();
+        thisnpc->lastAiUpdate = clock();
         MapList.Index[thisnpc->posMap]->AddNPC( thisnpc );
     }
 
