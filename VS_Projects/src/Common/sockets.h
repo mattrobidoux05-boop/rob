@@ -414,8 +414,8 @@ class CBaseSocket
     public:
     	CBaseSocket( );						// Constructor
     	virtual ~CBaseSocket( );			// Destructor
-    	void	CloseSocket( void );		// Close Socket
     	SOCKET			sock;				// This is our socket
+        void	CloseSocket( SOCKET sock );	// Close Socket     //will not allow a void type here so I'm passing a dummy socket
     	bool			isActive;			// Is this socket connected?
     	char*			CryptTable;			// This is for decrypting incomming packets
     	string          ClientIP;       // Client IP

@@ -496,8 +496,15 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
         default:
            ADDBYTE( pak, 0x0b );
     }
-    ADDWORD( pak, 0x0000 );
-    ADDWORD( pak, 0x0000 );
+    if (this->IsDead()) {
+        ADDWORD(pak, -30000);			/// -30000 = DEAD_HP; otherwise the client resets it to 1!
+    }
+    else {
+        ADDWORD(pak, Stats->HP);		/// INT according to SHO
+    }
+    //ADDWORD( pak, 0x0000 );
+    ADDWORD(pak, Stats->MaxHP);      
+    //ADDWORD( pak, 0x0000 );
 
     //LMA: new simpler way.
     pvp_id=otherclient->ReturnPvp(player,otherclient);

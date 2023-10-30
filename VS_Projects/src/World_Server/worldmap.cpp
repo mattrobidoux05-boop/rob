@@ -345,40 +345,7 @@ bool CMap::DeleteMonster( CMonster* monster, bool clearobject, UINT i )
         thisspawn->MCount = MCounter-1; //remember we haven't deleted this monster yet
     }
 
-        /*
-        CMobGroup* thisgroup = GServer->GetMobGroup( monster->Position->respawn, monster->Position->Map );
-        if(thisgroup != NULL)
-        {
-            //if(thisgroup->active >= thisgroup->limit)// reset spawn timer if the spawn is full
-            //    thisgroup->lastRespawnTime = clock();
-
-            //LMA: only if the monster isn't tactical...
-
-           if(lma_debug)
-           {
-               Log(MSG_INFO,"DeleteMonster Spawn %u CID %u:: group found, is tactical? %i",monster->Position->respawn,monster->clientid,monster->is_tactical);
-           }
-
-            if(!monster->is_tactical)
-            {
-                thisgroup->active --;
-                thisgroup->basicKills ++;
-                thisgroup->lastKills ++;
-
-               if(lma_debug)
-               {
-                   Log(MSG_INFO,"DeleteMonster Spawn %u CID %u:: not tactical, active %u, basickills %u, lastkills %u",monster->Position->respawn,monster->clientid,thisgroup->active,thisgroup->basicKills,thisgroup->lastKills);
-               }
-
-            }
-
-        }
-        else
-        {
-            Log(MSG_WARNING,"Spawn %u not found in map %u",monster->Position->respawn,monster->Position->Map);
-        }
-
-    }*/
+        
 
     if(clearobject)
     {
@@ -396,7 +363,7 @@ bool CMap::DeleteMonster( CMonster* monster, bool clearobject, UINT i )
 
     }
 
-    if(i!=0)
+    if(i != 0)
     {
 
        if(lma_debug)
@@ -408,23 +375,24 @@ bool CMap::DeleteMonster( CMonster* monster, bool clearobject, UINT i )
         delete monster;
         return true;
     }
-
-    for(UINT i=0;i<MonsterList.size();i++)
-    {
-        CMonster* othermon = MonsterList.at(i);
-        if(othermon==monster)
+    else
+    {       // PY. No need to waste time searching the monsterlist if we already have its position
+        for(UINT i=0;i<MonsterList.size();i++)
         {
+            CMonster* othermon = MonsterList.at(i);
+            if(othermon == monster)
+            {
 
-           if(lma_debug)
-           {
-               Log(MSG_INFO,"DeleteMonster Spawn %u CID %u:: erasing",monster->Position->respawn,monster->clientid);
-           }
+               if(lma_debug)
+               {
+                   Log(MSG_INFO,"DeleteMonster Spawn %u CID %u:: erasing",monster->Position->respawn,monster->clientid);
+               }
 
-            MonsterList.erase( MonsterList.begin()+i );
-            delete monster;
-            return true;
-        }
-
+                MonsterList.erase( MonsterList.begin()+i );
+                delete monster;
+                return true;
+            }
+        } 
     }
 
    if(lma_debug)

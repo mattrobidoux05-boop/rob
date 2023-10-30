@@ -780,7 +780,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
             BEGINPACKET( pak, 0x794 );
             ADDWORD    ( pak, thismon->clientid );
             SendToVisible( &pak, thismon );
-            MapList.Index[thisspawn->map]->DeleteMonster( thismon );
+            MapList.Index[thisspawn->map]->DeleteMonster( thismon, true, i );
         }
         DeleteSpawn( thisspawn );
         Log( MSG_GMACTION, " %s : /deletespawn %i" , thisclient->CharInfo->charname, id);
@@ -6417,8 +6417,8 @@ void CWorldServer::pakSaveNPCPos (CNPC* thisNPC) {
 //Add a new NPC to the database once you are happy with it
 void CWorldServer::pakAddNPC (CPlayer* thisclient, CNPC* thisNPC) {
 	//GServer->DB->QExecute ("INSERT list_npcs SET x=%f, y=%f, dir=%f WHERE id='%i'", thisNPC->pos.x, thisNPC->pos.y, thisNPC->dir, thisNPC->id);
-	GServer->DB->QExecute ("INSERT INTO list_npcs (name, type, map, dir, x, y, dialogid, eventid, tempdialogid, extra_param, cnrepair) VALUES (%s, %i,'%i','%f',%f,'%f', 0, 0, 0, 0)",
-		thisNPC->name, thisNPC->npctype, thisclient->Position->Map, thisNPC->dir, thisNPC->pos.x, thisNPC->pos.y);
+	GServer->DB->QExecute ("INSERT INTO list_npcs ( type, map, dir, x, y) VALUES (%i,'%i','%f',%f,'%f')",
+		thisNPC->npctype, thisclient->Position->Map, thisNPC->dir, thisNPC->pos.x, thisNPC->pos.y);
 		
 	return;
 }
@@ -6800,7 +6800,7 @@ bool CWorldServer::pakGMKillInRange( CPlayer* thisclient, int range )
             ADDDWORD   ( pak, 16 );
             SendToVisible( &pak, thismon );
         	CMap* map = MapList.Index[thisclient->Position->Map];
-            map->DeleteMonster( thismon );
+            map->DeleteMonster( thismon, true, j );
         }
     }
     return true;
@@ -8192,7 +8192,7 @@ bool CWorldServer::pakGMSpawnForceRefresh(CPlayer* thisclient, UINT id, UINT map
         ADDDWORD   ( pak, thismon->thisnpc->hp*thismon->thisnpc->level );
         ADDDWORD   ( pak, 16 );
         SendToVisible( &pak, thismon );
-        mymap->DeleteMonster( thismon );
+        mymap->DeleteMonster( thismon, true, j );
     }
 
     //SendPM(thisclient,"End of Force refresh, the spawn should refresh on his own.");

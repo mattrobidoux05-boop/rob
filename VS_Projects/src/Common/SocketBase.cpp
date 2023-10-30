@@ -33,7 +33,7 @@ CBaseSocket::~CBaseSocket( )
 }
 
 // Close all open sockets
-void CBaseSocket::CloseSocket( void )
+void CBaseSocket::CloseSocket( SOCKET dummysock )       //will not allow a void type here so I'm passing a dummy socket
 {
 	// Leave function, if socket isn't active
 	if ( !isActive ) return;	

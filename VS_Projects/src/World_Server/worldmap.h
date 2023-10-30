@@ -40,7 +40,7 @@ class CMap
 
     //CMonster* AddMonster( UINT montype, fPoint position,  UINT owner=0, CMDrops* MonsterDrop=NULL, CMDrops* MapDrop=NULL, UINT spawnid=0, bool GetDropData=false );
     CMonster* AddMonster( UINT montype, fPoint position,  UINT owner=0, CMDrops* MonsterDrop=NULL, CMDrops* MapDrop=NULL, UINT spawnid=0, bool GetDropData=false, bool is_tactic=false);    //LMA: adding tactic.
-    bool DeleteMonster( CMonster*, bool clearobject=false, UINT i=0 );
+    bool DeleteMonster( CMonster*, bool clearobject=true, UINT i=0 );
     bool AddDrop( CDrop* drop );
     bool DeleteDrop( CDrop* drop );
     bool AddNPC( CNPC* npc );

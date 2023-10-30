@@ -638,6 +638,7 @@ bool CWorldServer::LoadNPCData( )
         newnpc->id				= i;
         newnpc->life			= 0;    //LMA: non sense, it's the name lol
         newnpc->stance			= mRUNNING;  //AIP
+        //newnpc->name            = STB_NPC.rows[i][0];
         newnpc->wspeed			= STB_NPC.rows[i][2];
         newnpc->rspeed			= STB_NPC.rows[i][3];
         //newnpc->dspeed		= STB_NPC.rows[i][4]; //row 4 is monster size ...
