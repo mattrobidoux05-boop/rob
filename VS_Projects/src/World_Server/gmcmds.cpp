@@ -7720,36 +7720,36 @@ bool CWorldServer::pakGMDelSkills(CPlayer* thisclient, char* name)
 bool CWorldServer::pakGMGMSkills(CPlayer* thisclient, char* name)
 {
     CPlayer* otherclient = GetClientByCharName( name );
-    if(otherclient==NULL)
+    if(otherclient == NULL)
         return true;
 
     //LMA: Looking for good place to save it now...
-    int family=3;
-    int nb_gm_skills=0;
+    int family = 3;
+    int nb_gm_skills = 0;
 
     //LMA: MySQL time.
     MYSQL_ROW row;
-    MYSQL_RES *result=NULL;
+    MYSQL_RES *result = NULL;
     result = DB->QStore("SELECT skillid, skill_level FROM list_skills WHERE classid=2 AND isactive=1");
-    if(result==NULL) return true;
+    if(result == NULL) return true;
 
     nb_gm_skills=mysql_num_rows(result);
-    if(nb_gm_skills==0)
+    if(nb_gm_skills == 0)
     {
         Log(MSG_WARNING,"No GM Skill to learn.");
         DB->QFree( );
         return true;
     }
 
-    int index=otherclient->FindSkillOffset(family);
-    if(index==-1)
+    int index = otherclient->FindSkillOffset(family);
+    if(index == -1)
     {
         Log(MSG_WARNING,"No Room anymore for learning GM Skills.");
         DB->QFree( );
         return true;
     }
 
-    if (index+nb_gm_skills>=120)
+    if (index+nb_gm_skills >= 120)
     {
         Log(MSG_WARNING,"Not enough place to learn all GM skills.");
         DB->QFree( );
@@ -7770,7 +7770,7 @@ bool CWorldServer::pakGMGMSkills(CPlayer* thisclient, char* name)
 
     for (int k=index_ini;k<index;k++)
     {
-        if (otherclient->cskills[k].id==0)
+        if (otherclient->cskills[k].id == 0)
             continue;
 
         otherclient->cskills[k].thisskill = GServer->GetSkillByID( otherclient->cskills[k].id+otherclient->cskills[k].level-1 );

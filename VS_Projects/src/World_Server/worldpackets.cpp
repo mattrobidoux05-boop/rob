@@ -2410,7 +2410,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 	long long temp_price_ll;
 
 	//LMA: % of rebate.
-	float pc_reb=(100-(float)thisclient->pc_rebate)/100;
+	float pc_reb = (100 - (float)thisclient->discount) / 100;
 	if (pc_reb<=0)
 	{
 	    pc_reb=1;
@@ -2418,10 +2418,10 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 
      //Clan Shop case...
      //Log(MSG_INFO,"Buying /selling from NPC %i",thisnpc->npctype);
-     bool is_clanshop=false;
-     bool is_union=false;
-     UINT nb_union_points=0;
-     if (thisnpc->npctype==1752)
+     bool is_clanshop = false;
+     bool is_union = false;
+     UINT nb_union_points = 0;
+     if (thisnpc->npctype == 1752)
      {
         is_clanshop=true;
 
@@ -2737,7 +2737,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                         if(!is_clanshop && !is_union)
                         {
                             //price = (float)floor(price/1.25);
-                            price = (float)floor(price * pc_reb);	//pc_reb has something to do with dealer discount
+                            price = (float)floor(price * pc_reb);	//pc_reb has is based on dealer discount
                         }
                         else
                         {
@@ -3149,10 +3149,13 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
             case 14:
             {
                 float price = 0;
+                int worldRate = 76;
                 //price = 7.142857E-05F * 5000;
+                CEquip* thisEquip = EquipList[thisitem.itemtype].Index[thisitem.itemnum];
                 if(thisitem.itemtype < 10)
                 {
-                    price *= EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
+                    //price *= EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
+                    price = thisEquip->price;
                 }
                 else
                 {
@@ -3161,26 +3164,20 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 
                 price *= (40 + thisitem.refine);
                 price *= (200 + thisitem.durability);
-                price *= 102;           //200 - world rate 0f 0x062 (98)
-                for(int i = 0;i<MAX_CLASS_SKILL;i++)
+                price *= (200 - worldRate);           //200 - world rate 0f 0x062 (98)
+                int skillValue = thisclient->merchandising;     //PY this is so much better than scanning all the skills
+                /*for(int i = 0;i<MAX_CLASS_SKILL;i++)
                 {
                     if(thisclient->cskills[i].id == 2286)
                     {
-                        price *= (1 + thisclient->cskills[i].thisskill->value2[0] * 0.01f) / 1000000;
+                        skillValue++;
                     }
-                }
+                }*/
+                price *= (1 + skillValue * 0.01f) / 1000000;
                 price *= ((4000 + thisitem.lifespan) / 14000.f );
-                if (thisitem.appraised)
-                    price += (EquipList[7].Index[thisitem.gem]->price * 0.2f);
-                price = (float)floor(price);
-
-                //price *= thisitem.durability + 0xc8;
-                //price *= 40;
-                //price *= 0xc8 - 0x62; //town rate
-                //price *= 1.000000E-06;
-					//Should fix the merchandising skill
-
-                //price = (float)floor(price);
+                if (thisitem.appraised)                                             // this adds value for stats. Only visible after appraisal
+                    price += (EquipList[7].Index[thisitem.gem]->price * 0.2f);      // Yeah.... Not really gems though is it? It's the stats
+                price = (float)round(price);
     			Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f", thisclient->CharInfo->charname, thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
         		thisclient->CharInfo->Zulies += (long int)price*count;
             }
@@ -5026,22 +5023,23 @@ bool  CWorldServer::pakLevelUpSkill( CPlayer *thisclient, CPacket* P )
 
     if(thisclient->CharInfo->SkillPoints >= thisskill->sp)
     {
-       thisclient->CharInfo->SkillPoints -= 1;
+        thisclient->CharInfo->SkillPoints -= 1;
 
-       BEGINPACKET( pak, 0x7b1 );
-       ADDBYTE    ( pak, 0x00);
-       ADDWORD    ( pak, pos);
-       ADDWORD    ( pak, skill);
-       ADDWORD    ( pak, thisclient->CharInfo->SkillPoints);
-       thisclient->client->SendPacket( &pak );
-       thisclient->SetStats( );
+        BEGINPACKET( pak, 0x7b1 );
+        ADDBYTE    ( pak, 0x00);
+        ADDWORD    ( pak, pos);
+        ADDWORD    ( pak, skill);
+        ADDWORD    ( pak, thisclient->CharInfo->SkillPoints);
+        thisclient->client->SendPacket( &pak );
+       
 
-       thisclient->cskills[pos].level+=1;
-       thisclient->cskills[pos].thisskill = thisskill;
-       thisclient->cskills[pos].cooldown_skill=0;
+        thisclient->cskills[pos].level += 1;
+        thisclient->cskills[pos].thisskill = thisskill;
+        thisclient->cskills[pos].cooldown_skill = 0;
 
-       //thisclient->UpgradeSkillInfo(pos,thisclient->cskills[pos].id,1);
-       thisclient->saveskills();
+        //thisclient->UpgradeSkillInfo(pos,thisclient->cskills[pos].id,1);
+        thisclient->SetStats( );
+        thisclient->saveskills();
     }
 
 

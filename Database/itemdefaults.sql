@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `itemdefaults` (
   `stats` int(11) unsigned DEFAULT '0',
   `socketed` int(11) unsigned DEFAULT '0',
   `appraised` int(11) unsigned DEFAULT '0',
-  KEY `idx_owner` (`gender`),
+ /* KEY `idx_owner` (`gender`),*/
   KEY `idx_storagetype` (`slotnum`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Item Storage for Characters';
 

@@ -141,10 +141,10 @@ CPlayer::CPlayer( CClientSocket* CLIENT )
     once_ddrop = false;
 
     //bonus Medal of Excellence(id.1301/type.10)_find equipment of excellence and will result in better bonus stats than normal (statdrop)
-    timerstatdrop=0;
-    bonusstatdrop=1;
+    timerstatdrop = 0;
+    bonusstatdrop = 1;
     wait_validation_statdrop=0;
-    once_statdrop=false;
+    once_statdrop = false;
 
      //bonus Medal of Retrieval(id.1302/type.10)_you are able to retreive items from monsters that would normally not drop items for you. (graydrop)
     timergraydrop=0;
@@ -152,10 +152,10 @@ CPlayer::CPlayer( CClientSocket* CLIENT )
     wait_validation_graydrop=0;
     once_graydrop=false;
 
-    attack_fuel=0;
-    pc_rebate=0;
-    pc_craft_talent=0;
-    pc_up=0;
+    attack_fuel = 0;
+    discount = 0;
+    pc_craft_talent = 0;
+    pc_up = 0;
 
     // SESSION
     Session = new SESSION;
@@ -221,7 +221,7 @@ CPlayer::CPlayer( CClientSocket* CLIENT )
     {
         cskills[i].id = 0;
         cskills[i].level = 0;
-        cskills[i].thisskill=NULL;
+        cskills[i].thisskill = NULL;
     }
 
     for(int i=0;i<MAX_QUICKBAR;i++)
@@ -233,21 +233,21 @@ CPlayer::CPlayer( CClientSocket* CLIENT )
     {
         if(i<5)
         {
-            quest.EpisodeVar[i]=0;
-            quest.ClanVar[i]=0;
+            quest.EpisodeVar[i] = 0;
+            quest.ClanVar[i] = 0;
         }
 
         if (i<3)
         {
-            quest.JobVar[i]=0;
+            quest.JobVar[i] = 0;
         }
 
         if (i<7)
         {
-            quest.PlanetVar[i]=0;
+            quest.PlanetVar[i] = 0;
         }
 
-        quest.UnionVar[i]=0;
+        quest.UnionVar[i] = 0;
         //quest.quests[i]=NULL;
     }
 
@@ -507,16 +507,16 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
     //ADDWORD( pak, 0x0000 );
 
     //LMA: new simpler way.
-    pvp_id=otherclient->ReturnPvp(player,otherclient);
+    pvp_id = otherclient->ReturnPvp( player, otherclient );
     ADDDWORD(pak,pvp_id);
 
-    ADDDWORD( pak, GServer->BuildBuffs( this ) );//BUFFS
+    ADDDWORD( pak, GServer->BuildBuffs( this ) );   //BUFFS
     ADDBYTE( pak, CharInfo->Sex );					// GENDER
-    ADDWORD( pak, Stats->Move_Speed );			// WALK SPEED MAYBE?
+    ADDWORD( pak, Stats->Move_Speed );			    // WALK SPEED MAYBE?
     ADDWORD( pak, 0 );								// ??
-    ADDBYTE( pak, 0x01 );								// ??
+    ADDBYTE( pak, 0x01 );							// ??
     ADDDWORD( pak, CharInfo->Face );				// FACE TYPE
-    ADDDWORD( pak, CharInfo->Hair );			// HAIR TYPE
+    ADDDWORD( pak, CharInfo->Hair );			    // HAIR TYPE
 
     if(items[142].itemnum != 0)
     {
@@ -681,7 +681,7 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
     }
     ADDWORD( pak, 0x0000 );
     player->client->SendPacket(&pak);
-    if( Party->party!=NULL && Party->party == player->Party->party)
+    if( Party->party != NULL && Party->party == player->Party->party)
     {
         BEGINPACKET( pak, 0x7d5 );
         ADDDWORD   ( pak, CharInfo->charid );
@@ -698,7 +698,7 @@ bool CPlayer::SpawnToPlayer( CPlayer* player, CPlayer* otherclient )
 	if( Ride->Ride )
 	{
         CPlayer* rideclient = GServer->GetClientByCID( Ride->charid, Position->Map );
-        if(rideclient==NULL)
+        if ( rideclient == NULL )
         {
             Ride->Ride = false;
             Ride->Drive= false;

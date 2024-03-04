@@ -381,7 +381,7 @@ bool CPlayer::loaddata( )
     }
 
     //class skills.
-    good_family=0;
+    good_family = 0;
 	for(UINT i=0;i<MAX_CLASS_SKILL;i++)
     {
         coff[i]=-1;
@@ -389,32 +389,32 @@ bool CPlayer::loaddata( )
         if (tmp==NULL)
             continue;
 
-        int temp=atoi(tmp);
-        if (temp==0)
+        int temp = atoi(tmp);
+        if (temp == 0)
             continue;
-        int indexfamily=GoodSkill(temp);
-        if (indexfamily==-1)
+        int indexfamily = GoodSkill(temp);
+        if (indexfamily == -1)
         {
             Log(MSG_WARNING,"Incorrect skill detected %i",temp);
             do_save=true;
             continue;
         }
 
-        if (indexfamily!=good_family)
+        if (indexfamily != good_family)
         {
             Log(MSG_WARNING,"Skill %i should be in family %s instead of family %s",temp,tab_names[indexfamily],tab_names[good_family]);
             do_save=true;
         }
 
-        if(cur_cskills[indexfamily]>=max_skills[indexfamily])
+        if(cur_cskills[indexfamily] >= max_skills[indexfamily])
         {
             Log(MSG_WARNING,"Already too much skills in family %s, no room for skill %i",tab_names[indexfamily],temp);
-            do_save=true;
+            do_save = true;
             continue;
         }
 
-        cskills[cur_cskills[indexfamily]].id=temp;
-        cskills[cur_cskills[indexfamily]].level=1;
+        cskills[cur_cskills[indexfamily]].id = temp;
+        cskills[cur_cskills[indexfamily]].level = 1;
         coff[i]=cur_cskills[indexfamily];
         cur_cskills[indexfamily]++;
     }
@@ -422,36 +422,36 @@ bool CPlayer::loaddata( )
     //getting class levels now.
 	for(UINT i=0;i<MAX_CLASS_SKILL;i++)
     {
-        char* tmp=strtok((i==0?row[22]:NULL), ",");
-        int temp=1;
-        if (tmp!=NULL)
-            temp=atoi(tmp);
+        char* tmp = strtok((i==0?row[22]:NULL), ",");
+        int temp = 1;
+        if (tmp != NULL)
+            temp = atoi(tmp);
 
-        if (coff[i]==-1)
+        if (coff[i] == -1)
             continue;
-        if (temp==0)
-            temp=1;
-        cskills[coff[i]].level=temp;
+        if (temp == 0)
+            temp = 1;
+        cskills[coff[i]].level = temp;
 
-        if(cskills[coff[i]].id!=0)
+        if(cskills[coff[i]].id != 0)
             cskills[coff[i]].thisskill = GServer->GetSkillByID( cskills[coff[i]].id+cskills[coff[i]].level-1 );
     }
 
     //unique skills levels.
 	for(UINT i=0;i<MAX_UNIQUE_SKILL;i++)
     {
-        char* tmp=strtok((i==0?row[43]:NULL), ",");
-        int temp=1;
-        if (tmp!=NULL)
-            temp=atoi(tmp);
+        char* tmp = strtok((i==0?row[43]:NULL), ",");
+        int temp = 1;
+        if (tmp != NULL)
+            temp = atoi(tmp);
 
         if (uoff[i]==-1)
             continue;
-        if (temp==0)
-            temp=1;
-        cskills[uoff[i]].level=temp;
+        if (temp == 0)
+            temp = 1;
+        cskills[uoff[i]].level = temp;
 
-        if(cskills[uoff[i]].id!=0)
+        if(cskills[uoff[i]].id != 0)
             cskills[uoff[i]].thisskill = GServer->GetSkillByID( cskills[uoff[i]].id+cskills[uoff[i]].level-1 );
     }
 
@@ -489,57 +489,63 @@ bool CPlayer::loaddata( )
     }
 
     //LMA: % rebate and bonus union points and craft talent.
-    pc_rebate=0;
-    pc_up=0;
-    pc_craft_talent=0;
+    discount = 0;
+    pc_up = 0;
+    pc_craft_talent = 0;
+    merchandising = 0;
 
     //LMA: summon gauge:
-    summon_gauge=50;
-    cur_gauge=0;
+    summon_gauge = 50;
+    cur_gauge = 0;
 
     for (int i=0;i<MAX_ALL_SKILL;i++)
     {
-        if (cskills[i].thisskill==NULL)
+        if (cskills[i].thisskill == NULL)
         {
             continue;
         }
 
         for(int j=0;j<3;j++)
         {
-            if(cskills[i].thisskill->buff[j]==0)
+            if(cskills[i].thisskill->buff[j] == 0)
             {
                 continue;
             }
 
-            if (cskills[i].thisskill->buff[j]==59)
+            if (cskills[i].thisskill->buff[j] == 59)
             {
-                pc_rebate+=cskills[i].thisskill->value2[j];
+                discount += cskills[i].thisskill->value2[j];
                 continue;
             }
 
-            if (cskills[i].thisskill->buff[j]==70)
+            if (cskills[i].thisskill->buff[j] == 60)
             {
-                pc_craft_talent+=cskills[i].thisskill->value1[j];
+                merchandising += cskills[i].thisskill->value2[j];        
+                continue;
+            }
+            if (cskills[i].thisskill->buff[j] == 70)
+            {
+                pc_craft_talent += cskills[i].thisskill->value1[j];
                 continue;
             }
 
             //LMA: summon gauge.
-            if (cskills[i].thisskill->buff[j]==62)
+            if (cskills[i].thisskill->buff[j] == 62)
             {
-                summon_gauge+=cskills[i].thisskill->value1[j];
+                summon_gauge += cskills[i].thisskill->value1[j];
                 continue;
             }
 
         }
 
         //Union points (no stats?)
-        if (cskills[i].thisskill->id==5500)
+        if (cskills[i].thisskill->id == 5500)
         {
-            pc_up=50;
+            pc_up = 50;
         }
 
         //LMA: we reset the skills cooldown.
-        cskills[i].cooldown_skill=0;
+        cskills[i].cooldown_skill = 0;
     }
 
     Log(MSG_INFO,"%s:: craft talent %%bonus is %i",CharInfo->charname,pc_craft_talent);
@@ -1220,25 +1226,25 @@ void CPlayer::saveskills( )
         {
             for(int j=0;j<3;j++)
             {
-                if(cskills[i].thisskill->buff[j]==0)
+                if(cskills[i].thisskill->buff[j] == 0)
                 {
                     continue;
                 }
 
-                if (cskills[i].thisskill->buff[j]==59)
+                if (cskills[i].thisskill->buff[j] == 59)
                 {
-                    pc_temp+=cskills[i].thisskill->value2[j];
+                    pc_temp += cskills[i].thisskill->value2[j];
                     continue;
                 }
 
-                if (cskills[i].thisskill->buff[j]==70)
+                if (cskills[i].thisskill->buff[j] == 70)
                 {
-                    pc_craft_talent+=cskills[i].thisskill->value1[j];
+                    pc_craft_talent += cskills[i].thisskill->value1[j];
                     continue;
                 }
 
                 //LMA: summon gauge.
-                if (cskills[i].thisskill->buff[j]==62)
+                if (cskills[i].thisskill->buff[j] == 62)
                 {
                     val_summon+=cskills[i].thisskill->value1[j];
                     continue;
@@ -1250,8 +1256,8 @@ void CPlayer::saveskills( )
 
     }
 
-    pc_rebate=pc_temp;
-    pc_up=pc_union;
+    discount = pc_temp;
+    pc_up = pc_union;
     summon_gauge=50+val_summon;
     Log(MSG_INFO,"%s:: New gauge is %i",CharInfo->charname,summon_gauge);
 

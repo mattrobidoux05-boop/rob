@@ -1463,6 +1463,9 @@ bool CWorldServer::CheckCompatibleClass(UINT rclass, UINT player_job)
     if(rclass == player_job)
         return true;
 
+    if (rclass == 0)
+        return true;
+
     if(player_job == 121 || player_job == 122)
     {
         if(rclass == 111)
@@ -1726,16 +1729,16 @@ bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
                 return false;
             }
 
-            int index=thisclient->FindSkillOffset(family);
-            if(index==-1)
+            int index = thisclient->FindSkillOffset(family);
+            if(index == -1)
             {
                 Log(MSG_WARNING,"%s:: Can't find index in family %i for skill %i",thisclient->CharInfo->charname,family,skill);
                 b=6;
             }
             else
             {
-                thisclient->cskills[index].id=skill;
-                thisclient->cskills[index].level=1;
+                thisclient->cskills[index].id = skill;
+                thisclient->cskills[index].level = 1;
                 thisclient->cskills[index].thisskill = thisskill;
                 thisclient->cskills[index].cooldown_skill = 0;
 

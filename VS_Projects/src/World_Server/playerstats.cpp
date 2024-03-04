@@ -5069,6 +5069,45 @@ void CPlayer::SetStats( )
     Stats->Block_Rate = GetBlockRate( );
     Stats->Blocked_dmg = GetBlockedDamage( );
     Stats->Drop_Amount = GetDropAmount( );
+    GetDiscount();
+    GetMechandising();
 }
 
+void CPlayer::GetDiscount()
+{
+    discount = 0;
+    for (int i = 0; i < MAX_ALL_SKILL; i++)
+    {
+        if (cskills[i].thisskill == NULL)
+        {
+            continue;
+        }
+        for (int j = 0; j < 3; j++)
+        {
+            if (cskills[i].thisskill->buff[j] == 59)
+            {
+                discount += cskills[i].thisskill->value2[j];
+            }
+        }
+    }
+}
+
+void CPlayer::GetMechandising()
+{
+    merchandising = 0;
+    for (int i = 0; i < MAX_ALL_SKILL; i++)
+    {
+        if (cskills[i].thisskill == NULL)
+        {
+            continue;
+        }
+        for (int j = 0; j < 3; j++)
+        {
+            if (cskills[i].thisskill->buff[j] == 60)
+            {
+                merchandising += cskills[i].thisskill->value2[j];
+            }
+        }
+    }
+}
 

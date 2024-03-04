@@ -180,8 +180,11 @@ class CPlayer: public CCharacter
     // skills/quickbar
     SKILLS cskills[MAX_ALL_SKILL];
 
-    //LMA: % for dealer (when buying from NPC).
-    int pc_rebate;
+    //PY Dealer skill merchandising. get more when selling to NPC
+    int merchandising;
+
+    // % for dealer (when buying from NPC).
+    int discount;
 
     //LMA: %craft talent (when crafting)
     int pc_craft_talent;
@@ -248,6 +251,8 @@ class CPlayer: public CCharacter
 
     bool CheckItems ( );
     void SetStats( );
+    void GetDiscount();
+    void GetMechandising();
     bool GetPlayerInfo( );
     bool IsMonster( );
     bool CleanPlayerVector( );
