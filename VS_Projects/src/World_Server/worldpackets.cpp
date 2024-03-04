@@ -3151,15 +3151,17 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                 float price = 0;
                 int worldRate = 76;
                 //price = 7.142857E-05F * 5000;
-                CEquip* thisEquip = EquipList[thisitem.itemtype].Index[thisitem.itemnum];
+               
                 if(thisitem.itemtype < 10)
                 {
-                    //price *= EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
+                    CEquip* thisEquip = EquipList[thisitem.itemtype].Index[thisitem.itemnum];
                     price = thisEquip->price;
                 }
                 else
                 {
-                    price *= PatList.Index[thisitem.itemnum]->price;
+                    CPatData* thisPat = PatList.Index[thisitem.itemnum];
+                    price = thisPat->price;
+                    //price *= PatList.Index[thisitem.itemnum]->price;
                 }
 
                 price *= (40 + thisitem.refine);
@@ -3174,9 +3176,10 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     }
                 }*/
                 price *= (1 + skillValue * 0.01f) / 1000000;
-                price *= ((4000 + thisitem.lifespan) / 14000.f );
+                price *= ((4000 + thisitem.lifespan) / 14000.0f );
                 if (thisitem.appraised)                                             // this adds value for stats. Only visible after appraisal
                     price += (EquipList[7].Index[thisitem.gem]->price * 0.2f);      // Yeah.... Not really gems though is it? It's the stats
+                price *= 1.001385;                                                  //PY correction factor. Not absolutely perfect but pretty much there.
                 price = (float)round(price);
     			Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f", thisclient->CharInfo->charname, thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
         		thisclient->CharInfo->Zulies += (long int)price*count;
