@@ -3401,7 +3401,7 @@ bool CWorldServer::LoadConfig( )
         refine_chance, rare_refine, kill_on_fail, player_damage, monster_damage, player_acc, monster_acc, \
         pvp_acc, skill_damage, maxlevel, drop_type, savetime, partygap, maxstat, cfmode, autosave, mapdelay, \
         visualdelay, worlddelay, fairymode, fairystay, fairywait, fairytestmode, osrosever, testgrid, jrose, \
-        is_pegasus, monmax, massexport, uwnbplayers, uwside, pc_drop_zuly, drop_rev, advertise_active, advertise_time, item_drop_rate, max_refine, no_trade_unequip FROM list_config");
+        is_pegasus, monmax, massexport, uwnbplayers, uwside, pc_drop_zuly, drop_rev, advertise_active, advertise_time, item_drop_rate, max_refine, no_trade_unequip, more_sockets FROM list_config");
 
     if(result==NULL)
     {
@@ -3467,6 +3467,7 @@ bool CWorldServer::LoadConfig( )
        GServer->Config.ItemDropRate = atoi(row[41]);
 	   GServer->Config.max_refine = atoi (row[42]);			//sets maximimum item refine level. Valid values are 9 (defualt) or 15
 	   GServer->Config.no_unequip_during_trade = atoi (row[43]);
+       GServer->Config.more_sockets = atoi(row[44]);        // Sets the boolean value. If true (1) then allows items other than weapons, subweapons and armore to be socketed and gemmed
 	   if (GServer->Config.max_refine != 15 && GServer->Config.max_refine != 9)
 	   { 
 		   Log (MSG_WARNING, "Invalid value for max refine level in list_config.  value %i, changed to 9 (default). Please enter either 9 or 15", atoi (row[42]));

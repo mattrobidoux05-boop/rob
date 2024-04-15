@@ -216,6 +216,7 @@ struct CROSEServerConfig
     int monmax; //for max monster gm spawning
     int pc_drop_zuly;   //LMA: % of zuly drop, ONLY for new drop system,
     bool drop_rev;  //LMA: for testing purposes, new and old drop system,
+    int more_sockets;
 
     //LMA: Pegasus
     int is_pegasus; //LMA: if we use Pegasus client.
@@ -314,7 +315,7 @@ struct CROSEServerConfig
     int Command_Rate;
     int Command_RaiseCG;    //LMA: Raise Clan Grade.
     int Command_ReadTick;  //Read Ticket
-    int Command_Reborn;  //reborn by Core
+    //int Command_Reborn;  //reborn by Core
     int Command_Refine;
     int Command_Reload;
     int Command_ReloadQuest;

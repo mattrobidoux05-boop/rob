@@ -720,7 +720,7 @@ void CWorldServer::LoadCommandLevels( void )
     Config.Command_Pvp = ConfigGetInt    ( "commands.ini", "pvp", 299 );
     Config.Command_RaiseCG = ConfigGetInt    ( "commands.ini", "raisecg", 299 );
     Config.Command_Rate = ConfigGetInt    ( "commands.ini", "rate", 299 );
-    Config.Command_Reborn = ConfigGetInt    ( "commands.ini", "reborn", 99 );  //Reborn by core
+    //Config.Command_Reborn = ConfigGetInt    ( "commands.ini", "reborn", 99 );  //Reborn by core
     Config.Command_Refine = ConfigGetInt    ( "commands.ini", "refine", 299 );  //Refine by PurpleYouko
     Config.Command_Reload = ConfigGetInt    ( "commands.ini", "reload", 299 );
     Config.Command_ReloadQuest = ConfigGetInt    ( "commands.ini", "reloadquest", 299 );

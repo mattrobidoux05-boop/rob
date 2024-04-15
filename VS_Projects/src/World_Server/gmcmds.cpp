@@ -1844,15 +1844,18 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
             itemstats = 0;
         else
             itemstats = atoi(tmp);
-        // Remove below if you want GM to socket anything but Armor, Jewelery or Weapons - code by lmame
-        if(itemtype != 3 && itemtype != 7 && itemtype != 8)
+        // If you want GM to socket anything but Armor, Jewelery or Weapons set it in the config table
+        if (Config.more_sockets !=1)
         {
-            itemsocket = 0;
-            if (itemstats >= 300)
+            if (itemtype != 3 && itemtype != 7 && itemtype != 8)
             {
-                itemstats = 0;
-            }
+                itemsocket = 0;
+                if (itemstats >= 300)
+                {
+                    itemstats = 0;
+                }
 
+            }
         }
 
         //LMA: check on item amount
@@ -3027,13 +3030,13 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         }
 		return true;
     }
-    if (strcmp(command, "reborn")==0) //==== Reborn ==== (By Core)
-	{
-         if(Config.Command_Reborn > thisclient->Session->accesslevel)
-            return true;
+ //   if (strcmp(command, "reborn")==0) //==== Reborn ==== (By Core)
+	//{
+ //        if(Config.Command_Reborn > thisclient->Session->accesslevel)
+ //           return true;
 
-        return pakGMReborn(thisclient);
-	}
+ //       return pakGMReborn(thisclient);
+	//}
     if (strcmp(command, "refine")==0)
     {
         if(Config.Command_Refine > thisclient->Session->accesslevel)
@@ -5124,127 +5127,127 @@ bool CWorldServer::pakGMBan( CPlayer* thisclient, char* name )
 }
 
 // Reborn command credits Core
-bool CWorldServer::pakGMReborn(CPlayer* thisclient)
-{
-
-    if(thisclient->Party->party!=NULL)
-    {
-        Log(MSG_INFO,"Player %s tried to use reborn but he was in a party.");
-        return true;
-    }
-
-     if(thisclient->Stats->Level < GServer->Config.MaxLevel) //Level 260 can be changed to any level you want in list_config
-     {
-        GServer->SendPM(thisclient, "You have to be lvl %i to reborn !", GServer->Config.MaxLevel);
-     }
-     else
-     {
-
-        thisclient = GServer->GetClientByCharName( thisclient->CharInfo->charname ); // adding this allows the server to retrieve the players client info for item removal
-        //starting the item removal process from slots 1 through 11
-        /*
-            slot 1, Face
-            slot 2, Head
-            slot 3, Body
-            slot 4, Back
-            slot 5, Hand
-            slot 6, Foot
-            slot 7, Weapon
-            slot 8, Offhand
-            slot 9, Necklace
-            slot 10, Ring
-            slot 11, Earring
-        */
-        for(int j=1; j<12; j++){
-            if(thisclient->items[j].itemnum == 0){ //prevents unknown itemtype error
-                continue;
-            }
-
-            UINT newslot = thisclient->GetNewItemSlot(thisclient->items[j]); // finds the first free slot in inventory
-            if(newslot==0xffff)
-            {
-                Log(MSG_INFO,"Unable to find empty slot");
-                SendPM(thisclient,"Your inventory is full");
-                return false;
-            }
-
-            thisclient->items[newslot] = thisclient->items[j];
-            ClearItem( thisclient->items[j] );
-            thisclient->UpdateInventory( newslot, j );
-            BEGINPACKET( pak, 0x7a5 );
-            ADDWORD    ( pak, thisclient->clientid );
-            ADDWORD    ( pak, j );
-            ADDWORD    ( pak, thisclient->items[j].itemnum );
-            ADDWORD    ( pak, GServer->BuildItemRefine( &thisclient->items[j] ) );
-            ADDWORD    ( pak, thisclient->Stats->Move_Speed );
-            GServer->SendToVisible( &pak, (CCharacter*)this);
-            thisclient->SetStats( );
-        }
-        (CPlayer *)thisclient;
-        //LMA: We remove all but basic skills.
-        for(int i=0;i<320;i++)  //For keeping the skills, remove this line
-        {  //For keeping the skills, remove this line
-            thisclient->cskills[i].id = 0;  //For keeping the skills, remove this line
-            thisclient->cskills[i].level = 1;  //For keeping the skills, remove this line
-            thisclient->cskills[i].thisskill=NULL;
-        }  //For keeping the skills, remove this line
-
-        for(int i=0;i<MAX_QUICKBAR;i++)
-            thisclient->quickbar[i] = 0;
-
-         thisclient->p_skills = 0;  //For keeping the skills, remove
-         thisclient->CharInfo->SkillPoints = 0;
-         thisclient->CharInfo->StatPoints = 0;
-         thisclient->CharInfo->Job = 0;
-
-         thisclient->Stats->Level = 1;
-         thisclient->CharInfo->Exp = 0;
-
-         thisclient->ActiveQuest = 0;
-
-        /*Update Reborn Command {By CrAshInSiDe*/
-        int x = 5098;
-        int y = 5322;
-        int map = 22;
-        if( (x != 0) && (y != 0) && (map != 0) )
-        {
-            fPoint coord;
-            coord.x = x;
-            coord.y = y;
-            MapList.Index[map]->TeleportPlayer( thisclient, coord, false );
-        }
-
-         // Uncomment below if you want to use the Nobles part
-    /*
-        if(Reborn < 1)
-        {
-            int Reborn;
-            char newcharname[65];
-            strcpy (newcharname,"[Noble]");
-            strcat (newcharname, thisclient->CharInfo->charname);
-            GServer->DB->QExecute(" UPDATE characters SET char_name = '%s' WHERE id = '%i' ",newcharname, thisclient->CharInfo->charid);
-        }
-    */
-        GServer->DB->QExecute("UPDATE characters SET reborn = reborn + 1 WHERE id = '%i'", thisclient->CharInfo->charid);
-
-         BEGINPACKET( pak, 0x702 );
-         ADDSTRING( pak, "You were disconnected from the server !" );
-         ADDBYTE( pak, 0 );
-         thisclient->client->SendPacket( &pak );
-
-         RESETPACKET( pak, 0x707 );
-         ADDWORD( pak, 0 );
-         thisclient->client->SendPacket( &pak );
-         Log( MSG_GMACTION, " %s : /reborn" , thisclient->CharInfo->charname);
-
-         //saving skills.
-         thisclient->saveskills();
-         thisclient->ResetSkillOffset();
-         thisclient->client->isActive = false;
-         thisclient->clearquest(thisclient);
-      }
-     return true;
-}
+//bool CWorldServer::pakGMReborn(CPlayer* thisclient)
+//{
+//
+//    if(thisclient->Party->party!=NULL)
+//    {
+//        Log(MSG_INFO,"Player %s tried to use reborn but he was in a party.");
+//        return true;
+//    }
+//
+//     if(thisclient->Stats->Level < GServer->Config.MaxLevel) //Level 260 can be changed to any level you want in list_config
+//     {
+//        GServer->SendPM(thisclient, "You have to be lvl %i to reborn !", GServer->Config.MaxLevel);
+//     }
+//     else
+//     {
+//
+//        thisclient = GServer->GetClientByCharName( thisclient->CharInfo->charname ); // adding this allows the server to retrieve the players client info for item removal
+//        //starting the item removal process from slots 1 through 11
+//        /*
+//            slot 1, Face
+//            slot 2, Head
+//            slot 3, Body
+//            slot 4, Back
+//            slot 5, Hand
+//            slot 6, Foot
+//            slot 7, Weapon
+//            slot 8, Offhand
+//            slot 9, Necklace
+//            slot 10, Ring
+//            slot 11, Earring
+//        */
+//        for(int j=1; j<12; j++){
+//            if(thisclient->items[j].itemnum == 0){ //prevents unknown itemtype error
+//                continue;
+//            }
+//
+//            UINT newslot = thisclient->GetNewItemSlot(thisclient->items[j]); // finds the first free slot in inventory
+//            if(newslot==0xffff)
+//            {
+//                Log(MSG_INFO,"Unable to find empty slot");
+//                SendPM(thisclient,"Your inventory is full");
+//                return false;
+//            }
+//
+//            thisclient->items[newslot] = thisclient->items[j];
+//            ClearItem( thisclient->items[j] );
+//            thisclient->UpdateInventory( newslot, j );
+//            BEGINPACKET( pak, 0x7a5 );
+//            ADDWORD    ( pak, thisclient->clientid );
+//            ADDWORD    ( pak, j );
+//            ADDWORD    ( pak, thisclient->items[j].itemnum );
+//            ADDWORD    ( pak, GServer->BuildItemRefine( &thisclient->items[j] ) );
+//            ADDWORD    ( pak, thisclient->Stats->Move_Speed );
+//            GServer->SendToVisible( &pak, (CCharacter*)this);
+//            thisclient->SetStats( );
+//        }
+//        (CPlayer *)thisclient;
+//        //LMA: We remove all but basic skills.
+//        for(int i=0;i<320;i++)  //For keeping the skills, remove this line
+//        {  //For keeping the skills, remove this line
+//            thisclient->cskills[i].id = 0;  //For keeping the skills, remove this line
+//            thisclient->cskills[i].level = 1;  //For keeping the skills, remove this line
+//            thisclient->cskills[i].thisskill=NULL;
+//        }  //For keeping the skills, remove this line
+//
+//        for(int i=0;i<MAX_QUICKBAR;i++)
+//            thisclient->quickbar[i] = 0;
+//
+//         thisclient->p_skills = 0;  //For keeping the skills, remove
+//         thisclient->CharInfo->SkillPoints = 0;
+//         thisclient->CharInfo->StatPoints = 0;
+//         thisclient->CharInfo->Job = 0;
+//
+//         thisclient->Stats->Level = 1;
+//         thisclient->CharInfo->Exp = 0;
+//
+//         thisclient->ActiveQuest = 0;
+//
+//        /*Update Reborn Command {By CrAshInSiDe*/
+//        int x = 5098;
+//        int y = 5322;
+//        int map = 22;
+//        if( (x != 0) && (y != 0) && (map != 0) )
+//        {
+//            fPoint coord;
+//            coord.x = x;
+//            coord.y = y;
+//            MapList.Index[map]->TeleportPlayer( thisclient, coord, false );
+//        }
+//
+//         // Uncomment below if you want to use the Nobles part
+//    /*
+//        if(Reborn < 1)
+//        {
+//            int Reborn;
+//            char newcharname[65];
+//            strcpy (newcharname,"[Noble]");
+//            strcat (newcharname, thisclient->CharInfo->charname);
+//            GServer->DB->QExecute(" UPDATE characters SET char_name = '%s' WHERE id = '%i' ",newcharname, thisclient->CharInfo->charid);
+//        }
+//    */
+//        GServer->DB->QExecute("UPDATE characters SET reborn = reborn + 1 WHERE id = '%i'", thisclient->CharInfo->charid);
+//
+//         BEGINPACKET( pak, 0x702 );
+//         ADDSTRING( pak, "You were disconnected from the server !" );
+//         ADDBYTE( pak, 0 );
+//         thisclient->client->SendPacket( &pak );
+//
+//         RESETPACKET( pak, 0x707 );
+//         ADDWORD( pak, 0 );
+//         thisclient->client->SendPacket( &pak );
+//         Log( MSG_GMACTION, " %s : /reborn" , thisclient->CharInfo->charname);
+//
+//         //saving skills.
+//         thisclient->saveskills();
+//         thisclient->ResetSkillOffset();
+//         thisclient->client->isActive = false;
+//         thisclient->clearquest(thisclient);
+//      }
+//     return true;
+//}
 
 //LMA: To change Ifo stuff, for now only for the warpgate.
 bool CWorldServer::pakGMEventIFO(CPlayer* thisclient, int ifoType,int eventID)
