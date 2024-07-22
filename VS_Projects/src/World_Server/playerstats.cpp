@@ -95,29 +95,29 @@ unsigned int CPlayer::GetDodge( )
                 //LMA: Adding gem support
                 if(items[i].gem!=0)
                 {
-                    if(GServer->JemList.Index[items[i].gem]!=NULL)
+                    if(GServer->JemList.Index.at(items[i].gem)!=NULL)
                     {
-                        if(GServer->JemList.Index[items[i].gem]->stat1[0] == A_DODGE || GServer->JemList.Index[items[i].gem]->stat1[0] == DODGE)
+                        if(GServer->JemList.Index.at(items[i].gem)->stat1[0] == A_DODGE || GServer->JemList.Index.at (items[i].gem)->stat1[0] == DODGE)
                         {
-                            Dodge += GServer->JemList.Index[items[i].gem]->stat1[1];
-                            Dodge += (UINT)floor(Dodge * GServer->JemList.Index[items[i].gem]->stat1[2] * 0.01);
+                            Dodge += GServer->JemList.Index.at(items[i].gem)->stat1[1];
+                            Dodge += (UINT)floor(Dodge * GServer->JemList.Index.at (items[i].gem)->stat1[2] * 0.01);
                         }
-                        if(GServer->JemList.Index[items[i].gem]->stat2[0] == A_DODGE || GServer->JemList.Index[items[i].gem]->stat2[0] == DODGE)
+                        if(GServer->JemList.Index.at(items[i].gem)->stat2[0] == A_DODGE || GServer->JemList.Index.at (items[i].gem)->stat2[0] == DODGE)
                         {
-                            Dodge += GServer->JemList.Index[items[i].gem]->stat2[1];
-                            Dodge += (UINT)floor(Dodge * GServer->JemList.Index[items[i].gem]->stat2[2] * 0.01);
+                            Dodge += GServer->JemList.Index.at(items[i].gem)->stat2[1];
+                            Dodge += (UINT)floor(Dodge * GServer->JemList.Index.at(items[i].gem)->stat2[2] * 0.01);
                         }
                     }
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_DODGE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == DODGE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_DODGE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == DODGE)
                 {
-                    Dodge += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    Dodge += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_DODGE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == DODGE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_DODGE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == DODGE)
                 {
-                    Dodge += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    Dodge += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -247,7 +247,7 @@ unsigned int CPlayer::GetAccuracy( )
             //8::18 with 100% dura is acc 218, 0% dura is 188, depends on grade too?
             UINT weapon_acc=0;
 
-            int itemAcc = GServer->EquipList[WEAPON].Index[items[7].itemnum]->acc;
+            int itemAcc = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->acc;
 
             //weapon_acc=(UINT)floor(((items[7].durability*0.3)) + itemAcc + Stats->Level*0.3); Sousie: Not used, the decimal needs to be taken into account.
             Accuracy = (UINT)floor(((Attr->Con+Attr->Econ+(int)(Attr->MEcon))*1.25) + (((items[7].durability*0.3)) + itemAcc + Stats->Level*0.3));
@@ -302,13 +302,13 @@ unsigned int CPlayer::GetAccuracy( )
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_ACCUR || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == ATK_ACCURACY)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_ACCUR || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == ATK_ACCURACY)
                 {
-                    Accuracy += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    Accuracy += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_ACCUR || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == ATK_ACCURACY)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_ACCUR || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == ATK_ACCURACY)
                 {
-                    Accuracy += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    Accuracy += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -628,13 +628,13 @@ unsigned int CPlayer::GetCritical( )
                     }
                 //End Gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_CRITICAL || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == CRITICAL)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_CRITICAL || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == CRITICAL)
                 {
-                    Critical += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    Critical += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_CRITICAL || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == CRITICAL)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_CRITICAL || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == CRITICAL)
                 {
-                    Critical += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    Critical += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -790,7 +790,7 @@ unsigned int CPlayer::GetCritical( )
 // Return Magic Attack based on the weapon currently equipped
 unsigned int CPlayer::GetMagicAttack( )
 {
-    if(GServer->EquipList[WEAPON].Index[items[7].itemnum]->magicattack == 1)
+    if(GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->magicattack == 1)
         return 1;
     else
         return 0;
@@ -825,7 +825,7 @@ unsigned int CPlayer::GetMagicDefense( )
                 continue;
             }
 
-            MagicDefense += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->magicresistence;
+            MagicDefense += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->magicresistence;
 
             if(items[i].refine>0)//MDeff From Refine
             {
@@ -841,7 +841,7 @@ unsigned int CPlayer::GetMagicDefense( )
                     //MagicDefense += (UINT)floor(extra_refine_mdefp[refine] * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->magicresistence );//% : don't match with client but should be good value, comment this line to match client*/
 
                     MagicDefense +=GServer->GradeList[refine]->mdef_addbonus;
-                    MagicDefense += (UINT)floor(GServer->GradeList[refine]->mdef_percent * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->magicresistence );
+                    MagicDefense += (UINT)floor(GServer->GradeList[refine]->mdef_percent * 0.01 * GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->magicresistence );
                 }
             }
         }
@@ -878,13 +878,13 @@ unsigned int CPlayer::GetMagicDefense( )
                 }
                 //End Gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_MRESIST || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MAGIC_RESISTENCE_2)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_MRESIST || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MAGIC_RESISTENCE_2)
                 {
-                    MagicDefense += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    MagicDefense += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_MRESIST || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MAGIC_RESISTENCE_2)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_MRESIST || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MAGIC_RESISTENCE_2)
                 {
-                    MagicDefense += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    MagicDefense += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -1014,8 +1014,8 @@ unsigned int CPlayer::GetAttackPower( )
             //LMA: using STB now.
             //UINT extra_refine[16] = {0, 7, 14, 21, 31, 41, 51, 65, 80 , 100,120,140,160,180,190,197};
 
-            weaponatk = GServer->EquipList[WEAPON].Index[items[7].itemnum]->attackpower;
-            weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
+            weaponatk = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->attackpower;
+            weapontype = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->type;
 
             if(items[7].refine>0)
             {
@@ -1066,13 +1066,13 @@ unsigned int CPlayer::GetAttackPower( )
                     }
                 }
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_ATTACK)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_ATTACK)
                 {
-                    attack += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    attack += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_ATTACK)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_ATTACK)
                 {
-                    attack += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    attack += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -1746,7 +1746,7 @@ unsigned int CPlayer::GetAttackPower( )
 
                 //If equipped without Weapon AND Weapon PAT OR If equipped with Weapon Grade 1 like short sword AND Weapon PAT
                 if(  GServer->PatList.Index[items[i].itemnum]->attackpower != 0 && items[7].count == 0 ||
-                    (GServer->PatList.Index[items[i].itemnum]->attackpower != 0 && items[7].count > 0 && GServer->EquipList[items[7].itemtype].Index[items[7].itemnum]->id == 1))
+                    (GServer->PatList.Index[items[i].itemnum]->attackpower != 0 && items[7].count > 0 && GServer->EquipList[items[7].itemtype].itemList.at (items[7].itemnum)->id == 1))
                 {
                     attack += (UINT)floor( Stats->Level*0.2 + Attr->Str*0.5 + Attr->Dex*0.3 );
 
@@ -1767,7 +1767,7 @@ unsigned int CPlayer::GetAttackPower( )
                     }
                 }
                 //If equipped with Weapon Grade > 1 AND Weapon PAT
-                else if(GServer->PatList.Index[items[i].itemnum]->attackpower != 0 && items[7].count > 0 && GServer->EquipList[items[7].itemtype].Index[items[7].itemnum]->id > 1)
+                else if(GServer->PatList.Index[items[i].itemnum]->attackpower != 0 && items[7].count > 0 && GServer->EquipList[items[7].itemtype].itemList.at (items[7].itemnum)->id > 1)
                 {
                     UINT bonusjob = 0;
                     double bonuslvl = 0;
@@ -2292,10 +2292,10 @@ unsigned int CPlayer::GetDefense( )
 
             if(items[i].itemtype==SUBWEAPON)
             {
-                subweapdef += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense;
+                subweapdef += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense;
             }
 
-            itemdef += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense;
+            itemdef += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense;
 
             if(items[i].refine>0)//Deff From Refine
             {
@@ -2310,11 +2310,11 @@ unsigned int CPlayer::GetDefense( )
                     defense += (UINT)floor(extra_refinep[refine] * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense );*/
 
                     itemdef += GServer->GradeList[refine]->def_addbonus;
-                    itemdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense );
-                    if(items[i].itemtype==SUBWEAPON)
+                    itemdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense );
+                    if(items[i].itemtype == SUBWEAPON)
                     {
                         subweapdef += GServer->GradeList[refine]->def_addbonus;
-                        subweapdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense );
+                        subweapdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense );
                     }
                 }
             }
@@ -2350,13 +2350,13 @@ unsigned int CPlayer::GetDefense( )
                     }
                 }
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_DEFENSE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == DEFENSE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_DEFENSE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == DEFENSE)
                 {
-                    itemdef += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    itemdef += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_DEFENSE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == DEFENSE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_DEFENSE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == DEFENSE)
                 {
-                    itemdef += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    itemdef += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -2524,7 +2524,7 @@ UINT CPlayer::GetAttackSpeed( )
     if(items[7].itemnum!=0 && items[7].count > 0)
     {
         UINT wpnspd = 0;
-        wpnspd = GServer->EquipList[WEAPON].Index[items[7].itemnum]->attackspeed;
+        wpnspd = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->attackspeed;
 
         UINT temp_speed = 88 + ((ind_0 - wpnspd) * 5 );
         if (temp_speed <= 0 || wpnspd == 0)
@@ -2605,8 +2605,8 @@ float CPlayer::GetAttackSpeedPercent()
 {
     float paspeed = 0;//Passive Skill % Value
     UINT weapontype = 0;
-    weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
-	paspeed = GServer->EquipList[WEAPON].Index[items[7].itemnum]->attackspeed;
+    weapontype = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->type;
+	paspeed = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->attackspeed;
     switch(weapontype)//Aspeed By Weapon Type And Passive Skills
     {
         case ONE_HAND_SWORD:
@@ -3162,13 +3162,13 @@ float CPlayer::GetAttackSpeedPercent()
                     }
                 }
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_HASTE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_HASTE)
                 {
-                    paspeed += ((GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1])*0.3);
+                    paspeed += ((GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1])*0.3);
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_HASTE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_HASTE)
                 {
-                    paspeed += ((GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1])*0.3);
+                    paspeed += ((GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1])*0.3);
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -3274,7 +3274,7 @@ unsigned int CPlayer::GetMoveSpeed( )
         {
             if(items[6].count != 0)//Foot
             {
-                UINT tspeed = GServer->EquipList[SHOE].Index[items[6].itemnum]->movespeed;
+                UINT tspeed = GServer->EquipList[SHOE].itemList.at (items[6].itemnum)->movespeed;
         		mspeed += ( tspeed - 65 ) * 5;
             }
 
@@ -3289,7 +3289,7 @@ unsigned int CPlayer::GetMoveSpeed( )
                     }
 
                     //LMA: Adding gem support
-                    if(items[i].gem!=0)
+                    if(items[i].gem != 0)
                     {
                         if(GServer->JemList.Index[items[i].gem]!=NULL)
                         {
@@ -3305,13 +3305,13 @@ unsigned int CPlayer::GetMoveSpeed( )
                     }
                     //End gem
 
-                    if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_DASH || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MOV_SPEED)
+                    if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_DASH || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MOV_SPEED)
                     {
-                        mspeed += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                        mspeed += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                     }
-                    if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_DASH || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MOV_SPEED)
+                    if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_DASH || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MOV_SPEED)
                     {
-                       mspeed += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                       mspeed += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                     }
 
                     if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -3533,15 +3533,15 @@ unsigned long long CPlayer::GetMaxHP( )
                 }
                 //End Amethyst
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_MAX_HP || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_HP ||
-                    GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MAX_HP)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_MAX_HP || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_HP ||
+                    GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MAX_HP)
                 {
-                    hpmax += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    hpmax += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_MAX_HP || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_HP ||
-                    GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MAX_HP)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_MAX_HP || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_HP ||
+                    GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MAX_HP)
                 {
-                    hpmax += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    hpmax += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats && items[i].gem==0)
@@ -3720,15 +3720,15 @@ unsigned int CPlayer::GetMaxMP( )
                 }
                 //End Turquoise
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_MAX_MP || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_MP ||
-                    GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MAX_MP)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_MAX_MP || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_MP ||
+                    GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MAX_MP)
                 {
-                    maxmp += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    maxmp += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_MAX_MP || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_MP ||
-                    GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MAX_MP)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_MAX_MP || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_MP ||
+                    GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MAX_MP)
                 {
-                    maxmp += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    maxmp += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -3847,13 +3847,13 @@ unsigned int CPlayer::GetHPRegenAmount( )
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_HP_REC_RATE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == HP_REC_AMONT)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_HP_REC_RATE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == HP_REC_AMONT)
                 {
-                    amount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    amount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_HP_REC_RATE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == HP_REC_AMONT)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_HP_REC_RATE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == HP_REC_AMONT)
                 {
-                    amount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    amount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -3960,13 +3960,13 @@ unsigned int CPlayer::GetMPRegenAmount( )
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_MP_REC_RATE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MP_REC_RATE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_MP_REC_RATE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MP_REC_RATE)
                 {
-                    amount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    amount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_MP_REC_RATE || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MP_REC_RATE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_MP_REC_RATE || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MP_REC_RATE)
                 {
-                    amount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    amount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -4070,13 +4070,13 @@ unsigned int CPlayer::GetMaxWeight( )
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == A_INVENTORY_CAPACITY || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == BAGPACK_CAPACITY)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == A_INVENTORY_CAPACITY || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == BAGPACK_CAPACITY)
                 {
-                    weight += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    weight += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == A_INVENTORY_CAPACITY || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == BAGPACK_CAPACITY)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == A_INVENTORY_CAPACITY || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == BAGPACK_CAPACITY)
                 {
-                    weight += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    weight += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -4155,7 +4155,7 @@ unsigned int CPlayer::GetCurrentWeight( )
         }
         if(items[i].itemtype<10)
         {
-            weight += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->weight;
+            weight += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->weight;
         }
         else
         {
@@ -4216,13 +4216,13 @@ unsigned int CPlayer::GetMPReduction( )
                 }
                 //End gem
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MP_COST_RED || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == MP_CONSUME)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MP_COST_RED || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == MP_CONSUME)
                 {
-                    mpreduction += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    mpreduction += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MP_COST_RED || GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == MP_CONSUME)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MP_COST_RED || GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == MP_CONSUME)
                 {
-                    mpreduction += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    mpreduction += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -4307,13 +4307,13 @@ unsigned int CPlayer::GetMaxSummonGauge( )
                         continue;
                 }
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == SUMMON_GAUGE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == SUMMON_GAUGE)
                 {
-                    gauge += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
+                    gauge += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
                 }
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == SUMMON_GAUGE)
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == SUMMON_GAUGE)
                 {
-                    gauge += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+                    gauge += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
                 }
 
                 if(items[i].stats>0 && items[i].stats<GServer->maxStats)
@@ -4402,26 +4402,26 @@ void CPlayer::GetExtraStats( )
         {
             if(items[i].count>0)
             {
-                UINT Stat1 = GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0];
-                UINT Stat2 = GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0];
+                UINT Stat1 = GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0];
+                UINT Stat2 = GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0];
 
                 switch(Stat1)
                 {
-                    case A_STR: Attr->Estr += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
-                    case A_DEX: Attr->Edex += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
-                    case A_INT: Attr->Eint += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
-                    case A_CON: Attr->Econ += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
-                    case A_CHA: Attr->Echa += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
-                    case A_SEN: Attr->Esen += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1]; break;
+                    case A_STR: Attr->Estr += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
+                    case A_DEX: Attr->Edex += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
+                    case A_INT: Attr->Eint += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
+                    case A_CON: Attr->Econ += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
+                    case A_CHA: Attr->Echa += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
+                    case A_SEN: Attr->Esen += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1]; break;
                 }
                 switch(Stat2)
                 {
-                    case A_STR: Attr->Estr += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
-                    case A_DEX: Attr->Edex += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
-                    case A_INT: Attr->Eint += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
-                    case A_CON: Attr->Econ += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
-                    case A_CHA: Attr->Echa += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
-                    case A_SEN: Attr->Esen += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1]; break;
+                    case A_STR: Attr->Estr += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
+                    case A_DEX: Attr->Edex += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
+                    case A_INT: Attr->Eint += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
+                    case A_CON: Attr->Econ += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
+                    case A_CHA: Attr->Echa += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
+                    case A_SEN: Attr->Esen += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1]; break;
                 }
 
                 if(items[i].gem!=0) // jem stats
@@ -4642,7 +4642,7 @@ float CPlayer::GetAttackDistance( )
             return (float)1;
         }
 
-        AttackDistance = GServer->EquipList[WEAPON].Index[items[7].itemnum]->attackdistance / 100;
+        AttackDistance = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->attackdistance / 100;
     }
 
     return AttackDistance;
@@ -4664,10 +4664,10 @@ unsigned int CPlayer::GetXPRate( )
                 Log(MSG_WARNING, "Char %s have equip invalid item: %i,%i", CharInfo->charname, items[i].itemtype, items[i].itemnum );
                 continue;
             }
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == 30) //30 = XP Rate
-                XPRate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == 30)
-                XPRate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == 30) //30 = XP Rate
+                XPRate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == 30)
+                XPRate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
             if(items[i].stats>0 && items[i].stats<500)
             {
                 if(GServer->StatsList[items[i].stats]->stat[0] == 30)
@@ -4720,10 +4720,10 @@ unsigned int CPlayer::GetItemDropRate( )
                 Log(MSG_WARNING, "Char %s have equip invalid item: %i,%i", CharInfo->charname, items[i].itemtype, items[i].itemnum );
                 continue;
             }
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == 134 ) //ITEM_DROP_RATE
-                itemdroprate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == 134 ) //ITEM_DROP_RATE
-                itemdroprate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == 134 ) //ITEM_DROP_RATE
+                itemdroprate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == 134 ) //ITEM_DROP_RATE
+                itemdroprate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
             if(items[i].stats > 0 && items[i].stats < 500)
             {
                 if(GServer->StatsList[items[i].stats]->stat[0] == 134 ) //ITEM_DROP_RATE
@@ -4775,10 +4775,10 @@ unsigned int CPlayer::GetZulyDropRate( )
                 Log(MSG_WARNING, "Char %s have equip invalid item: %i,%i", CharInfo->charname, items[i].itemtype, items[i].itemnum );
                 continue;
             }
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == 64 ) //ZULY_DROP_RATE
-                zulydroprate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == 64 ) //ZULY_DROP_RATE
-                zulydroprate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == 64 ) //ZULY_DROP_RATE
+                zulydroprate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == 64 ) //ZULY_DROP_RATE
+                zulydroprate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
             if(items[i].stats > 0 && items[i].stats < 500)
             {
                 if(GServer->StatsList[items[i].stats]->stat[0] == 64 ) //ZULY_DROP_RATE
@@ -4839,8 +4839,8 @@ unsigned int CPlayer::GetBlockRate( )
                         continue;
                 }
 
-                if(GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->BlockRate){
-                    itemBlock_Rate += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->BlockRate/100;
+                if(GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->BlockRate){
+                    itemBlock_Rate += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->BlockRate/100;
                 } else {
                     itemBlock_Rate = 0; // Just added to ensure that there are no NULL values to avoid possible errors
                 }
@@ -4927,7 +4927,7 @@ unsigned int CPlayer::GetBlockedDamage( ){
 
             if(items[i].itemtype==SUBWEAPON)
             {
-                subweapdef += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense;
+                subweapdef += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense;
             }
 
             if(items[i].refine>0)
@@ -4939,7 +4939,7 @@ unsigned int CPlayer::GetBlockedDamage( ){
                     if(items[i].itemtype==SUBWEAPON)
                     {
                         subweapdef += GServer->GradeList[refine]->def_addbonus;
-                        subweapdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->defense );
+                        subweapdef += (UINT)floor(GServer->GradeList[refine]->def_percent * 0.01 * GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->defense );
                     }
                 }
             }
@@ -5013,10 +5013,10 @@ unsigned int CPlayer::GetDropAmount( )
                 Log(MSG_WARNING, "Char %s have equip invalid item: %i,%i", CharInfo->charname, items[i].itemtype, items[i].itemnum );
                 continue;
             }
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[0] == 63 )
-                DropAmount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat1[1];
-            if( GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[0] == 63 )
-                DropAmount += GServer->EquipList[items[i].itemtype].Index[items[i].itemnum]->stat2[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[0] == 63 )
+                DropAmount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat1[1];
+            if( GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[0] == 63 )
+                DropAmount += GServer->EquipList[items[i].itemtype].itemList.at (items[i].itemnum)->stat2[1];
             if(items[i].stats > 0 && items[i].stats < GServer->maxStats && items[i].gem == 0)
             {
                 if(GServer->StatsList[items[i].stats]->stat[0] == 63 )

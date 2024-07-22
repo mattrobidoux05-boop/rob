@@ -67,21 +67,21 @@ CWorldServer::~CWorldServer( )
     for(UINT i=0;i<MDropList.size();i++)
         delete MDropList.at(i);
 
-    //deleting arrays.
+    //deleting arrays.                              //PY Nope
     delete [] SkillList;
     delete [] NPCData;
 
-    delete [] JemList.Index;
+    //delete [] JemList.Index;
     delete [] NaturalList.Index;
     delete [] PatList.Index;
     delete [] ProductList.Index;
     delete [] SellList.Index;
     delete [] UseList.Index;
 
-    for(UINT i=0;i<10;i++)
+    /*for(UINT i=0;i<10;i++)                        //PY Nope
     {
         delete [] EquipList[i].Index;
-    }
+    }*/
 
     for(UINT i=0;i<MapList.Map.size();i++)
         delete MapList.Map.at(i);

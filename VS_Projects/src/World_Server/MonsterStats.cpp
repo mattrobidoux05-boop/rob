@@ -41,7 +41,8 @@ unsigned int CMonster::GetAttackPower()
     }
     if(thisnpc->weapon!=0)
     {
-        attack += GServer->EquipList[8].Index[thisnpc->weapon]->attackpower;
+        //attack += GServer->EquipList[8].Index[thisnpc->weapon]->attackpower;
+        attack += GServer->EquipList[8].itemList.at (thisnpc->weapon)->attackpower;
     }
     if(Status->Attack_up!=0xff)
     {
@@ -78,9 +79,9 @@ unsigned int CMonster::GetDefense()
         }
     }
 
-    if(thisnpc->subweapon!=0)
+    if(thisnpc->subweapon != 0)
     {
-        defense += GServer->EquipList[SUBWEAPON].Index[thisnpc->subweapon]->defense;
+        defense += GServer->EquipList[SUBWEAPON].itemList.at (thisnpc->subweapon)->defense;
     }
     if(Status->Defense_up!=0xff)
     {

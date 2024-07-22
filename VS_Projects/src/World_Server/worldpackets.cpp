@@ -925,7 +925,7 @@ bool CWorldServer::pakSpawnDrop( CPlayer* thisclient, CDrop* thisdrop )
 		ADDDWORD( pak, 0xccccccdf );
 		ADDDWORD( pak, thisdrop->amount );
         ADDDWORD( pak, 0xcccccccc );
-            ADDWORD ( pak, 0xcccc );
+        ADDWORD ( pak, 0xcccc );
 		ADDWORD( pak, thisdrop->clientid );
 
 		//LMA: it's the owner.
@@ -940,8 +940,8 @@ bool CWorldServer::pakSpawnDrop( CPlayer* thisclient, CDrop* thisdrop )
 		//LMA: new way.
 		ADDDWORD( pak, BuildItemHead( thisdrop->item ) );
 		ADDDWORD( pak, BuildItemData( thisdrop->item ) );
-            ADDDWORD( pak, 0x00000000 );
-            ADDWORD ( pak, 0x0000 );
+        ADDDWORD( pak, 0x00000000 );
+        ADDWORD ( pak, 0x0000 );
 		ADDWORD( pak, thisdrop->clientid );
 		ADDWORD( pak, thisdrop->owner );
 		ADDWORD( pak, 0x5f90 );
@@ -1370,7 +1370,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
     //Log(MSG_INFO,"pakChangeEquip:: %s after check",thisclient->CharInfo->charname);
 
 
-    if (destslot < 13 && GServer->EquipList[thisclient->items[srcslot].itemtype].Index[thisclient->items[srcslot].itemnum]->level > thisclient->Stats->Level)
+    if (destslot < 13 && GServer->EquipList[thisclient->items[srcslot].itemtype].itemList.at (thisclient->items[srcslot].itemnum)->level > thisclient->Stats->Level)
        return true;
 	if( destslot == 0 ) destslot = thisclient->GetNewItemSlot( thisclient->items[srcslot] );
 	if( destslot == 0xffff ) return true;
@@ -1411,7 +1411,7 @@ bool CWorldServer::pakChangeEquip( CPlayer* thisclient, CPacket* P )
     if( srcslot == 7 || destslot == 7 )
     {
         // if is two hand weapon, we have to check if have shield and unequip it
-        UINT weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
+        UINT weapontype = EquipList[WEAPON].itemList.at(thisclient->items[7].itemnum)->type;
         switch(weapontype)
         {
             case TWO_HAND_SWORD:
@@ -1581,7 +1581,7 @@ bool CWorldServer::pakStartAttack( CPlayer* thisclient, CPacket* P )
         return true;
     }
 
-    int weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
+    int weapontype = EquipList[WEAPON].itemList.at (thisclient->items[7].itemnum)->type;
     if( weapontype == BOW && thisclient->items[132].count < 1 )
         return true;
     else
@@ -2399,7 +2399,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
         return true;
     WORD NPC = GETWORD((*P), 0);
 	CNPC* thisnpc = GetNPCByID( NPC, thisclient->Position->Map );
-	if( thisnpc==NULL )
+	if( thisnpc == NULL )
 	   return true;
 
 	BYTE buycount = GETBYTE((*P), 2);
@@ -2413,7 +2413,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 	float pc_reb = (100 - (float)thisclient->discount) / 100;
 	if (pc_reb<=0)
 	{
-	    pc_reb=1;
+	    pc_reb = 1;
 	}
 
      //Clan Shop case...
@@ -2423,10 +2423,10 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
      UINT nb_union_points = 0;
      if (thisnpc->npctype == 1752)
      {
-        is_clanshop=true;
+        is_clanshop = true;
 
         //impossible to buy from clan shop if you don't have a clan
-        if (thisclient->Clan->clanid==0)
+        if (thisclient->Clan->clanid == 0)
         {
             return true;
         }
@@ -2437,10 +2437,10 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
      //Some maps are entirely dedicated to Union.
      if(thisclient->Position->Map>=15&&thisclient->Position->Map<=18)
      {
-         is_union=true;
+         is_union = true;
      }
 
-     if(thisnpc->npctype>=1109&&thisnpc->npctype<=1112)
+     if(thisnpc->npctype >= 1109&&thisnpc->npctype <= 1112)
      {
          is_union=true;
      }
@@ -2573,8 +2573,8 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     UINT bprice = 0;
                     if(thisitem.itemtype<10 )
                     {
-                        quality = EquipList[thisitem.itemtype].Index[thisitem.itemnum]->quality;
-                        bprice = EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
+                        quality = EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->quality;
+                        bprice = EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->price;
                     }
                     else
                     {
@@ -2602,7 +2602,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     {
                         if(thisitem.itemtype<10 )
                         {
-                            price=EquipList[thisitem.itemtype].Index[thisitem.itemnum]->craft_difficult;
+                            price=EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->craft_difficult;
                         }
                         else
                         {
@@ -2630,7 +2630,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     {
                         if(thisitem.itemtype<10 )
                         {
-                            price=EquipList[thisitem.itemtype].Index[thisitem.itemnum]->craft_difficult;
+                            price=EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->craft_difficult;
                         }
                         else
                         {
@@ -2932,8 +2932,8 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     UINT pricerate;
                     if(thisitem.itemtype==7)
                     {
-                        pricerate = EquipList[7].Index[thisitem.itemnum]->pricerate;
-                        bprice = EquipList[7].Index[thisitem.itemnum]->price;
+                        pricerate = EquipList[7].itemList.at (thisitem.itemnum)->pricerate;
+                        bprice = EquipList[7].itemList.at (thisitem.itemnum)->price;
                     }
                     else
                     {
@@ -2967,11 +2967,11 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
 
                     if (is_clanshop)
                     {
-                        if(thisitem.itemtype==7)
+                        if(thisitem.itemtype == 7)
                         {
-                            price = EquipList[7].Index[thisitem.itemnum]->craft_difficult;
+                            price = EquipList[7].itemList.at (thisitem.itemnum)->craft_difficult;
                         }
-                        else if(thisitem.itemtype==11)
+                        else if(thisitem.itemtype == 11)
                         {
                             price = JemList.Index[thisitem.itemnum]->craft_difficult;
                         }
@@ -2982,7 +2982,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                           return true;
                         }
 
-                        temp_price_li=thisclient->CharInfo->rewardpoints;
+                        temp_price_li = thisclient->CharInfo->rewardpoints;
                         temp_price_li -= (long int) price*count;
 
                         if(temp_price_li>thisclient->CharInfo->rewardpoints)
@@ -2997,7 +2997,7 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                     {
                         if(thisitem.itemtype==7)
                         {
-                            price = EquipList[7].Index[thisitem.itemnum]->craft_difficult;
+                            price = EquipList[7].itemList.at (thisitem.itemnum)->craft_difficult;
                         }
                         else if(thisitem.itemtype==11)
                         {
@@ -3151,38 +3151,62 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                 float price = 0;
                 int worldRate = 76;
                 //price = 7.142857E-05F * 5000;
-               
+                CEquip *thisEquip = EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum);
+                uint32  itemBasePrice = 0;
+                int buySkillLevel = 0;
                 if(thisitem.itemtype < 10)
                 {
-                    CEquip* thisEquip = EquipList[thisitem.itemtype].Index[thisitem.itemnum];
-                    price = thisEquip->price;
+                    //itemBasePrice *= EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->price;
+                    itemBasePrice = thisEquip->price;
                 }
                 else
                 {
-                    CPatData* thisPat = PatList.Index[thisitem.itemnum];
-                    price = thisPat->price;
-                    //price *= PatList.Index[thisitem.itemnum]->price;
+                    itemBasePrice *= PatList.Index[thisitem.itemnum]->price;
                 }
-
+                price = itemBasePrice;
                 price *= (40 + thisitem.refine);
                 price *= (200 + thisitem.durability);
-                price *= (200 - worldRate);           //200 - world rate 0f 0x062 (98)
-                int skillValue = thisclient->merchandising;     //PY this is so much better than scanning all the skills
-                /*for(int i = 0;i<MAX_CLASS_SKILL;i++)
+                price *= 102;           //200 - world rate 0f 0x062 (98)
+                for(int i = 0;i<MAX_CLASS_SKILL;i++)
                 {
                     if(thisclient->cskills[i].id == 2286)
                     {
-                        skillValue++;
+                        price *= (1 + thisclient->cskills[i].thisskill->value2[0] * 0.01f) / 1000000;
                     }
-                }*/
-                price *= (1 + skillValue * 0.01f) / 1000000;
-                price *= ((4000 + thisitem.lifespan) / 14000.0f );
-                if (thisitem.appraised)                                             // this adds value for stats. Only visible after appraisal
-                    price += (EquipList[7].Index[thisitem.gem]->price * 0.2f);      // Yeah.... Not really gems though is it? It's the stats
-                price *= 1.001385;                                                  //PY correction factor. Not absolutely perfect but pretty much there.
-                price = (float)round(price);
+                }
+                price *= ((4000 + thisitem.lifespan) / 14000.f );
+                if (thisitem.appraised)
+                    price += (EquipList[7].itemList.at (thisitem.gem)->price * 0.2f);
+                price = (float)floor(price);
+
+                //price *= thisitem.durability + 0xc8;
+                //price *= 40;
+                //price *= 0xc8 - 0x62; //town rate
+                //price *= 1.000000E-06;
+					//Should fix the merchandising skill
+
+                //price = (float)floor(price);
+
+                //PY formula from Omega
+                /// Now we can make the formula. Use the same crappy formula composition as the client to reduce rounding errors
+                int32   iWorldRate = 100;
+                int32   iTownRate = 100;
+                float32 currGemValue = 0.f;
+                uint32 iPrice = 0;
+                iPrice = (uint32)(
+                    (float32)itemBasePrice *
+                    (float32)(40 + thisitem.refine) *
+                    (float32)(200 + thisitem.durability) *
+                    (float32)(200 - iWorldRate) *
+                    (float32)((4000 + thisitem.lifespan) / 14000.f)
+                    ) +
+                    currGemValue;
+
+                iPrice = (uint32)floor (float32 (iPrice / 0.9847f) + 0.5f);
+
     			Log( MSG_INFO, "%s:: Item Sold: itemnum %i, itemtype %i, itemcount %i, price %0.0f", thisclient->CharInfo->charname, thisitem.itemnum, thisitem.itemtype, thisitem.count, price);
-        		thisclient->CharInfo->Zulies += (long int)price*count;
+        		//thisclient->CharInfo->Zulies += (long int)price*count;
+                thisclient->CharInfo->Zulies += (long int)price * count;
             }
             break;
             case 10:
@@ -3297,8 +3321,8 @@ bool CWorldServer::pakNPCBuy ( CPlayer* thisclient, CPacket* P )
                 switch(thisitem.itemtype)
                 {
                     case 7:
-                        pricerate = EquipList[thisitem.itemtype].Index[thisitem.itemnum]->pricerate;
-                        bprice = EquipList[thisitem.itemtype].Index[thisitem.itemnum]->price;
+                        pricerate = EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->pricerate;
+                        bprice = EquipList[thisitem.itemtype].itemList.at (thisitem.itemnum)->price;
                     break;
                     case 11:
                         pricerate = JemList.Index[thisitem.itemnum]->pricerate;
@@ -3465,7 +3489,7 @@ bool CWorldServer::pakStartSkill ( CPlayer* thisclient, CPacket* P )
     }
     if(need_arrows)
     {
-        int weapontype = EquipList[WEAPON].Index[thisclient->items[7].itemnum]->type;
+        int weapontype = EquipList[WEAPON].itemList.at (thisclient->items[7].itemnum)->type;
         if (weapontype == BOW || weapontype == GUN || weapontype == LAUNCHER || weapontype == CROSSBOW)
         {
             if( weapontype == BOW && thisclient->items[132].count < 1 )
@@ -5026,23 +5050,22 @@ bool  CWorldServer::pakLevelUpSkill( CPlayer *thisclient, CPacket* P )
 
     if(thisclient->CharInfo->SkillPoints >= thisskill->sp)
     {
-        thisclient->CharInfo->SkillPoints -= 1;
+       thisclient->CharInfo->SkillPoints -= 1;
 
-        BEGINPACKET( pak, 0x7b1 );
-        ADDBYTE    ( pak, 0x00);
-        ADDWORD    ( pak, pos);
-        ADDWORD    ( pak, skill);
-        ADDWORD    ( pak, thisclient->CharInfo->SkillPoints);
-        thisclient->client->SendPacket( &pak );
-       
+       BEGINPACKET( pak, 0x7b1 );
+       ADDBYTE    ( pak, 0x00);
+       ADDWORD    ( pak, pos);
+       ADDWORD    ( pak, skill);
+       ADDWORD    ( pak, thisclient->CharInfo->SkillPoints);
+       thisclient->client->SendPacket( &pak );
+       thisclient->SetStats( );
 
-        thisclient->cskills[pos].level += 1;
-        thisclient->cskills[pos].thisskill = thisskill;
-        thisclient->cskills[pos].cooldown_skill = 0;
+       thisclient->cskills[pos].level+=1;
+       thisclient->cskills[pos].thisskill = thisskill;
+       thisclient->cskills[pos].cooldown_skill=0;
 
-        //thisclient->UpgradeSkillInfo(pos,thisclient->cskills[pos].id,1);
-        thisclient->SetStats( );
-        thisclient->saveskills();
+       //thisclient->UpgradeSkillInfo(pos,thisclient->cskills[pos].id,1);
+       thisclient->saveskills();
     }
 
 
@@ -5237,9 +5260,9 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
             //Equiplist.
             if(item.itemtype>=1&&item.itemtype<=9)
             {
-                failure		= EquipList[item.itemtype].Index[item.itemnum]->craft_difficult;
-                craftID		= EquipList[item.itemtype].Index[item.itemnum]->craft_skill;
-                craft_level	= EquipList[item.itemtype].Index[item.itemnum]->craft_level;
+                failure		= EquipList[item.itemtype].itemList.at (item.itemnum)->craft_difficult;
+                craftID		= EquipList[item.itemtype].itemList.at (item.itemnum)->craft_skill;
+                craft_level	= EquipList[item.itemtype].itemList.at (item.itemnum)->craft_level;
             }
             else
             {
@@ -5484,7 +5507,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
             int	materialnumber = 0;
             if(item.itemtype<10)
             {
-                materialnumber = EquipList[item.itemtype].Index[item.itemnum]->craft_recipe;
+                materialnumber = EquipList[item.itemtype].itemList.at (item.itemnum)->craft_recipe;
             }
             else
             {
@@ -5582,7 +5605,7 @@ bool CWorldServer::pakCraft( CPlayer* thisclient, CPacket* P )
 		int	materialnumber = 0;
 		if(item.itemtype<10)
 		{
-            materialnumber = EquipList[item.itemtype].Index[item.itemnum]->craft_recipe;
+            materialnumber = EquipList[item.itemtype].itemList.at (item.itemnum)->craft_recipe;
         }
         else
         {
@@ -5987,7 +6010,7 @@ bool CWorldServer::pakChangeStorage( CPlayer* thisclient, CPacket* P)
                 case 9:
                 {
                     // EQ
-                    CEquip* neweq = EquipList[newitem.itemtype].Index[newitem.itemnum];
+                    CEquip* neweq = EquipList[newitem.itemtype].itemList.at (newitem.itemnum);
                     if (neweq == NULL) {
                         storageprice = -1;
                     } else {
@@ -7076,7 +7099,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                     return false;
                 }
 
-                UINT gradeIndex = EquipList[thisclient->items[item].itemtype].Index[thisclient->items[item].itemnum]->refineitem;
+                UINT gradeIndex = EquipList[thisclient->items[item].itemtype].itemList.at (thisclient->items[item].itemnum)->refineitem;
 
                 if(gradeIndex == 0 || gradeIndex >= ProductList.max)
                 {
@@ -7283,7 +7306,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                     }
                     else
                     {
-                        quality=EquipList[thisclient->items[item].itemtype].Index[thisclient->items[item].itemnum]->quality;
+                        quality=EquipList[thisclient->items[item].itemtype].itemList.at (thisclient->items[item].itemnum)->quality;
                     }
 
                 }
@@ -7358,7 +7381,7 @@ bool CWorldServer::pakModifiedItem( CPlayer* thisclient, CPacket* P )
                         }
                         else
                         {
-                            grade = EquipList[thisclient->items[item].itemtype].Index[thisclient->items[item].itemnum]->itemgrade;
+                            grade = EquipList[thisclient->items[item].itemtype].itemList.at (thisclient->items[item].itemnum)->itemgrade;
                         }
 
                     }
@@ -8205,7 +8228,7 @@ bool CWorldServer::pakRepairItem( CPlayer* thisclient, CPacket* P,int packet_typ
 					SendPM (thisclient, "You cannot repair this item. It is already at the maximum value of 99");
 					return true;
 				}
-				UINT Raretype = EquipList[thisclient->items[slot].itemtype].Index[thisclient->items[slot].itemnum]->rare_type;
+				UINT Raretype = EquipList[thisclient->items[slot].itemtype].itemList.at (thisclient->items[slot].itemnum)->rare_type;
 
 				if (Raretype < 11)
 				{ 
@@ -9078,7 +9101,7 @@ bool CWorldServer::GiveDefaultDasm( CPlayer* thisclient,UINT src, bool not_found
             }
             else
             {
-                grade=EquipList[thisclient->items[src].itemtype].Index[thisclient->items[src].itemnum]->itemgrade;
+                grade=EquipList[thisclient->items[src].itemtype].itemList.at (thisclient->items[src].itemnum)->itemgrade;
             }
 
         }

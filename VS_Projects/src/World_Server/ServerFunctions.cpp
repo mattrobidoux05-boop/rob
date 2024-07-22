@@ -1619,7 +1619,7 @@ bool CWorldServer::GiveSkill (CPlayer* thisclient, UINT skill, bool takeSP)
 // Learn Skill
 bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
 {
-    int b=1;
+    int b = 1;
     CSkills* thisskill = GetSkillByID( skill );
     if( thisskill == NULL )
         return false;
@@ -1647,7 +1647,7 @@ bool CWorldServer::LearnSkill( CPlayer* thisclient, UINT skill, bool takeSP)
         UINT rclass = 0;
         if (thisskill->c_class == 41)
             rclass = 111;
-            else if (thisskill->c_class == 42)
+        else if (thisskill->c_class == 42)
             rclass = 211;
         else if (thisskill->c_class == 43)
             rclass = 311;

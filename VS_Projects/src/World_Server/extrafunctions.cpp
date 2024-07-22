@@ -1053,7 +1053,7 @@ char* CWorldServer::GetSTLItemPrefix(int family,UINT idorg)
             return STLNameList[1];
         }
 
-        id = EquipList[family].Index[idorg]->STLPrefix;
+        id = EquipList[family].itemList.at(idorg)->STLPrefix;
     }
 
     if(id == 0 || id == 31)
@@ -1094,7 +1094,7 @@ char* CWorldServer::GetSTLObjNameByID(UINT family, UINT idorg,bool comment)
             return STLNameList[1];
         }
 
-        id = EquipList[family].Index[idorg]->STLId;
+        id = EquipList[family].itemList.at(idorg)->STLId;
     }
 
     if(family == 10)
@@ -2081,11 +2081,11 @@ UINT CWorldServer::ReturnItemType( CPlayer* thisclient, int slot )
             return 0;
         }
 
-        type=EquipList[thisclient->items[material].itemtype].Index[thisclient->items[material].itemnum]->type;
+        type=EquipList[thisclient->items[material].itemtype].itemList.at (thisclient->items[material].itemnum)->type;
     }
-    else if(thisclient->items[material].itemtype==10)
+    else if(thisclient->items[material].itemtype == 10)
     {
-        if(thisclient->items[material].itemnum>=UseList.max)
+        if(thisclient->items[material].itemnum >= UseList.max)
         {
             Log(MSG_WARNING,"Incorrect itemnum in ReturnItemType slot %i, item %u::%u",thisclient->items[material].itemtype,thisclient->items[material].itemnum);
             return 0;
@@ -2164,9 +2164,9 @@ bool CWorldServer::IsValidItem(UINT type, UINT id )
         return false;
     if(type<10)
     {
-        if(id>=EquipList[type].max)
+        if(id >= EquipList[type].max)
             return false;
-        if(EquipList[type].Index[id]->id==0)
+        if(EquipList[type].itemList.at (id)->id == 0)
             return false;
     }
     else
@@ -3138,7 +3138,7 @@ UINT CWorldServer::GetBreakID(UINT itemnum,UINT itemtype)
         return 0;
     }
 
-    breakid = EquipList[itemtype].Index[itemnum]->breakid;
+    breakid = EquipList[itemtype].itemList.at (itemnum)->breakid;
 
     //some checks.
    if (breakid!=0)
@@ -3403,7 +3403,7 @@ CItem* CItem::GetCItem (BYTE itemtype, DWORD itemid)
 	case 9:		//subweapon
 	{
 		CEquip* tempItem = new (nothrow) CEquip;
-		tempItem = GServer->EquipList[itemtype].Index[itemid];
+		tempItem = GServer->EquipList[itemtype].itemList.at (itemid);
 		thisitem->craftskill = tempItem->craft_skill;
 		thisitem->craftlevel = tempItem->craft_level;
 		thisitem->craftdiff = tempItem->craft_difficult;

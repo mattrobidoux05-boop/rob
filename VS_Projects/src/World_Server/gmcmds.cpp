@@ -1856,6 +1856,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
                 }
 
             }
+
         }
 
         //LMA: check on item amount
@@ -3166,6 +3167,12 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
              SendPM(thisclient,"GM command outdated.");
              //GServer->LoadMonsterSpawn();
          }
+         else if (strcmp (tmp, "npcstb") == 0)
+         {
+             STBStoreDataNPC ("3DData\\STB\\LIST_NPC.STB", &STB_NPC);           //reload the STB
+             LoadNPCData ();
+             SendPM (thisclient, "All NPC Data Reloaded.");
+         }
          //else if(strcmp(tmp, "equip")==0)
          //{
          //    GServer->LoadEquip();
@@ -3434,7 +3441,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
         BEGINPACKET( pak, 0);
         int hatid = id;
         if(id > 200)hatid = id + 100; //for values above 200 the hats STB is off by 100 places
-        if(EquipList[2].Index[hatid] != NULL)
+        if(EquipList[2].itemList.at (hatid) != NULL)
         {
             thisclient->items[2].itemnum = hatid;
     		thisclient->items[2].itemtype = 2;
@@ -3458,7 +3465,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE
     	    SendToVisible( &pak,thisclient );
         }
-    	if(EquipList[3].Index[id] != NULL)
+    	if(EquipList[3].itemList.at (id) != NULL)
     	{
     		thisclient->items[3].itemnum = id;
     		thisclient->items[3].itemtype = 3;
@@ -3482,7 +3489,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE
     	    SendToVisible( &pak,thisclient );
         }
-        if(EquipList[4].Index[id]!=NULL)
+        if(EquipList[4].itemList.at (id) != NULL)
         {
     		thisclient->items[5].itemnum = id;
     		thisclient->items[5].itemtype = 4;
@@ -3506,7 +3513,7 @@ bool CWorldServer::pakGMCommand( CPlayer* thisclient, CPacket* P )
     	    ADDWORD( pak, thisclient->Stats->Move_Speed );	// REFINE 2602
     	    SendToVisible( &pak,thisclient );
         }
-        if(EquipList[5].Index[id]!=NULL)
+        if(EquipList[5].itemList.at (id) != NULL)
         {
     		thisclient->items[6].itemnum = id;
     		thisclient->items[6].itemtype = 5;

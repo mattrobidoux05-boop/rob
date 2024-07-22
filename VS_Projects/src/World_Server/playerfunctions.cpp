@@ -756,7 +756,7 @@ bool CPlayer::PlayerHeal()
 void CPlayer::ReduceABC( int amount, bool do_packet )
 {
     unsigned int weapontype = 0;
-    weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
+    weapontype = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->type;
     int slot = 0;
     int reload = 0;
     //printf("Reducing ABC item count /n");
@@ -1353,7 +1353,7 @@ void CPlayer::reduceItemsLifeSpan( bool attacked)
 
 unsigned CPlayer::getWeaponType()
 {
-         return GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
+         return GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->type;
 }
 
 //removes bugged or restricted items - By PurpleYouko
@@ -1520,7 +1520,7 @@ bool CPlayer::CheckDoubleEquip()
         return true;
     }
 
-    UINT weapontype = GServer->EquipList[WEAPON].Index[items[7].itemnum]->type;
+    UINT weapontype = GServer->EquipList[WEAPON].itemList.at (items[7].itemnum)->type;
     switch(weapontype)
     {
         case TWO_HAND_SWORD:
@@ -2355,18 +2355,18 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
 
         if(k == 0)
         {
-            cdt=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->condition1[0];
+            cdt = GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->condition1[0];
             //int value=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->stat1[k];
-            value=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->condition1[1];
+            value = GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->condition1[1];
         }
         else
         {
-            cdt=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->condition2[0];
+            cdt = GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->condition2[0];
             //int value=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->stat1[k];
-            value=GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->condition2[1];
+            value = GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->condition2[1];
         }
 
-        if(cdt==0)
+        if(cdt == 0)
         {
             continue;
         }
@@ -2425,13 +2425,13 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
     }
 
     //LMA: Checking jobs now.
-    bool is_ok=false;
-    int nb_0=0;
-    int job_id=0;
-    for (int k=0;k<3;k++)
+    bool is_ok = false;
+    int nb_0 = 0;
+    int job_id = 0;
+    for (int k = 0;k<3;k++)
     {
-        job_id = GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[k];
-        if (job_id==0)
+        job_id = GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->occupation[k];
+        if (job_id == 0)
         {
             nb_0++;
             continue;
@@ -2442,7 +2442,7 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
             continue;
         }
 
-        is_ok=true;
+        is_ok = true;
         break;
     }
 
@@ -2455,9 +2455,9 @@ bool CPlayer::CheckStats(int slot, int dest_slot)
     if(!is_ok)
     {
         Log(MSG_HACK,"Player %s tried to equip item %u::%u slot %i but job check failed (idx %i, %i, %i (see list_class.stb), job %i)", CharInfo->charname, items[slot].itemtype, items[slot].itemnum,slot,
-            GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[0],
-            GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[1],
-            GServer->EquipList[items[slot].itemtype].Index[items[slot].itemnum]->occupation[2],
+            GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->occupation[0],
+            GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->occupation[1],
+            GServer->EquipList[items[slot].itemtype].itemList.at (items[slot].itemnum)->occupation[2],
             CharInfo->Job);
         return false;
     }

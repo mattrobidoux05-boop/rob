@@ -408,7 +408,7 @@ bool CWorldServer::GiveExp (CMonster* thismon)
 			}
 			else																			//not in a party so deal with all the exp now
 			{
-				SendPM(thisclient, "You receive %i EXP",thisclient->CharInfo->Pending_Exp);
+				//SendPM(thisclient, "You receive %i EXP",thisclient->CharInfo->Pending_Exp);
 				thisclient->CharInfo->Exp += thisclient->CharInfo->Pending_Exp;
 				thisclient->CharInfo->Pending_Exp = 0;
 				if (!thisclient->CheckPlayerLevelUP ())										// Check if the player leveled up. If so then it already sent a 0x079e packet and did some other stuff

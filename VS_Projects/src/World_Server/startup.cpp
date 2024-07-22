@@ -302,16 +302,16 @@ bool CWorldServer::LoadLTB( )
 bool CWorldServer::InitDefaultValues()
 {
     //Creating indexes
-	EquipList [ 0 ].Index = 0;
+	//EquipList [ 0 ].Index = 0;                                            //PY not necessary or even relevent. Uses a vector now
 	EquipList [ 0 ].max = 0;
     for(UINT j=0; j<9; j++)
     {
-        EquipList[j + 1].Index = new CEquip*[STB_ITEM[j].rowcount];
+        //EquipList[j + 1].Index = new CEquip*[STB_ITEM[j].rowcount];       //PY not necessary
         EquipList[j + 1].max = STB_ITEM[j].rowcount;
 		UINT p = j;
     }
 
-    JemList.Index		= new CJemData*[STB_ITEM[10].rowcount];
+    //JemList.Index		= new CJemData*[STB_ITEM[10].rowcount];             //PY not necessary
     JemList.max			= STB_ITEM[10].rowcount;
     NaturalList.Index	= new CNaturalData*[STB_ITEM[11].rowcount];
     NaturalList.max		= STB_ITEM[11].rowcount;
@@ -411,7 +411,10 @@ bool CWorldServer::InitDefaultValues()
 	nullequip->magicattack		= 0;
 	nullequip->STLId			= 0;
 	nullequip->STLPrefix		= 0;
-	nullequip->acc = 0;
+	nullequip->acc              = 0;
+    nullequip->durability       = 0;
+    nullequip->dodge            = 0;
+    nullequip->rare_type        = 0;
 
     for(int i=0;i<3;i++)
     {
@@ -424,12 +427,12 @@ bool CWorldServer::InitDefaultValues()
         nullequip->stat1[i] = 0;
         nullequip->stat2[i] = 0;
     }
-    for(int i=0;i<10;i++)
-    {
-        EquipList[i].nullequip = nullequip;
-        for(UINT j=0;j<EquipList[i].max;j++)
-            EquipList[i].Index[j] = nullequip;
-    }
+    ///*for(int i=0;i<10;i++)                           // PY not necessary. Uses a vector to hold equiplist stuff
+    //{
+    //    EquipList[i].nullequip = nullequip;
+    //    for(UINT j=0;j<EquipList[i].max;j++)
+    //        EquipList[i].Index[j] = nullequip;
+    //}*/
 
     //natural null init
     CNaturalData* nullnatural = new CNaturalData;
@@ -571,10 +574,10 @@ bool CWorldServer::InitDefaultValues()
         nulljem->stat2[i]		= 0;
     }
     JemList.nulljem				= nulljem ;
-    for(UINT i=0;i<JemList.max;i++)
+    /*for(UINT i=0;i<JemList.max;i++)
     {
         JemList.Index[i]		= nulljem;
-    }
+    }*/
 
     //LMA: Quest Items.
     CQuestItemData* nullQuestItem = new CQuestItemData;
@@ -2227,11 +2230,18 @@ bool CWorldServer::LoadEquip( )
             }else{
                 newequip->BlockRate		= 0;
             }
-
+            if (newequip->STLId != 0)
+            {
+                newequip->IsValid = true;                               // if the item has an STL id then we can count it as a valid item
+            }
+            else {
+                newequip->IsValid = false;
+            }
+            newequip->idx = i;                                          // quick lookup for the position in the vector
             //LMA: raretype not handled !!
             //newequip->raretype = STB_ITEM[j].rows[i][50];
-            //EquipList[newequip->equiptype].Data.push_back( newequip );
-            EquipList[newequip->equiptype].Index[newequip->id] = newequip; // Index to read more quickly the data
+            EquipList[newequip->equiptype].itemList.push_back( newequip );
+            //EquipList[newequip->equiptype].Index[newequip->id] = newequip; // Index to read more quickly the data
         }
     }
 
@@ -2273,8 +2283,8 @@ bool CWorldServer::LoadJemItem( )
         //LMA: STL
         thisjem->STLId				= STB_ITEM[10].rows[i][48];
 
-        //JemList.Data.push_back( thisjem );
-        JemList.Index[thisjem->id]	= thisjem;
+        JemList.Index.push_back( thisjem );
+        //JemList.Index[thisjem->id]	= thisjem;
 
         //LMA: testing maps :) Don't need to test keys since it's ++
         //JemList.DataMap[i]=thisjem;

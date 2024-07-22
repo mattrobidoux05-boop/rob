@@ -430,6 +430,7 @@ struct CPartyExp
 struct CEquip
 {
     UINT id;
+    UINT idx;
     UINT is_mileage;
     UINT equiptype;
 	UINT restriction;
@@ -466,6 +467,7 @@ struct CEquip
     UINT breakid;   //LMA: used for breakid.
     UINT acc; //Weapon Accuracy					
 	UINT rare_type;
+    bool IsValid;
 };
 
 // Jem Data
@@ -1437,18 +1439,19 @@ struct CItemList
 };
 struct CEquipList
 {
-    CEquip **Index;
+    //CEquip **Index;
     int max;
-    //vector<CEquip*> Data;
+    vector<CEquip*> itemList;
     CEquip* nullequip;
 };
 
 struct CJemList
 {
-    CJemData **Index;
+    //CJemData **Index;
     int max;
     //vector<CJemData*> Data;
     //std::map<int,CJemData*> DataMap; //LMA: testing map.
+    vector <CJemData*> Index;
     CJemData* nulljem;
 };
 
