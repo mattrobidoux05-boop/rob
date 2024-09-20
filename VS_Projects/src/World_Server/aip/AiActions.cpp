@@ -786,14 +786,14 @@ AIACT(017)
     newdrop->owner = 0;//entity->MonsterDrop->firsthit;
     newdrop->thisparty = 0;//entity->thisparty;
     
-	Clearitem(newdrop->item);
 	newdrop->amount = 1;
 	newdrop->type = 2;
 
-	newdrop->item->itemtype = GServer->gi(nItem,0);
-	newdrop->item->itemnum = GServer->gi(nItem,1);
+
 	newdrop->item = new (nothrow) CItem;	// thisdrop->item is a CItem* pointer so we have to properly initialize it
-	Clearitem (newdrop->item);
+    Clearitem (newdrop->item);
+    newdrop->item->itemtype = GServer->gi(nItem,0);
+	newdrop->item->itemnum = GServer->gi(nItem,1);
 	newdrop->item = newdrop->item->GetCItem (newdrop->item->itemtype, newdrop->item->itemnum);	// get data for the base version of the item
 
 	if(newdrop->item->IsStackable())
